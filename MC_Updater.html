@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F7F5EE">
+<meta name="description" content="MC Updater helps you find and download official Minecraft mod, resource pack and shader releases for another game version.">
+<title>MC Updater — Your pack. Your version.</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F7F5EE;--panel:#FFFEFA;--panel2:#F1E7D9;--panel3:#F3EFE6;
+  --grass:#E8F0DF;--green:#4D813B;--green-ink:#305C2B;--brown:#806044;
+  --ink:#302F27;--muted:#79776B;--border:#DDD6C8;--button-ink:#FFFFFF;
+  --warn-bg:#FFF2DB;--warn-ink:#855B22;--warn-border:#E9D4B4;
+  --error-bg:#FBECE8;--error-ink:#A34434;--success-bg:#E8F0DF;
+  --ring:rgba(77,129,59,.22);--shadow:0 12px 45px rgba(65,49,30,.06)
+}
+html.dark{
+  color-scheme: dark;
+  --bg:#171D18;--panel:#222B23;--panel2:#342D25;--panel3:#202720;
+  --grass:#2D452F;--green:#83B96A;--green-ink:#C0E0B2;--brown:#C4A07A;
+  --ink:#F2F0E8;--muted:#ABB4A5;--border:#465043;--button-ink:#152018;
+  --warn-bg:#3A3021;--warn-ink:#EDC58B;--warn-border:#6F5632;
+  --error-bg:#402B28;--error-ink:#F0AEA4;--success-bg:#2D452F;
+  --ring:rgba(131,185,106,.27);--shadow:0 14px 50px rgba(0,0,0,.15)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;transition:background .2s,color .2s}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.48}
+button:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible,a:focus-visible{
+  outline:3px solid var(--ring);outline-offset:3px
+}
+a{color:var(--green);text-underline-offset:3px}
+svg{display:block;flex-shrink:0}
+.icon{width:18px;height:18px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.icon.sm{width:15px;height:15px}.icon.lg{width:22px;height:22px}.icon.xl{width:28px;height:28px}
+.app{max-width:930px;margin:30px auto 50px;border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);background:var(--panel);overflow:visible;position:relative}
+.top-accent{height:5px;background:var(--green);border-radius:22px 22px 0 0}
+.topbar{background:var(--bg);padding:20px 26px 16px;border-radius:20px 20px 0 0}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:43px;height:43px;border-radius:12px;background:var(--grass);display:grid;place-items:center;border:1px solid var(--border)}
+.brand-name{font-size:23px;font-weight:770;line-height:1.16;letter-spacing:-.8px}
+.tagline{font-size:9px;letter-spacing:1.15px;font-weight:750;color:var(--brown);margin-top:3px}
+.round-action{background:var(--panel);color:var(--ink);border:1px solid var(--border);height:38px;width:38px;display:grid;place-items:center;border-radius:10px;transition:transform .16s,border-color .16s,background .16s}
+.round-action:hover{transform:translateY(-1px);border-color:var(--green);background:var(--grass)}
+.instance-heading{display:flex;justify-content:space-between;align-items:center;margin-top:20px;margin-bottom:9px;gap:10px}
+.micro{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:750}
+.subtle{color:var(--muted)}
+.tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative}
+.tab-holder{position:relative}
+.tab{height:38px;display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 12px;font-weight:600;font-size:12px;max-width:220px}
+.tab-label{overflow:hidden;text-overflow:ellipsis}
+.tab.active{border-color:var(--green);background:var(--grass)}
+.tab.active .icon{color:var(--green-ink)}
+.tab:hover{border-color:var(--green)}
+.tab-dot{width:6px;height:6px;background:var(--warn-ink);border-radius:50%;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;height:39px;border:1px solid var(--border);padding:0 14px;background:var(--panel);color:var(--ink);font-weight:670;font-size:12px;transition:background .16s,border-color .16s,transform .16s;white-space:nowrap}
+.btn:not(:disabled):hover{transform:translateY(-1px);border-color:var(--brown)}
+.btn.primary{background:var(--green);color:var(--button-ink);border-color:var(--green)}
+.btn.primary:not(:disabled):hover{filter:brightness(.94);border-color:var(--green)}
+.btn.small{height:35px;padding:0 11px}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.danger{color:var(--error-ink)}
+.btn.block{width:100%}
+.btn .icon{width:16px;height:16px}
+.workspace{padding:25px 32px 30px;border-top:1px solid var(--border)}
+.hero{margin:0 0 23px}
+h1,h2,h3,p{margin-top:0}
+.hero h1{font-size:25px;line-height:1.22;letter-spacing:-.75px;margin:0 0 6px;font-weight:780}
+.hero p{color:var(--muted);margin:0;max-width:740px;font-size:13px}
+.steps{display:grid;gap:22px}
+.step-title{display:flex;align-items:center;gap:9px;margin-bottom:11px;font-weight:730;font-size:13px}
+.step-num{padding:2px 7px;background:var(--panel2);border-radius:6px;color:var(--brown);font-weight:850;font-size:10px}
+.categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.category{position:relative;min-height:104px;border:1px solid var(--border);background:var(--panel);border-radius:13px;padding:17px 10px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--brown);transition:background .15s,border-color .15s,transform .15s}
+.category:hover{transform:translateY(-2px);border-color:var(--brown)}
+.category.selected{background:var(--grass);border-color:var(--green);color:var(--green-ink)}
+.category .icon{width:25px;height:25px}
+.category strong{font-size:12px;color:var(--ink);font-weight:680}
+.category .check{position:absolute;top:10px;right:10px;color:var(--green)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+label.field{display:grid;gap:6px;font-size:11px;font-weight:640;color:var(--muted);min-width:0}
+select{height:43px;width:100%;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 12px;appearance:none;outline:none}
+.select-wrap{position:relative}
+.select-wrap .icon{position:absolute;right:12px;top:13px;pointer-events:none;color:var(--brown)}
+.select-wrap select{padding-right:35px}
+.readonly{height:43px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:8px;background:var(--grass);padding:0 12px;font-size:12px;color:var(--ink)}
+.readonly .icon{color:var(--green)}
+.dropzone{background:var(--panel3);border:1px dashed var(--brown);border-radius:13px;min-height:177px;padding:24px 15px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;transition:background .2s,border-color .2s}
+.dropzone.drag{border:2px dashed var(--green);background:var(--grass)}
+.dropzone>.icon{color:var(--brown);width:28px;height:28px}
+.dropzone strong{font-size:13px}
+.dropzone .hint{font-size:11px;color:var(--muted)}
+.upload-actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:3px}
+.upload-actions .btn.primary{background:var(--green);color:var(--button-ink)}
+.zip-tip{margin:10px 0 0;display:flex;gap:7px;align-items:flex-start;color:var(--muted);font-size:11px}
+.zip-tip .icon{color:var(--brown);width:15px;height:15px;margin-top:1px}
+.selection{margin-top:18px;border:1px solid var(--border);border-radius:13px;background:var(--panel2);padding:16px}
+.selection-top{display:flex;align-items:center;gap:11px}
+.selection-top .icon{color:var(--brown)}
+.selection-label{flex:1;min-width:0}
+.selection-label strong{font-size:13px}
+.selection-label small{display:block;color:var(--muted);font-size:11px}
+.counter{font-size:11px;padding:4px 9px;background:var(--panel);border-radius:7px;color:var(--brown);white-space:nowrap}
+.filelist{max-height:145px;overflow:auto;margin-top:12px;padding:3px 1px}
+.file{display:flex;align-items:center;gap:7px;font-size:11px;padding:6px 0;border-top:1px solid var(--border)}
+.file .icon{color:var(--brown)}
+.file .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.file .size{color:var(--muted);white-space:nowrap}
+.file .remove{color:var(--muted);border:none;background:transparent;padding:1px;display:grid;place-items:center}
+.selection-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.caption{font-size:10.5px;color:var(--muted);margin-top:7px}
+.foot{background:var(--panel3);border-top:1px solid var(--border);padding:15px 26px;border-radius:0 0 22px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;color:var(--muted)}
+.foot a{display:inline-flex;align-items:center;gap:6px;color:var(--green-ink);font-weight:650;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.notice{border:1px solid var(--warn-border);background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:13px 14px;display:flex;align-items:flex-start;gap:9px;margin:12px 0}
+.notice .copy{flex:1;font-size:12px}
+.notice strong{display:block;color:var(--ink);margin-bottom:2px;font-size:12px}
+.notice.error{background:var(--error-bg);border-color:var(--error-ink);color:var(--error-ink)}
+.notice.success{background:var(--grass);border-color:var(--border);color:var(--green-ink)}
+.notice button{background:transparent;border:0;color:inherit;display:grid;place-items:center;padding:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 15px}
+.stat{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:15px;min-width:0}
+.stat-head{display:flex;align-items:center;justify-content:space-between}
+.stat b{font-size:27px;letter-spacing:-1px}
+.stat .icon{color:var(--brown)}
+.stat.green .icon{color:var(--green)}
+.stat small{color:var(--muted);font-size:11px}
+.progress-card{padding:18px;border-radius:13px;border:1px solid var(--border);background:var(--panel)}
+.progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:700}
+.track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:14px 0 10px}
+.fill{height:100%;background:var(--green);border-radius:99px;transition:width .3s}
+.mutedline{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.workspace-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.workspace-head>.icon{height:27px;width:27px;color:var(--green)}
+.workspace-head h2{font-size:19px;margin:0;letter-spacing:-.4px}
+.workspace-head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.actions{margin-top:15px}
+.report-panel{margin-top:17px;border:1px solid var(--border);border-radius:13px;background:var(--panel);padding:15px}
+.report-panel h3{font-size:13px;margin:0 0 13px}
+.report-row{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-top:1px solid var(--border);font-size:11px}
+.report-row .icon{margin-top:1px}
+.report-info{min-width:0;flex:1}
+.report-info strong{display:block;word-break:break-word;font-size:11.5px}
+.report-info span{display:block;color:var(--muted);margin-top:3px;word-break:break-word}
+.report-info a{display:inline-block;margin-top:3px;font-size:11px}
+.status-pill{display:inline-block;border-radius:7px;padding:3px 7px;font-size:10px;white-space:nowrap;background:var(--panel2);color:var(--brown)}
+.status-pill.ok{background:var(--grass);color:var(--green-ink)}
+.status-pill.bad{background:var(--error-bg);color:var(--error-ink)}
+.status-pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.progress-note{margin-top:13px;font-size:11px;color:var(--muted)}
+.context-menu{position:absolute;left:0;top:calc(100% + 7px);width:170px;padding:5px;border:1px solid var(--border);background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:20;border-radius:11px}
+.context-menu button{display:flex;align-items:center;gap:9px;padding:9px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-size:12px;width:100%;text-align:left}
+.context-menu button:hover{background:var(--grass)}
+.context-menu button.danger{color:var(--error-ink)}
+.tip-pop,.finished-pop{position:absolute;top:calc(100% + 13px);left:0;z-index:10;width:min(280px,calc(100vw - 50px));border:1px solid var(--border);background:var(--panel);box-shadow:0 14px 32px rgba(0,0,0,.14);border-radius:11px;padding:13px;color:var(--ink);font-size:11px}
+.tip-pop:before,.finished-pop:before{content:"";position:absolute;top:-7px;left:21px;width:12px;height:12px;transform:rotate(45deg);border-top:1px solid var(--border);border-left:1px solid var(--border);background:var(--panel)}
+.tip-pop .tip-top{display:flex;gap:7px;align-items:flex-start}
+.tip-pop .tip-top .icon{color:var(--brown)}
+.tip-pop p{font-size:11px;color:var(--muted);margin:5px 0 10px}
+.tip-pop .linklike{border:none;background:none;color:var(--green);font-size:11px;padding:0;font-weight:700;text-align:left}
+.tip-pop .x{border:0;background:none;color:var(--muted);padding:0;margin-left:auto}
+.finished-pop{padding:0;background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-ink);width:240px}
+.finished-pop:before{background:var(--warn-bg);border-color:var(--warn-border)}
+.finished-pop button{padding:11px 12px;border:0;background:transparent;color:inherit;width:100%;text-align:left;font-size:11px;line-height:1.4}
+.finished-pop strong{display:block;color:var(--ink);margin-bottom:2px}
+.rename-box{margin-top:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rename-box input{height:39px;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:9px;padding:0 11px;min-width:170px;flex:1}
+.toaster{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99;background:var(--ink);color:var(--bg);border-radius:11px;padding:11px 16px;font-size:12px;box-shadow:0 12px 40px rgba(0,0,0,.18);max-width:min(520px,90vw)}
+.hidden{display:none!important}
+@media (max-width:660px){
+  .app{margin:0;border:0;border-radius:0;min-height:100vh;box-shadow:none}
+  .top-accent{border-radius:0}.topbar{border-radius:0;padding:17px 17px 16px}
+  .brand-name{font-size:21px}
+  .workspace{padding:22px 18px 28px}.hero h1{font-size:22px}
+  .categories{gap:7px}.category{min-height:95px;padding:15px 6px 10px}
+  .category strong{font-size:11px}
+  .fields{gap:8px}
+  .foot{padding:15px 17px;border-radius:0}
+  .tip-pop,.finished-pop{left:auto;right:0}
+  .tip-pop:before,.finished-pop:before{left:auto;right:18px}
+}
+@media (max-width:400px){
+  .workspace{padding:20px 14px}
+  .topbar{padding:15px 13px}
+  .hero h1{font-size:20px}
+  .fields{grid-template-columns:1fr}
+  .categories{gap:6px}
+  .category{min-height:90px}
+  .upload-actions .btn{padding:0 10px;font-size:11px}
+  .stat{padding:11px}.stat b{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<input type="file" id="file-picker" multiple hidden accept=".jar,.zip">
+<div id="toast" class="toaster hidden" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(() => {
+  'use strict';
+  const API='https://api.modrinth.com/v2';
+  const MAX_FILES=1200, MAX_ARCHIVE_BYTES=600*1024*1024;
+  const CATS={mods:{label:'Mods',icon:'blocks',folder:'mods',ext:'.jar',project:'mod'},resourcepacks:{label:'Resource Packs',icon:'layers',folder:'resourcepacks',ext:'.zip',project:'resourcepack'},shaders:{label:'Shaders',icon:'sun',folder:'shaderpacks',ext:'.zip',project:'shader'}};
+  const DEFAULT_VERSIONS=['26.3','26.2','26.1','1.21.11','1.21.10','1.21.1','1.20.1'];
+  const iconPaths={
+    moon:'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    blocks:'<rect x="2.5" y="2.5" width="8" height="8" rx="1.2"/><rect x="13.5" y="2.5" width="8" height="8" rx="1.2"/><rect x="2.5" y="13.5" width="8" height="8" rx="1.2"/><rect x="13.5" y="13.5" width="8" height="8" rx="1.2"/>',
+    layers:'<path d="m12 2 9 5-9 5-9-5 9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/>',
+    folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+    folderup:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 17V10m-3 3 3-3 3 3"/>',
+    files:'<path d="M16 3H7a2 2 0 0 0-2 2v13"/><path d="M10 7h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>',
+    file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h6"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',
+    checkcircle:'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9.3"/>',
+    shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+    info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/>',
+    chevron:'<path d="m6 9 6 6 6-6"/>',
+    arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    download:'<path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/>',
+    alert:'<path d="m10.3 3.8-8.3 14.4a2 2 0 0 0 1.8 3h16.4a2 2 0 0 0 1.8-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
+    close:'<path d="M18 6 6 18M6 6l12 12"/>',
+    edit:'<path d="m17 3 4 4L9 19l-6 2 2-6L17 3Z"/><path d="m15 5 4 4"/>',
+    trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+    refresh:'<path d="M20 7V3l-4 4 4 4V7A8 8 0 0 0 6 5M4 17v4l4-4-4-4v4a8 8 0 0 0 14-2"/>',
+    report:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/>',
+    link:'<path d="M10 13a5 5 0 0 0 7 .3l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7-.3l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+    bulb:'<path d="M9 18h6m-5 3h4M9 14c-5-3-4-10 3-10s8 7 3 10l-1 3h-4Z"/>',
+    minus:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+    sparkle:'<path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8Z"/>'
+  };
+  const ico=(name,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name]||iconPaths.info}</svg>`;
+  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const niceSize=n=>n<1024?`${n} B`:n<1024**2?`${(n/1024).toFixed(1)} KB`:`${(n/1024**2).toFixed(1)} MB`;
+  const safeName=n=>String(n||'file').split(/[\\/]/).pop().replace(/[<>:"|?*\x00-\x1F]/g,'_').slice(0,180)||'file';
+  const storage={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+  const visits=Number(storage.get('mcu-visits','0'))+1;
+  storage.set('mcu-visits',String(visits));
+  let dark=storage.get('mcu-dark','false')==='true', neverTip=storage.get('mcu-never-tip','false')==='true';
+  let nextId=2, active=1, menuId=null, tipId=null, balloonId=null, editingId=null, versions=[...DEFAULT_VERSIONS], message='', messageTimer=null;
+  const insts=[makeInstance(1,'My Mods')];
+  const processing=new Map(), projectCache=new Map(), versionsCache=new Map();
+  function makeInstance(id,name){return{id,name,category:'mods',target:'26.2',loader:'fabric',platform:'iris',inputs:[],status:'setup',progress:0,progressText:'',results:[],completed:0,total:0,unread:false,showReport:false,notice:true,zipProgress:null,saveBusy:false,error:null}}
+  const current=()=>insts.find(x=>x.id===active)||insts[0];
+  const lookup=id=>insts.find(x=>x.id===id);
+  const app=document.getElementById('app'), picker=document.getElementById('file-picker'), toast=document.getElementById('toast');
+  function setDark(value){dark=value;document.documentElement.classList.toggle('dark',dark);storage.set('mcu-dark',String(dark));document.querySelector('meta[name="theme-color"]').content=dark?'#171D18':'#F7F5EE'}
+  setDark(dark);
+  function notify(s){toast.textContent=s;toast.classList.remove('hidden');clearTimeout(messageTimer);messageTimer=setTimeout(()=>toast.classList.add('hidden'),5300)}
+  const sectionTitle=(n,t)=>`<div class="step-title"><span class="step-num">${n}</span>${t}</div>`;
+  function tabMarkup(x){
+    const c=CATS[x.category];
+    const showTip=tipId===x.id;
+    const showBalloon=balloonId===x.id&&x.unread&&x.id!==active;
+    const notDownloaded=x.results.filter(r=>r.status==='unavailable').length;
+    const failed=x.results.filter(r=>r.status==='failed'||r.status==='unidentified').length;
+    return `<div class="tab-holder"><button type="button" class="tab ${x.id===active?'active':''}" data-action="tab" data-id="${x.id}" aria-current="${x.id===active?'page':'false'}" title="Right-click or hold to rename">
+      ${ico(c.icon,'sm')}<span class="tab-label">${esc(x.name)}</span>
+      ${x.status==='running'?ico('refresh','sm'):x.status==='results'?ico('checkcircle','sm'):''}
+      ${x.unread?'<span class="tab-dot" aria-label="New results"></span>':''}
+      </button>
+      ${menuId===x.id?`<div class="context-menu" role="menu">
+        <button data-action="rename" data-id="${x.id}" role="menuitem">${ico('edit','sm')} Rename</button>
+        <button data-action="close-instance" data-id="${x.id}" class="danger" role="menuitem" ${insts.length===1?'disabled':''}>${ico('close','sm')} Close instance</button>
+      </div>`:''}
+      ${showTip?`<div class="tip-pop" role="status">
+        <div class="tip-top">${ico('bulb','sm')}<strong>Quick tip</strong><button data-action="dismiss-tip" class="x" aria-label="Dismiss tip">${ico('close','sm')}</button></div>
+        <p>Right-click or press and hold an instance tab to rename it.</p>
+        <button class="linklike" data-action="never-tip">Don't remind me again</button>
+      </div>`:''}
+      ${showBalloon?`<div class="finished-pop"><button data-action="view-notice" data-id="${x.id}"><strong>${esc(x.name)} finished</strong>${notDownloaded+failed?`${notDownloaded} unavailable · ${failed} failed or unidentified. See results.`:'All matched files are ready. View results.'}</button></div>`:''}
+      </div>`;
+  }
+  function formMarkup(x){
+    const opts=versions.includes(x.target)?versions:[x.target,...versions];
+    const targetOptions=opts.map(v=>`<option value="${esc(v)}" ${v===x.target?'selected':''}>${esc(v)}</option>`).join('');
+    let secField='';
+    if(x.category==='mods'){
+      secField=`<label class="field">Mod loader<div class="select-wrap"><select data-field="loader" aria-label="Mod loader">${['fabric','forge','neoforge','quilt'].map(v=>`<option value="${v}" ${x.loader===v?'selected':''}>${v==='neoforge'?'NeoForge':v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select>${ico('chevron','sm')}</div></label>`;
+    }else if(x.category==='shaders'){
+      secField=`<label class="field">Shader platform<div class="select-wrap"><select data-field="platform" aria-label="Shader platform">${[['iris','Iris'],['optifine','OptiFine'],['any','Any compatible']].map(([v,t])=>`<option value="${v}" ${x.platform===v?'selected':''}>${t}</option>`).join('')}</select>${ico('chevron','sm')}</div></label>`;
+    }else{
+      secField=`<label class="field">Compatibility<div class="readonly">${ico('shield','sm')} Automatic compatibility check</div></label>`;
+    }
+    return `<div class="steps">
+      <section>${sectionTitle('01',"What are you converting?")}
+        <div class="categories">${Object.entries(CATS).map(([id,c])=>`<button class="category ${x.category===id?'selected':''}" data-action="category" data-category="${id}" aria-pressed="${x.category===id}">${ico(c.icon)}<strong>${c.label}</strong>${x.category===id?`<span class="check">${ico('checkcircle','sm')}</span>`:''}</button>`).join('')}</div>
+      </section>
+      <section>${sectionTitle('02','Target version & compatibility')}
+        <div class="fields">
+          <label class="field">Minecraft version<div class="select-wrap"><select data-field="target" aria-label="Target Minecraft version">${targetOptions}</select>${ico('chevron','sm')}</div></label>
+          ${secField}
+        </div>
+      </section>
+      <section>${sectionTitle('03','Upload your files')}
+        <div class="dropzone" id="dropzone" aria-label="File upload area">
+          ${ico('folderup','xl')}<strong>Select files to convert</strong><span class="hint">Your files stay in this instance while the tab is open.</span>
+          <div class="upload-actions"><button type="button" class="btn primary" data-action="folder">${ico('folder','sm')} Choose Folder</button>
+          <button type="button" class="btn" data-action="files">${ico('files','sm')} Choose Files</button></div>
+        </div>
+        <p class="zip-tip">${ico('info','sm')}<span><b>Uploading a ZIP?</b> Use Choose Files. If it doesn't work, try the extracted folder or files instead.</span></p>
+      </section>
+    </div>
+    <section class="selection">
+      <div class="selection-top">${ico('files','lg')}<div class="selection-label"><strong>Selected files</strong>
+        <small>${x.inputs.length?'Ready to identify on Modrinth':'No files selected yet'}</small></div>
+        <span class="counter">${x.inputs.length} ${x.inputs.length===1?'file':'files'}</span>
+      </div>
+      ${x.inputs.length?`<div class="filelist">${x.inputs.map((f,i)=>`<div class="file">${ico('file','sm')}<span class="name" title="${esc(f.name)}">${esc(f.webkitRelativePath||f.name)}</span><span class="size">${niceSize(f.size)}</span><button class="remove" title="Remove file" aria-label="Remove ${esc(f.name)}" data-action="remove-file" data-index="${i}">${ico('close','sm')}</button></div>`).join('')}</div>`:''}
+      <div class="selection-actions">
+        <span class="caption">${x.inputs.length?'Files are matched by their exact SHA-1 hashes.':'Official compatible releases only.'}</span>
+        <button class="btn primary" data-action="convert" ${!x.inputs.length?'disabled':''}>Convert files ${ico('arrow','sm')}</button>
+      </div>
+    </section>`;
+  }
+  function resultCounts(x){
+    return{downloaded:x.results.filter(r=>r.status==='downloaded'||r.status==='copied').length,
+      unavailable:x.results.filter(r=>r.status==='unavailable').length,
+      failed:x.results.filter(r=>r.status==='failed'||r.status==='unidentified').length};
+  }
+  function resultMessage(x){
+    const n=resultCounts(x);
+    if(x.error) return x.error;
+    if(!n.downloaded) return 'No files were matched and downloaded. You can still save the report with reasons and links where available.';
+    if(n.unavailable||n.failed) return `${n.unavailable} ${n.unavailable===1?'file has':'files have'} no compatible official release; ${n.failed} ${n.failed===1?'file failed':'files failed or could not be identified'}. The ZIP includes a detailed report and official links where available.`;
+    return 'All matched files were downloaded or verified as already compatible. The ZIP includes a conversion report.';
+  }
+  function progressMarkup(x){
+    const p=Math.max(0,Math.min(100,x.progress));
+    return `<div class="workspace-head">${ico('refresh','xl')}<div><h2>Converting your files</h2><p>Finding official compatible releases and preparing your downloads.</p></div></div>
+      <div class="progress-card">
+        <div class="progress-row"><span>${esc(x.progressText||'Preparing files...')}</span><span>${Math.round(p)}%</span></div>
+        <div class="track"><div class="fill" style="width:${p}%"></div></div>
+        <div class="mutedline">${ico('shield','sm')} SHA-1 identification · SHA-512 / SHA-1 download verification</div>
+      </div>
+      <div class="progress-note">${x.completed} of ${x.total||'?'} files processed. You can switch instances; this conversion will continue.</div>
+      ${x.results.length?`<div class="notice ${x.results.some(r=>r.status!=='downloaded'&&r.status!=='copied')?'':'success'}">${ico('info','sm')}<div class="copy"><strong>Live summary</strong>${x.results.filter(r=>r.status==='unavailable').length} unavailable · ${x.results.filter(r=>r.status==='failed'||r.status==='unidentified').length} failed/unidentified so far. Details and official links will be in the ZIP report.</div></div>`:''}`;
+  }
+  function reportMarkup(x){
+    if(!x.showReport)return'';
+    return `<section class="report-panel"><h3>Conversion report</h3>
+      ${x.results.map(r=>`<div class="report-row">
+        ${ico(r.status==='downloaded'||r.status==='copied'?'checkcircle':r.status==='unavailable'?'minus':'alert','sm')}
+        <div class="report-info"><strong>${esc(r.inputName)}</strong>
+          <span>${esc(r.reason)}</span>
+          ${r.targetName?`<span>Target: ${esc(r.targetName)}</span>`:''}
+          ${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">View official Modrinth page ${ico('link','sm')}</a>`:''}
+        </div>
+        <span class="status-pill ${r.status==='downloaded'||r.status==='copied'?'ok':r.status==='unavailable'?'warn':'bad'}">${esc(r.status==='copied'?'Already compatible':r.status==='unidentified'?'Not identified':r.status[0].toUpperCase()+r.status.slice(1))}</span>
+      </div>`).join('')}
+      <div style="margin-top:13px"><button class="btn small" data-action="download-report">${ico('download','sm')} Download text report</button></div>
+    </section>`;
+  }
+  function resultsMarkup(x){
+    const n=resultCounts(x);
+    const needs=n.unavailable+n.failed;
+    return `<div class="workspace-head">${ico(n.downloaded?'checkcircle':'alert','xl')}<div>
+        <h2>${n.downloaded?'Conversion complete':'Conversion finished'}</h2>
+        <p>${n.downloaded?'Your converted files are ready.':'See why the files could not be converted.'}</p>
+      </div><span class="status-pill ${needs?'warn':'ok'}">${needs?'Needs attention':'Complete'}</span></div>
+      <div class="stats">
+        <div class="stat green"><div class="stat-head"><b>${n.downloaded}</b>${ico('checkcircle','lg')}</div><small>Downloaded / compatible</small></div>
+        <div class="stat"><div class="stat-head"><b>${n.unavailable}</b>${ico('minus','lg')}</div><small>Unavailable</small></div>
+        <div class="stat"><div class="stat-head"><b>${n.failed}</b>${ico('alert','lg')}</div><small>Failed / unidentified</small></div>
+      </div>
+      ${x.notice?`<div class="notice ${needs?'':'success'}">${ico(needs?'alert':'checkcircle','lg')}
+        <div class="copy"><strong>${needs?`${needs} ${needs===1?'file needs':'files need'} attention`:'Everything matched'}</strong>${esc(resultMessage(x))}</div>
+        <button data-action="dismiss-notice" aria-label="Dismiss notification">${ico('close','sm')}</button>
+      </div>`:''}
+      ${x.saveBusy?`<div class="progress-card" style="margin-bottom:13px"><div class="progress-row"><span>Preparing your ZIP</span><span>${Math.round(x.zipProgress||0)}%</span></div><div class="track"><div class="fill" style="width:${x.zipProgress||0}%"></div></div><div class="mutedline">${ico('info','sm')} ${esc(resultMessage(x))}</div></div>`:''}
+      <div class="actions"><button class="btn primary block" data-action="download-zip" ${x.saveBusy?'disabled':''}>${ico('download','sm')} ${x.saveBusy?'Preparing ZIP...':n.downloaded?'Download converted ZIP':'Download report ZIP'}</button>
+        <div class="action-grid">
+          <button class="btn block" data-action="toggle-report">${ico('report','sm')} ${x.showReport?'Hide report':'View report'}</button>
+          <button class="btn block" data-action="reset">${ico('refresh','sm')} New conversion</button>
+        </div>
+      </div>
+      ${reportMarkup(x)}
+      <p class="caption">Your ZIP contains a Conversion-Report.txt alongside the ${esc(CATS[x.category].folder)}/ folder.</p>`;
+  }
+  function render(){
+    let x=current();
+    const renaming=editingId&&lookup(editingId);
+    app.innerHTML=`<div class="top-accent"></div>
+      <header class="topbar">
+        <div class="topline">
+          <div class="brand"><div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="34" height="34"><path d="M20 3 37 12.5 20 22 3 12.5Z" fill="#83B966"/>
+              <path d="M3 12.5 20 22v16L3 28Z" fill="#89664A"/><path d="M37 12.5 20 22v16l17-10Z" fill="#674F37"/>
+              <path d="m3 12.5 17 9.5v5l-17-9.5Z" fill="#5C9349"/><path d="M37 12.5 20 22v5l17-9.5Z" fill="#417438"/>
+              <path d="m12 20 3 2v4l-3-2Z" fill="#B18C64" opacity=".8"/>
+              <path d="m28 24 4-2v5l-4 2Z" fill="#977452" opacity=".9"/></svg>
+          </div><div><div class="brand-name">MC Updater</div><div class="tagline">YOUR PACK. YOUR VERSION.</div></div></div>
+          <button class="round-action" data-action="theme" title="${dark?'Switch to light mode':'Switch to dark mode'}" aria-label="${dark?'Switch to light mode':'Switch to dark mode'}">${ico(dark?'sun':'moon','lg')}</button>
+        </div>
+        <div class="instance-heading"><span class="micro">Your instances</span><span class="micro">${insts.length} open</span></div>
+        <nav class="tabs" aria-label="Conversion instances">
+          ${insts.map(tabMarkup).join('')}
+          <button class="btn small" data-action="add">${ico('plus','sm')} New instance</button>
+        </nav>
+        ${renaming?`<form id="rename-form" class="rename-box">
+          <input id="rename-input" type="text" maxlength="45" value="${esc(renaming.name)}" aria-label="Instance name" required>
+          <button class="btn primary small" type="submit">Save</button>
+          <button class="btn small" type="button" data-action="cancel-rename">Cancel</button>
+        </form>`:''}
+      </header>
+      <main class="workspace">
+        <div class="hero"><h1>Move Minecraft versions. Keep your packs.</h1>
+          <p>Find compatible mods, resource packs, and shaders when upgrading, downgrading, or playing with friends on another version.</p></div>
+        ${x.status==='setup'?formMarkup(x):x.status==='running'?progressMarkup(x):resultsMarkup(x)}
+      </main>
+      <footer class="foot"><a href="https://modrinth.com/" target="_blank" rel="noopener noreferrer">${ico('shield','sm')} Powered by Modrinth</a><span>vibe coded</span></footer>`;
+  }
+  const beginTask=id=>processing.set(id,{cancelled:false});
+  const isCancelled=id=>!lookup(id)||processing.get(id)?.cancelled;
+  function cancelTask(id){const t=processing.get(id);if(t)t.cancelled=true;processing.delete(id)}
+  function initOnce(){
+    render();
+    document.addEventListener('click',e=>{
+      if(menuId&&!e.target.closest('.tab-holder')){menuId=null;render()}
+    });
+    app.addEventListener('click',async e=>{
+      const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
+      const act=el.dataset.action,id=Number(el.dataset.id);
+      if(act==='theme'){setDark(!dark);render()}
+      else if(act==='add'){const n=nextId++;const x=makeInstance(n,`Instance ${n}`);insts.push(x);active=n;menuId=null;editingId=null;balloonId=null;tipId=!neverTip&&visits<=3?n:null;render()}
+      else if(act==='tab'){if(longPressFired){longPressFired=false;return} active=id;const x=lookup(id);if(x){x.unread=false;if(balloonId===id)balloonId=null}menuId=null;tipId=null;editingId=null;render()}
+      else if(act==='view-notice'){active=id;const x=lookup(id);if(x){x.unread=false;x.notice=true}balloonId=null;menuId=null;render()}
+      else if(act==='rename'){editingId=id;active=id;menuId=null;render();document.getElementById('rename-input')?.focus()}
+      else if(act==='cancel-rename'){editingId=null;render()}
+      else if(act==='close-instance'){if(insts.length===1)return;cancelTask(id);const i=insts.findIndex(v=>v.id===id);if(i>=0)insts.splice(i,1);if(active===id)active=insts[Math.max(0,i-1)].id;menuId=null;tipId=null;balloonId=null;editingId=null;render()}
+      else if(act==='dismiss-tip'){tipId=null;render()}
+      else if(act==='never-tip'){neverTip=true;storage.set('mcu-never-tip','true');tipId=null;render()}
+      else if(act==='folder'||act==='files'){picker.value='';if(act==='folder'){picker.setAttribute('webkitdirectory','');picker.setAttribute('directory','');picker.removeAttribute('accept')}else{picker.removeAttribute('webkitdirectory');picker.removeAttribute('directory');picker.setAttribute('accept','.jar,.zip')}picker.dataset.targetId=String(active);picker.click()}
+      else if(act==='category'){const x=current();const val=el.dataset.category;if(x.category!==val){x.category=val;x.inputs=[];x.results=[]}render()}
+      else if(act==='remove-file'){current().inputs.splice(Number(el.dataset.index),1);render()}
+      else if(act==='convert'){const x=current();if(x.inputs.length){startConversion(x)}}
+      else if(act==='toggle-report'){current().showReport=!current().showReport;render()}
+      else if(act==='dismiss-notice'){current().notice=false;render()}
+      else if(act==='reset'){const x=current();x.status='setup';x.results=[];x.inputs=[];x.notice=true;x.showReport=false;x.error=null;x.saveBusy=false;render()}
+      else if(act==='download-zip'){const x=current();if(x.status==='results'&&!x.saveBusy)saveZip(x)}
+      else if(act==='download-report'){saveReport(current())}
+    });
+    app.addEventListener('change',e=>{
+      const field=e.target.dataset.field;if(field&&['target','loader','platform'].includes(field)){current()[field]=e.target.value;render()}
+    });
+    app.addEventListener('submit',e=>{
+      if(e.target.id!=='rename-form')return;e.preventDefault();
+      const x=lookup(editingId);if(x){const name=document.getElementById('rename-input').value.trim();if(name)x.name=name}
+      editingId=null;render();
+    });
+    app.addEventListener('contextmenu',e=>{
+      const tab=e.target.closest('.tab[data-id]');if(tab){e.preventDefault();menuId=Number(tab.dataset.id);tipId=null;render()}
+    });
+    app.addEventListener('keydown',e=>{
+      const tab=e.target.closest('.tab[data-id]');
+      if(tab&&(e.key==='F10'&&e.shiftKey||e.key==='ContextMenu')){e.preventDefault();menuId=Number(tab.dataset.id);tipId=null;render()}
+    });
+    let pressTimer=null,pressX=0,pressY=0;
+    app.addEventListener('pointerdown',e=>{
+      const tab=e.target.closest('.tab[data-id]');if(!tab||e.pointerType==='mouse')return;
+      const id=Number(tab.dataset.id);pressX=e.clientX;pressY=e.clientY;
+      clearTimeout(pressTimer);pressTimer=setTimeout(()=>{longPressFired=true;menuId=id;tipId=null;render()},550);
+    });
+    app.addEventListener('pointermove',e=>{
+      if(Math.abs(e.clientX-pressX)>12||Math.abs(e.clientY-pressY)>12)clearTimeout(pressTimer);
+    });
+    ['pointercancel','pointerup','pointerleave'].forEach(type=>app.addEventListener(type,()=>clearTimeout(pressTimer)));
+    picker.addEventListener('change',e=>{
+      const x=lookup(Number(picker.dataset.targetId));if(x)addInputs(x,Array.from(picker.files||[]));
+      picker.value='';
+    });
+    app.addEventListener('dragover',e=>{if(e.target.closest('#dropzone')){e.preventDefault();e.target.closest('#dropzone')?.classList.add('drag')}});
+    app.addEventListener('dragleave',e=>{e.target.closest('#dropzone')?.classList.remove('drag')});
+    app.addEventListener('drop',e=>{
+      const drop=e.target.closest('#dropzone');if(!drop)return;e.preventDefault();drop.classList.remove('drag');addInputs(current(),Array.from(e.dataTransfer.files||[]));
+    });
+    loadGameVersions();
+  }
+  let longPressFired=false;
+  function addInputs(x,files){
+    const ext=CATS[x.category].ext;
+    const accept=files.filter(f=>{const n=f.name.toLowerCase();return n.endsWith(ext)||n.endsWith('.zip')});
+    const slots=Math.max(0,MAX_FILES-x.inputs.length);
+    x.inputs.push(...accept.slice(0,slots));
+    if(accept.length>slots)notify(`Maximum ${MAX_FILES} files per instance.`);
+    else if(accept.length<files.length)notify(`${files.length-accept.length} unsupported items ignored. Use ${ext} files or ZIP bundles.`);
+    else notify(`${accept.length} ${accept.length===1?'file':'files'} added.`);
+    render();
+  }
+  async function loadGameVersions(){
+    try{
+      const r=await fetch(`${API}/tag/game_version`);
+      if(!r.ok)return;
+      const list=await r.json();
+      const loaded=list.filter(v=>v.version_type==='release').map(v=>v.version);
+      if(loaded.length){versions=[...new Set([...loaded,...DEFAULT_VERSIONS])];render()}
+    }catch(_){/* Keep version fallback when offline. */}
+  }
+  async function fetchJson(url){
+    let err=null;
+    for(let attempt=0;attempt<3;attempt++){
+      try{
+        const r=await fetch(url,{headers:{Accept:'application/json'}});
+        if(r.status===404)return null;
+        if(!r.ok){
+          const e=new Error(`Modrinth API responded ${r.status}`);
+          if(r.status===429||r.status>=500){err=e;await delay(350*(attempt+1));continue}
+          throw e;
+        }
+        return await r.json();
+      }catch(e){err=e;if(attempt<2)await delay(350*(attempt+1))}
+    }
+    throw err||new Error('Modrinth API could not be reached');
+  }
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function cachedProject(id){
+    if(!projectCache.has(id)){const p=fetchJson(`${API}/project/${encodeURIComponent(id)}`);projectCache.set(id,p)}
+    try{return await projectCache.get(id)}catch(e){projectCache.delete(id);throw e}
+  }
+  async function getProjectVersions(id,target){
+    const key=`${id}|${target}`;
+    if(!versionsCache.has(key)){
+      const url=`${API}/project/${encodeURIComponent(id)}/version?game_versions=${encodeURIComponent(JSON.stringify([target]))}`;
+      versionsCache.set(key,fetchJson(url));
+    }
+    try{return await versionsCache.get(key)||[]}catch(e){versionsCache.delete(key);throw e}
+  }
+  function projectUrl(p,category){return p?`https://modrinth.com/${category==='mods'?'mod':category==='shaders'?'shader':'resourcepack'}/${encodeURIComponent(p.slug||p.id)}`:null}
+  function releaseUrl(p,category,version){const base=projectUrl(p,category);return base&&version?`${base}/version/${encodeURIComponent(version.id)}`:base}
+  function sourceFileFromZip(name,data){return{name,blob:new Blob([data]),size:data.byteLength}}
+  async function prepareFiles(x){
+    if(!window.JSZip)throw new Error('ZIP support did not load. Check your internet connection, then refresh the page.');
+    let out=[],preResults=[];
+    const ext=CATS[x.category].ext;
+    for(const file of x.inputs){
+      if(!file.name.toLowerCase().endsWith('.zip')||x.category==='mods'&&file.name.toLowerCase().endsWith('.jar')){
+        out.push({name:file.name,blob:file,origin:file.webkitRelativePath||file.name});continue;
+      }
+      // Resource packs and shaders are themselves ZIP files, so distinguish a
+      // standalone pack from an archive containing a collection of packs.
+      try{
+        const z=await JSZip.loadAsync(file);
+        const entries=Object.values(z.files).filter(e=>!e.dir&&!e.name.startsWith('__MACOSX/')&&!e.name.split('/').some(part=>part.startsWith('.')));
+        const rooted=entries.some(e=>e.name.toLowerCase()==='pack.mcmeta')||
+          (x.category==='shaders'&&entries.some(e=>/^shaders\//i.test(e.name)));
+        const inner=entries.filter(e=>e.name.toLowerCase().endsWith(ext));
+        const isBundle=x.category==='mods'||(!rooted&&inner.length>0);
+        if(!isBundle){out.push({name:file.name,blob:file,origin:file.name});continue}
+        if(!inner.length){preResults.push({inputName:file.name,status:'unidentified',reason:`ZIP archive contains no ${ext} files. Try selecting files or a folder.`,url:null});continue}
+        if(inner.length>MAX_FILES||inner.reduce((sum,e)=>sum+(e._data?.uncompressedSize||0),0)>MAX_ARCHIVE_BYTES){
+          preResults.push({inputName:file.name,status:'failed',reason:'ZIP archive exceeds the safe extraction size or file-count limit.',url:null});continue;
+        }
+        for(const entry of inner){
+          try{
+            const data=await entry.async('uint8array');
+            if(data.byteLength>MAX_ARCHIVE_BYTES)throw new Error('File is too large');
+            const item=sourceFileFromZip(safeName(entry.name),data);
+            out.push({...item,origin:`${file.name} / ${entry.name}`});
+          }catch(e){preResults.push({inputName:`${file.name} / ${entry.name}`,status:'failed',reason:`ZIP entry could not be extracted: ${e.message}`,url:null})}
+          if(out.length>MAX_FILES)break;
+        }
+      }catch(e){preResults.push({inputName:file.name,status:'failed',reason:`ZIP archive could not be read: ${e.message}. Try uploading the extracted folder or files.`,url:null})}
+    }
+    if(out.length>MAX_FILES){
+      for(const item of out.slice(MAX_FILES)){preResults.push({inputName:item.origin,status:'failed',reason:'Skipped because the file limit was reached.',url:null})}
+      out=out.slice(0,MAX_FILES);
+    }
+    return {items:out,early:preResults};
+  }
+  function hex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('')}
+  async function digest(alg,data){return hex(await crypto.subtle.digest(alg,data))}
+  function chooseFile(version,ext){
+    return [...(version.files||[])].filter(f=>String(f.filename||'').toLowerCase().endsWith(ext))
+      .sort((a,b)=>Number(!!b.primary)-Number(!!a.primary))[0];
+  }
+  function validVersion(v,x){
+    if(!v||!Array.isArray(v.game_versions)||!v.game_versions.includes(x.target))return false;
+    if(x.category==='mods'&&!v.loaders?.includes(x.loader))return false;
+    if(x.category==='shaders'&&x.platform!=='any'&&!v.loaders?.includes(x.platform))return false;
+    return !!chooseFile(v,CATS[x.category].ext);
+  }
+  function sortedChoices(vs,x){
+    const stability={release:0,beta:1,alpha:2};
+    return vs.filter(v=>validVersion(v,x)).sort((a,b)=>
+      (stability[a.version_type]??3)-(stability[b.version_type]??3)||
+      new Date(b.date_published||0)-new Date(a.date_published||0));
+  }
+  async function downloadAndVerify(file){
+    if(!file?.url)throw new Error('No official download URL provided');
+    let lastError;
+    for(let attempt=0;attempt<3;attempt++){
+      try{
+        const r=await fetch(file.url);
+        if(!r.ok)throw new Error(`Download returned HTTP ${r.status}`);
+        const data=await r.arrayBuffer();
+        const expected512=file.hashes?.sha512,expected1=file.hashes?.sha1;
+        if(!expected512&&!expected1)throw new Error('Official checksum missing; download not trusted');
+        const actual=await digest(expected512?'SHA-512':'SHA-1',data);
+        if(actual.toLowerCase()!==String(expected512||expected1).toLowerCase())throw new Error('Download checksum mismatch');
+        return data;
+      }catch(e){lastError=e;if(attempt<2)await delay(350*(attempt+1))}
+    }
+    throw lastError||new Error('Download failed');
+  }
+  async function processOne(item,x){
+    const result={inputName:item.origin,status:'failed',reason:'',targetName:'',url:null,blob:null};
+    try{
+      const bytes=await item.blob.arrayBuffer();
+      if(!crypto?.subtle)throw new Error('Browser cryptography is unavailable. Use HTTPS or localhost.');
+      const sha1=await digest('SHA-1',bytes);
+      const source=await fetchJson(`${API}/version_file/${sha1}?algorithm=sha1`);
+      if(!source){result.status='unidentified';result.reason='No exact file-hash match was found on Modrinth. The filename alone is not enough to safely identify it.';return result}
+      const project=await cachedProject(source.project_id);
+      if(!project){result.reason='Source project metadata was not available on Modrinth.';return result}
+      result.url=projectUrl(project,x.category);
+      if(project.project_type!==CATS[x.category].project){
+        result.status='unidentified';result.reason=`Modrinth identifies this as ${project.project_type}, not ${CATS[x.category].label.toLowerCase()}.`;return result;
+      }
+      if(validVersion(source,x)){
+        result.status='copied';result.targetName=safeName(item.name);
+        result.reason=`Already compatible with Minecraft ${x.target}${x.category==='mods'?` / ${x.loader}`:''}; original file retained and hash identified.`;
+        result.url=releaseUrl(project,x.category,source);result.blob=item.blob;return result;
+      }
+      const choices=sortedChoices(await getProjectVersions(source.project_id,x.target),x);
+      if(!choices.length){
+        result.status='unavailable';result.reason=`No official ${x.target}${x.category==='mods'?` / ${x.loader}`:x.category==='shaders'&&x.platform!=='any'?` / ${x.platform}`:''} release was found for ${project.title||project.slug}.`;
+        return result;
+      }
+      let lastError='';
+      for(const version of choices.slice(0,5)){
+        const file=chooseFile(version,CATS[x.category].ext);
+        result.url=releaseUrl(project,x.category,version);
+        result.targetName=file.filename;
+        try{
+          const data=await downloadAndVerify(file);
+          result.status='downloaded';result.reason=`Verified ${project.title||project.slug} ${version.version_number} for Minecraft ${x.target}.`;
+          result.blob=new Blob([data]);return result;
+        }catch(e){lastError=e.message}
+      }
+      result.reason=`A compatible release exists, but downloading/verifying it failed after retries: ${lastError}. Use the official release page to try manually.`;
+      return result;
+    }catch(e){result.reason=`Lookup or processing failed: ${e.message}`;return result}
+  }
+  function updateProgress(x){x.progress=x.total?Math.min(96,Math.round(x.completed/x.total*96)):0;x.progressText=`Processed ${x.completed} of ${x.total} files`;if(x.id===active)render()}
+  async function startConversion(x){
+    if(x.status!=='setup')return;
+    x.status='running';x.progress=0;x.progressText='Reading uploaded files...';x.results=[];x.completed=0;x.total=0;x.error=null;x.notice=true;x.showReport=false;
+    beginTask(x.id);render();
+    try{
+      const {items,early}=await prepareFiles(x);
+      if(isCancelled(x.id))return;
+      x.results.push(...early);x.total=items.length+early.length;x.completed=early.length;updateProgress(x);
+      let index=0;
+      const worker=async()=>{
+        while(index<items.length&&!isCancelled(x.id)){
+          const i=index++,item=items[i];
+          const result=await processOne(item,x);
+          if(isCancelled(x.id))return;
+          x.results.push(result);x.completed++;updateProgress(x);
+        }
+      };
+      await Promise.all(Array.from({length:Math.min(2,items.length)},worker));
+      if(isCancelled(x.id))return;
+      x.progress=100;x.status='results';x.results.sort((a,b)=>a.inputName.localeCompare(b.inputName));
+      x.unread=active!==x.id;x.notice=true;
+      if(x.unread)balloonId=x.id;
+      render();
+    }catch(e){
+      if(isCancelled(x.id))return;
+      x.error=`Conversion stopped: ${e.message}`;
+      x.results.push({inputName:'Conversion',status:'failed',reason:x.error,url:null});
+      x.status='results';x.unread=active!==x.id;x.notice=true;
+      if(x.unread)balloonId=x.id;render();
+    }finally{processing.delete(x.id)}
+  }
+  function buildReport(x){
+    const n=resultCounts(x);
+    const lines=[
+      'MC UPDATER — CONVERSION REPORT',
+      'Generated: '+new Date().toLocaleString(),
+      'Instance: '+x.name,
+      'Category: '+CATS[x.category].label,
+      'Target Minecraft: '+x.target,
+      x.category==='mods'?'Mod loader: '+x.loader:x.category==='shaders'?'Shader platform: '+x.platform:'Compatibility: Official Modrinth releases',
+      '',
+      `SUCCESSFUL / ALREADY COMPATIBLE: ${n.downloaded}`,
+      `UNAVAILABLE: ${n.unavailable}`,
+      `FAILED / UNIDENTIFIED: ${n.failed}`,
+      '',
+      'A file is identified through its exact SHA-1 hash. Only official compatible Modrinth releases are selected.',
+      'Unavailable means no official compatible release was found. Failed means lookup, extraction, or download failed.',
+      'A project page is NOT a guarantee that a compatible manual download exists.',
+      '',
+      'FILES',
+      '========================================================'
+    ];
+    x.results.forEach((r,i)=>{lines.push(
+      `${i+1}. ${r.inputName}`,
+      `   Status: ${r.status.toUpperCase()}`,
+      `   Details: ${r.reason}`,
+      r.targetName?`   Target file: ${r.targetName}`:'',
+      r.url?`   Official Modrinth link: ${r.url}`:'',
+      ''
+    )});
+    lines.push('Powered by Modrinth (independent community tool; not affiliated with Modrinth).','');
+    return lines.filter(s=>s!==null).join('\r\n');
+  }
+  function browserSave(blob,name){
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  function reportFileName(x){return `MC-Updater-${x.category}-${x.target}-Report.txt`.replace(/[^\w.-]/g,'_')}
+  function saveReport(x){browserSave(new Blob([buildReport(x)],{type:'text/plain;charset=utf-8'}),reportFileName(x))}
+  async function saveZip(x){
+    if(!window.JSZip){notify('ZIP library unavailable. Check your internet connection and reload.');return}
+    x.saveBusy=true;x.zipProgress=0;x.notice=true;render();
+    let handle=null;
+    try{
+      const fileName=`MC-Updater-${x.category}-${x.target}.zip`.replace(/[^\w.-]/g,'_');
+      if(window.showSaveFilePicker){
+        try{handle=await window.showSaveFilePicker({suggestedName:fileName,types:[{description:'ZIP archive',accept:{'application/zip':['.zip']}}]})}
+        catch(e){if(e.name==='AbortError'){x.saveBusy=false;render();return}handle=null}
+      }
+      const zip=new JSZip(),folder=zip.folder(CATS[x.category].folder),nameCounts=new Map();
+      for(const r of x.results){
+        if((r.status!=='downloaded'&&r.status!=='copied')||!r.blob)continue;
+        const name=safeName(r.targetName||r.inputName);
+        const k=name.toLowerCase(),n=(nameCounts.get(k)||0)+1;nameCounts.set(k,n);
+        const clean=n>1?name.replace(/(\.[^.]+)?$/,` (${n})$1`):name;
+        folder.file(clean,r.blob);
+      }
+      zip.file('Conversion-Report.txt',buildReport(x));
+      const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:4}},p=>{
+        x.zipProgress=p.percent||0;
+        if(x.id===active){const track=document.querySelector('.fill');const pct=document.querySelector('.progress-row span:last-child');if(track&&pct&&x.saveBusy){track.style.width=x.zipProgress+'%';pct.textContent=Math.round(x.zipProgress)+'%'}}
+      });
+      if(handle){const stream=await handle.createWritable();await stream.write(blob);await stream.close()}
+      else browserSave(blob,fileName);
+      notify('ZIP prepared with the conversion report inside.');
+    }catch(e){notify(`ZIP could not be saved: ${e.message}`)}
+    finally{x.saveBusy=false;x.zipProgress=null;render()}
+  }
+  initOnce();
+})();
+</script>
+</body>
+</html>
