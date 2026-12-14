@@ -213,7 +213,15 @@ body{min-height:100vh;background-image:radial-gradient(ellipse at top,var(--gras
 input:focus,select:focus{border-color:var(--brown)}
 code,pre,kbd,textarea,option{font-family:inherit}
 @media(max-width:520px){.brand-name{font-size:21px}.tagline{font-size:9px;letter-spacing:.6px}.btn,.tab{padding-inline:9px;font-size:12px}}
+.brand-logo{width:46px;height:46px;border:none;background:transparent}
+.list-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;font-size:13px}
+.list-tools input[type=search]{flex:1 1 180px;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--border);padding:9px}
+.list-tools label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.list-tools input{accent-color:var(--green)}
+.list-tools output{color:var(--green-ink)}
+@media(max-width:520px){.counter{white-space:normal;text-align:right}}
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20width%3D%2246%22%20height%3D%2246%22%20shape-rendering%3D%22crispEdges%22%3E%0A%3Cpath%20fill%3D%22%23100c1c%22%20d%3D%22M2%2012%2024%201l22%2011v24L24%2047%202%2036Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ff89ca%22%20d%3D%22M5%2013%2024%204l19%209-19%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ffc2e7%22%20d%3D%22m5%2013%2019-9%204%202-19%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ac72ff%22%20d%3D%22m5%2016%2018%209v18L5%2034Z%22%2F%3E%0A%3Cpath%20fill%3D%22%236944bd%22%20d%3D%22m25%2025%2018-9v18l-18%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23331853%22%20d%3D%22M20%2010h8v4h4v4h4v9h-6v10H18V27h-6v-9h4v-4h4Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23fff6ff%22%20d%3D%22M22%2012h4v4h4v4h4v4h-7v10h-6V24h-7v-4h4v-4h4Z%22%2F%3E%0A%3C%2Fsvg%3E">
 </head>
 <body>
 <div id="app" class="app"></div>
@@ -330,9 +338,9 @@ code,pre,kbd,textarea,option{font-family:inherit}
     <section class="selection">
       <div class="selection-top">${ico('files','lg')}<div class="selection-label"><strong>Selected files</strong>
         <small>${x.inputs.length?'Ready to identify on Modrinth':'No files selected yet'}</small></div>
-        <span class="counter">${x.inputs.length} ${x.inputs.length===1?'file':'files'}</span>
+        <span class="counter">${x.inputs.length} ${x.inputs.length===1?'file':'files'}${x.inputs.length?' · '+niceSize(x.inputs.reduce((n,f)=>n+f.size,0)):''}</span>
       </div>
-      ${x.inputs.length?`<div class="filelist">${x.inputs.map((f,i)=>`<div class="file">${ico('file','sm')}<span class="name" title="${esc(f.name)}">${esc(f.webkitRelativePath||f.name)}</span><span class="size">${niceSize(f.size)}</span><button class="remove" title="Remove file" aria-label="Remove ${esc(f.name)}" data-action="remove-file" data-index="${i}">${ico('close','sm')}</button></div>`).join('')}</div>`:''}
+      ${x.inputs.length?`${listTools(x,false)}<div class="filelist">${x.inputs.map((f,i)=>`<div class="file">${ico('file','sm')}<span class="name" title="${esc(f.name)}">${esc(f.webkitRelativePath||f.name)}</span><span class="size">${niceSize(f.size)}</span><button class="remove" title="Remove file" aria-label="Remove ${esc(f.name)}" data-action="remove-file" data-index="${i}">${ico('close','sm')}</button></div>`).join('')}</div>`:''}
       <div class="selection-actions">
         <span class="caption">${x.inputs.length?'Files are matched by their exact SHA-1 hashes.':'Official compatible releases only.'}</span>
         <button class="btn primary" data-action="convert" ${!x.inputs.length?'disabled':''}>Convert files ${ico('arrow','sm')}</button>
@@ -362,10 +370,32 @@ code,pre,kbd,textarea,option{font-family:inherit}
       <div class="progress-note">${x.completed} of ${x.total||'?'} files processed. You can switch instances; this conversion will continue.</div>
       ${x.results.length?`<div class="notice ${x.results.some(r=>r.status!=='downloaded'&&r.status!=='copied')?'':'success'}">${ico('info','sm')}<div class="copy"><strong>Live summary</strong>${x.results.filter(r=>r.status==='unavailable').length} unavailable · ${x.results.filter(r=>r.status==='failed'||r.status==='unidentified').length} failed/unidentified so far. Details and official links will be in the ZIP report.</div></div>`:''}`;
   }
+  function listTools(x,report){
+    const label=report?'Search report':'Search selected files';
+    return `<div class="list-tools">
+      <input type="search" aria-label="${label}" placeholder="${label}" value="${esc(x.query||'')}">
+      ${report?'<label><input type="checkbox" '+(x.issuesOnly?'checked':'')+'>Needs attention</label>':''}
+      <output aria-live="polite"></output>
+    </div>`;
+  }
+  function filterList(x){
+    const tools=app.querySelector('.list-tools');
+    if(!tools)return;
+    const query=(x.query||'').trim().toLowerCase();
+    const rows=app.querySelectorAll('.filelist .file,.report-row');
+    let count=0;
+    for(const row of rows){
+      const ok=['copied','downloaded'].includes(row.dataset.status);
+      const show=!(ok&&x.issuesOnly)&&(row.querySelector(".name")||row).textContent.toLowerCase().includes(query);
+      row.classList.toggle('hidden',!show);
+      if(show)count++;
+    }
+    tools.querySelector('output').textContent=count?count+' of '+rows.length:'No matches';
+  }
   function reportMarkup(x){
     if(!x.showReport)return'';
-    return `<section class="report-panel"><h3>Conversion report</h3>
-      ${x.results.map(r=>`<div class="report-row">
+    return `<section class="report-panel"><h3>Conversion report</h3>${listTools(x,true)}
+      ${x.results.map(r=>`<div class="report-row" data-status="${esc(r.status)}">
         ${ico(r.status==='downloaded'||r.status==='copied'?'checkcircle':r.status==='unavailable'?'minus':'alert','sm')}
         <div class="report-info"><strong>${esc(r.inputName)}</strong>
           <span>${esc(r.reason)}</span>
@@ -409,12 +439,15 @@ code,pre,kbd,textarea,option{font-family:inherit}
     app.innerHTML=`<div class="top-accent"></div>
       <header class="topbar">
         <div class="topline">
-          <div class="brand"><div class="brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 40 40" width="34" height="34"><path d="M20 3 37 12.5 20 22 3 12.5Z" fill="#FF90CF"/>
-              <path d="M3 12.5 20 22v16L3 28Z" fill="#9566DA"/><path d="M37 12.5 20 22v16l17-10Z" fill="#593B91"/>
-              <path d="m3 12.5 17 9.5v5l-17-9.5Z" fill="#DF68AC"/><path d="M37 12.5 20 22v5l17-9.5Z" fill="#B94593"/>
-              <path d="m12 20 3 2v4l-3-2Z" fill="#CFABFF" opacity=".8"/>
-              <path d="m28 24 4-2v5l-4 2Z" fill="#AB84F9" opacity=".9"/></svg>
+          <div class="brand"><div class="brand-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="46" height="46" shape-rendering="crispEdges">
+<path fill="#100c1c" d="M2 12 24 1l22 11v24L24 47 2 36Z"/>
+<path fill="#ff89ca" d="M5 13 24 4l19 9-19 9Z"/>
+<path fill="#ffc2e7" d="m5 13 19-9 4 2-19 9Z"/>
+<path fill="#ac72ff" d="m5 16 18 9v18L5 34Z"/>
+<path fill="#6944bd" d="m25 25 18-9v18l-18 9Z"/>
+<path fill="#331853" d="M20 10h8v4h4v4h4v9h-6v10H18V27h-6v-9h4v-4h4Z"/>
+<path fill="#fff6ff" d="M22 12h4v4h4v4h4v4h-7v10h-6V24h-7v-4h4v-4h4Z"/>
+</svg>
           </div><div><div class="brand-name">MC Updater</div><div class="tagline">YOUR PACK. YOUR VERSION.</div></div></div>
           <button class="round-action" data-action="theme" title="${dark?'Switch to light mode':'Switch to dark mode'}" aria-label="${dark?'Switch to light mode':'Switch to dark mode'}">${ico(dark?'sun':'moon','lg')}</button>
         </div>
@@ -435,6 +468,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
         ${x.status==='setup'?formMarkup(x):x.status==='running'?progressMarkup(x):resultsMarkup(x)}
       </main>
       <footer class="foot"><a href="https://modrinth.com/" target="_blank" rel="noopener noreferrer">${ico('shield','sm')} Powered by Modrinth</a><span>vibe coded</span></footer>`;
+    filterList(x);
   }
   const beginTask=id=>processing.set(id,{cancelled:false});
   const isCancelled=id=>!lookup(id)||processing.get(id)?.cancelled;
@@ -443,6 +477,13 @@ code,pre,kbd,textarea,option{font-family:inherit}
     render();
     document.addEventListener('click',e=>{
       if(menuId&&!e.target.closest('.tab-holder')){menuId=null;render()}
+    });
+    app.addEventListener('input',e=>{
+      if(!e.target.closest('.list-tools'))return;
+      const x=current();
+      if(e.target.type==='search')x.query=e.target.value;
+      else x.issuesOnly=e.target.checked;
+      filterList(x);
     });
     app.addEventListener('click',async e=>{
       const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
@@ -458,11 +499,11 @@ code,pre,kbd,textarea,option{font-family:inherit}
       else if(act==='never-tip'){neverTip=true;storage.set('mcu-never-tip','true');tipId=null;render()}
       else if(act==='folder'||act==='files'){picker.value='';if(act==='folder'){picker.setAttribute('webkitdirectory','');picker.setAttribute('directory','');picker.removeAttribute('accept')}else{picker.removeAttribute('webkitdirectory');picker.removeAttribute('directory');picker.setAttribute('accept','.jar,.zip')}picker.dataset.targetId=String(active);picker.click()}
       else if(act==='category'){const x=current();const val=el.dataset.category;if(x.category!==val){x.category=val;x.inputs=[];x.results=[]}render()}
-      else if(act==='remove-file'){current().inputs.splice(Number(el.dataset.index),1);render()}
-      else if(act==='convert'){const x=current();if(x.inputs.length){startConversion(x)}}
+      else if(act==='remove-file'){current().inputs.splice(Number(el.dataset.index),1);if(!current().inputs.length)current().query='';render()}
+      else if(act==='convert'){const x=current();if(x.inputs.length){x.query='';x.issuesOnly=false;startConversion(x)}}
       else if(act==='toggle-report'){current().showReport=!current().showReport;render()}
       else if(act==='dismiss-notice'){current().notice=false;render()}
-      else if(act==='reset'){const x=current();x.status='setup';x.results=[];x.inputs=[];x.notice=true;x.showReport=false;x.error=null;x.saveBusy=false;render()}
+      else if(act==='reset'){const x=current();x.query='';x.issuesOnly=false;x.status='setup';x.results=[];x.inputs=[];x.notice=true;x.showReport=false;x.error=null;x.saveBusy=false;render()}
       else if(act==='download-zip'){const x=current();if(x.status==='results'&&!x.saveBusy)saveZip(x)}
       else if(act==='download-report'){saveReport(current())}
     });
