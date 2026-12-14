@@ -6,8 +6,13 @@
 <meta name="theme-color" content="#f2eefb">
 <meta name="description" content="MC Updater helps you find and download official Minecraft mod, resource pack and shader releases for another game version.">
 <title>MC Updater — Your pack. Your version.</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&amp;display=swap">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/geist@1.7.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{
+  font-family:"Geist Pixel Square";
+  src:url("https://cdn.jsdelivr.net/npm/geist@1.7.0/dist/fonts/geist-pixel/GeistPixel-Square.woff2") format("woff2");
+  font-display:swap;
+}
 :root{
  color-scheme:light;
  --bg:#f2eefb;--panel:#fcfaff;--panel2:#fce5f4;--panel3:#eee9fa;
@@ -28,7 +33,7 @@ html.dark{
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif;transition:background .2s,color .2s}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Geist Pixel Square","Segoe UI",Arial,sans-serif;transition:background .2s,color .2s}
 button,select,input{font:inherit}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.48}
