@@ -342,7 +342,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
       </div>
       ${x.inputs.length?`${listTools(x,false)}<div class="filelist">${x.inputs.map((f,i)=>`<div class="file">${ico('file','sm')}<span class="name" title="${esc(f.name)}">${esc(f.webkitRelativePath||f.name)}</span><span class="size">${niceSize(f.size)}</span><button class="remove" title="Remove file" aria-label="Remove ${esc(f.name)}" data-action="remove-file" data-index="${i}">${ico('close','sm')}</button></div>`).join('')}</div>`:''}
       <div class="selection-actions">
-        <span class="caption">${x.inputs.length?'Files are matched by their exact SHA-1 hashes.':'Official compatible releases only.'}</span>
+        <span class="caption">${x.inputs.length?'Modrinth checks hashes first, then project names from filenames and metadata.':'Official compatible releases only.'}</span>
         <button class="btn primary" data-action="convert" ${!x.inputs.length?'disabled':''}>Convert files ${ico('arrow','sm')}</button>
       </div>
     </section>`;
@@ -365,7 +365,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
       <div class="progress-card">
         <div class="progress-row"><span>${esc(x.progressText||'Preparing files...')}</span><span>${Math.round(p)}%</span></div>
         <div class="track"><div class="fill" style="width:${p}%"></div></div>
-        <div class="mutedline">${ico('shield','sm')} SHA-1 identification · SHA-512 / SHA-1 download verification</div>
+        <div class="mutedline">${ico('shield','sm')} Hash and metadata matching · SHA-512 / SHA-1 download verification</div>
       </div>
       <div class="progress-note">${x.completed} of ${x.total||'?'} files processed. You can switch instances; this conversion will continue.</div>
       ${x.results.length?`<div class="notice ${x.results.some(r=>r.status!=='downloaded'&&r.status!=='copied')?'':'success'}">${ico('info','sm')}<div class="copy"><strong>Live summary</strong>${x.results.filter(r=>r.status==='unavailable').length} unavailable · ${x.results.filter(r=>r.status==='failed'||r.status==='unidentified').length} failed/unidentified so far. Details and official links will be in the ZIP report.</div></div>`:''}`;
@@ -563,15 +563,16 @@ code,pre,kbd,textarea,option{font-family:inherit}
       if(loaded.length){versions=[...new Set([...loaded,...DEFAULT_VERSIONS])];render()}
     }catch(_){/* Keep version fallback when offline. */}
   }
-  async function fetchJson(url){
+  async function fetchJson(url,options={}){
     let err=null;
     for(let attempt=0;attempt<3;attempt++){
       try{
-        const r=await fetch(url,{headers:{Accept:'application/json'}});
+        const r=await fetch(url,{...options,headers:{Accept:'application/json',...options.headers},signal:AbortSignal.timeout?.(25000)});
         if(r.status===404)return null;
         if(!r.ok){
           const e=new Error(`Modrinth API responded ${r.status}`);
-          if(r.status===429||r.status>=500){err=e;await delay(350*(attempt+1));continue}
+          e.status=r.status;
+          if(r.status===429&&attempt<2){err=e;await delay(Math.max(1000,Number(r.headers.get('Retry-After'))*1000||2000));continue}
           throw e;
         }
         return await r.json();
@@ -657,7 +658,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
     let lastError;
     for(let attempt=0;attempt<3;attempt++){
       try{
-        const r=await fetch(file.url);
+        const r=await fetch(file.url,{signal:AbortSignal.timeout?.(120000)});
         if(!r.ok)throw new Error(`Download returned HTTP ${r.status}`);
         const data=await r.arrayBuffer();
         const expected512=file.hashes?.sha512,expected1=file.hashes?.sha1;
@@ -669,15 +670,101 @@ code,pre,kbd,textarea,option{font-family:inherit}
     }
     throw lastError||new Error('Download failed');
   }
+  async function pool(items,count,fn){
+    let next=0;
+    await Promise.all(Array.from({length:Math.min(count,items.length)},async()=>{
+      while(next<items.length)await fn(items[next++]);
+    }));
+  }
+  async function identifyBatch(items,x){
+    await pool(items,3,async item=>{
+      if(isCancelled(x.id))return;
+      try{item.hash=await digest('SHA-1',await item.blob.arrayBuffer())}
+      catch(e){item.hashError=e}
+    });
+    const hashes=[...new Set(items.map(i=>i.hash).filter(Boolean))];
+    if(!hashes.length||isCancelled(x.id))return;
+    try{
+      const matches=await fetchJson(API+'/version_files',{method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({hashes,algorithm:'sha1'})});
+      if(!matches||typeof matches!=='object'||Array.isArray(matches))return;
+      for(const item of items)if(item.hash)item.source=matches[item.hash]||null;
+    }catch(e){
+      // Older API proxies may block POST. Leave source undefined for individual GETs.
+      if(e.status===429)throw e;
+    }
+  }
+  const normalizeId=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  function filenameHint(name){
+    return name.toLowerCase().replace(/\.(jar|zip)$/,'').replace(/[-_+ .](?:mc[-_]?)?v?\d.*$/,'')
+      .replace(/[-_+ .](?:fabric|quilt|neoforge|forge|iris)$/,'').replace(/[ _]+/g,'-');
+  }
+  async function manifest(blob,category){
+    if(blob.size>128*1024*1024)return null;
+    const zip=await JSZip.loadAsync(blob);
+    const names=category==='mods'?['fabric.mod.json','quilt.mod.json','META-INF/neoforge.mods.toml','META-INF/mods.toml']:['pack.mcmeta'];
+    for(const name of names){
+      const entry=zip.file(name);
+      if(!entry||!(entry._data?.uncompressedSize<=262144))continue;
+      const raw=await new Promise((resolve,reject)=>{
+        const stream=entry.internalStream('uint8array');
+        let bytes=0;const chunks=[];
+        stream.on('data',part=>{
+          bytes+=part.length;
+          if(bytes>262144){stream.pause();reject(new Error('Manifest too large'));return}
+          chunks.push(part);
+        }).on('error',reject).on('end',()=>resolve(new Blob(chunks).text())).resume();
+      });
+      if(name==='pack.mcmeta'){
+        const pack=JSON.parse(raw).pack;
+        const desc=pack?.description;
+        return {description:typeof desc==='string'?desc:desc?.text};
+      }
+      if(name.endsWith('.toml')){
+        const parts=raw.split(/^\s*\[\[mods\]\]\s*(?:#.*)?$/gm);
+        if(parts.length!==2)return null;
+        const section=parts[1].split(/^\s*\[/m)[0];
+        return {id:section.match(/^\s*modId\s*=\s*["']([\w.-]+)["']/m)?.[1],
+          title:section.match(/^\s*displayName\s*=\s*["']([^"'\r\n]+)["']/m)?.[1]};
+      }
+      const data=JSON.parse(raw),mod=data.quilt_loader||data;
+      return {id:mod.id,title:mod.metadata?.name||mod.name};
+    }
+    return null;
+  }
+  async function fallbackProject(item,x,result){
+    const hint=filenameHint(item.name);
+    const info=await manifest(item.blob,x.category).catch(()=>null);
+    const id=info?.id;
+    const keys=[...new Set([hint,id,info?.title?.toLowerCase?.().replace(/\s+/g,'-')])]
+      .filter(k=>typeof k==='string'&&/^[a-z0-9_-]{2,64}$/i.test(k));
+    for(const key of keys){
+      const p=await cachedProject(key);
+      if(!p||p.project_type!==CATS[x.category].project)continue;
+      if(!result.url)result.url=projectUrl(p,x.category);
+      if(x.category==='mods'&&typeof id==='string'&&/^[\w.-]{2,64}$/.test(id)&&
+        (normalizeId(id)===normalizeId(p.slug)||(normalizeId(info.title)&&normalizeId(info.title)===normalizeId(p.title)))){
+        return {project:p,id};
+      }
+      if(x.category!=='mods'&&typeof info?.description==='string'&&
+        normalizeId(p.title).length>=5&&normalizeId(info.description)===normalizeId(p.title)&&
+        normalizeId(hint)===normalizeId(p.slug))return {project:p,description:info.description};
+    }
+    return null;
+  }
   async function processOne(item,x){
     const result={inputName:item.origin,status:'failed',reason:'',targetName:'',url:null,blob:null};
     try{
-      const bytes=await item.blob.arrayBuffer();
-      if(!crypto?.subtle)throw new Error('Browser cryptography is unavailable. Use HTTPS or localhost.');
-      const sha1=await digest('SHA-1',bytes);
-      const source=await fetchJson(`${API}/version_file/${sha1}?algorithm=sha1`);
-      if(!source){result.status='unidentified';result.reason='No exact file-hash match was found on Modrinth. The filename alone is not enough to safely identify it.';return result}
-      const project=await cachedProject(source.project_id);
+      if(item.hashError)throw item.hashError;
+      const source=item.source===undefined?await fetchJson(API+'/version_file/'+item.hash+'?algorithm=sha1'):item.source;
+      const fallback=source?null:await fallbackProject(item,x,result);
+      if(!source&&!fallback){
+        result.status='unidentified';
+        result.reason='No exact hash match. Filename and internal metadata could not confirm the project.'+
+          (result.url?' Possible project linked for manual review.':'');
+        return result;
+      }
+      const project=fallback?.project||await cachedProject(source.project_id);
       if(!project){result.reason='Source project metadata was not available on Modrinth.';return result}
       result.url=projectUrl(project,x.category);
       if(project.project_type!==CATS[x.category].project){
@@ -688,7 +775,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
         result.reason=`Already compatible with Minecraft ${x.target}${x.category==='mods'?` / ${x.loader}`:''}; original file retained and hash identified.`;
         result.url=releaseUrl(project,x.category,source);result.blob=item.blob;return result;
       }
-      const choices=sortedChoices(await getProjectVersions(source.project_id,x.target),x);
+      const choices=sortedChoices(await getProjectVersions(project.id,x.target),x);
       if(!choices.length){
         result.status='unavailable';result.reason=`No official ${x.target}${x.category==='mods'?` / ${x.loader}`:x.category==='shaders'&&x.platform!=='any'?` / ${x.platform}`:''} release was found for ${project.title||project.slug}.`;
         return result;
@@ -700,7 +787,13 @@ code,pre,kbd,textarea,option{font-family:inherit}
         result.targetName=file.filename;
         try{
           const data=await downloadAndVerify(file);
-          result.status='downloaded';result.reason=`Verified ${project.title||project.slug} ${version.version_number} for Minecraft ${x.target}.`;
+          if(fallback){
+            const target=await manifest(new Blob([data]),x.category);
+            if(!target||(fallback.id?target.id!==fallback.id:target.description!==fallback.description)){
+              lastError='Internal metadata does not match the original file';break;
+            }
+          }
+          result.status='downloaded';result.reason=(fallback?'Metadata match ('+(fallback.id||'pack description')+'). ':'')+`Verified ${project.title||project.slug} ${version.version_number} for Minecraft ${x.target}.`;
           result.blob=new Blob([data]);return result;
         }catch(e){lastError=e.message}
       }
@@ -708,7 +801,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
       return result;
     }catch(e){result.reason=`Lookup or processing failed: ${e.message}`;return result}
   }
-  function updateProgress(x){x.progress=x.total?Math.min(96,Math.round(x.completed/x.total*96)):0;x.progressText=`Processed ${x.completed} of ${x.total} files`;if(x.id===active)render()}
+  function updateProgress(x){x.progress=x.total?Math.min(96,Math.round(x.completed/x.total*96)):0;x.progressText=`Processed ${x.completed} of ${x.total} files`;if(x.id===active&&(!x.lastPaint||Date.now()-x.lastPaint>100||x.completed===x.total)){x.lastPaint=Date.now();render()}}
   async function startConversion(x){
     if(x.status!=='setup')return;
     x.status='running';x.progress=0;x.progressText='Reading uploaded files...';x.results=[];x.completed=0;x.total=0;x.error=null;x.notice=true;x.showReport=false;
@@ -717,16 +810,20 @@ code,pre,kbd,textarea,option{font-family:inherit}
       const {items,early}=await prepareFiles(x);
       if(isCancelled(x.id))return;
       x.results.push(...early);x.total=items.length+early.length;x.completed=early.length;updateProgress(x);
-      let index=0;
-      const worker=async()=>{
-        while(index<items.length&&!isCancelled(x.id)){
-          const i=index++,item=items[i];
+      if(!globalThis.crypto?.subtle)throw new Error('Use HTTPS or localhost for checksum verification.');
+      for(let offset=0;offset<items.length;offset+=50){
+        if(isCancelled(x.id))return;
+        const batch=items.slice(offset,offset+50);
+        x.progressText='Identifying files '+(offset+1)+'–'+(offset+batch.length)+' of '+items.length;
+        if(x.id===active)render();
+        await identifyBatch(batch,x);
+        await pool(batch,4,async item=>{
+          if(isCancelled(x.id))return;
           const result=await processOne(item,x);
           if(isCancelled(x.id))return;
           x.results.push(result);x.completed++;updateProgress(x);
-        }
-      };
-      await Promise.all(Array.from({length:Math.min(2,items.length)},worker));
+        });
+      }
       if(isCancelled(x.id))return;
       x.progress=100;x.status='results';x.results.sort((a,b)=>a.inputName.localeCompare(b.inputName));
       x.unread=active!==x.id;x.notice=true;
@@ -754,7 +851,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
       `UNAVAILABLE: ${n.unavailable}`,
       `FAILED / UNIDENTIFIED: ${n.failed}`,
       '',
-      'A file is identified through its exact SHA-1 hash. Only official compatible Modrinth releases are selected.',
+      'Exact hashes are preferred. Fallback matches check embedded metadata. Only official compatible Modrinth releases are selected.',
       'Unavailable means no official compatible release was found. Failed means lookup, extraction, or download failed.',
       'A project page is NOT a guarantee that a compatible manual download exists.',
       '',
