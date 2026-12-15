@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f2eefb">
 <meta name="description" content="Hotswap helps you find and download official Minecraft mod, resource pack and shader releases for another game version.">
 <title>Hotswap — Switch versions. Keep playing.</title>
-<link rel="stylesheet" href="web/styles.css">
+<link rel="stylesheet" href="web/styles.css?v=35e9e74a7d76">
 <link rel="icon" href="web/logo.svg">
 </head>
 <body>
@@ -41,6 +41,7 @@
   const tick='M2 15H6V17H8V19H10V21H12V19H14V17H16V15H18V13H20V11H22V9H24V7H26V5H30V10H28V12H26V14H24V16H22V18H20V20H18V22H16V24H14V26H9V24H7V22H5V20H3V18H2Z';
   const pageIcon='M4 1H20V3H22V5H24V7H26V9H28V31H4ZM8 5V27H24V13H16V5ZM11 16H21V19H11ZM11 21H19V24H11Z';
   const iconPaths={
+    sound:'M2 11H8V9H10V7H12V5H16V27H12V25H10V23H8V21H2ZM19 10H22V12H24V20H22V22H19V19H21V13H19ZM24 5H27V8H29V11H31V21H29V24H27V27H24V23H26V20H28V12H26V9H24Z',
     settings:'M13 0H19V4H22V3H24V1H26V3H28V5H30V8H28V10H27V13H32V19H28V22H30V24H31V26H29V28H27V30H24V28H22V27H19V32H13V28H10V29H8V31H6V29H4V27H2V24H4V22H5V19H0V13H4V10H2V8H1V6H3V4H5V2H8V4H10V5H13ZM12 9H20V11H22V13H23V19H22V21H20V23H12V21H10V19H9V13H10V11H12Z',
     moon:'M12 2H18V4H15V6H13V13H15V16H18V18H21V19H26V17H30V21H28V24H26V26H24V28H20V30H11V28H7V26H5V23H3V20H2V12H4V8H6V6H9V4H12Z',
     sun:'M14 0H18V6H14ZM14 26H18V32H14ZM0 14H6V18H0ZM26 14H32V18H26ZM4 4H8V6H10V10H6V8H4ZM24 4H28V8H26V10H22V6H24ZM4 24H6V22H10V26H8V28H4ZM22 22H26V24H28V28H24V26H22ZM12 8H20V10H22V12H24V20H22V22H20V24H12V22H10V20H8V12H10V10H12Z',
@@ -128,41 +129,43 @@
     root.classList.toggle('dark',dark);
     root.classList.toggle('still',!prefs.motion||reduced.matches);
     document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim();
-    settings.querySelectorAll('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.palette===theme)));
-    settings.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(dark?'dark':'light'))));
+    settings.querySelectorAll('[data-palette]').forEach(b=>{
+      const selected=b.dataset.palette===theme;
+      b.setAttribute('aria-pressed',String(selected));
+      b.querySelector('.selected-mark').innerHTML=selected?ico('check','sm'):'';
+    });
     settings.querySelectorAll('[data-pref]').forEach(b=>{
-      const motion=b.dataset.pref==='motion';
-      b.disabled=motion&&reduced.matches;
-      b.setAttribute('aria-checked',String(!b.disabled&&prefs[b.dataset.pref]));
+      const key=b.dataset.pref;
+      b.disabled=key==='motion'&&reduced.matches;
+      if(key==='motion')b.querySelector('span').textContent=b.disabled?'Reduced motion (system)':'Animations';
+      b.setAttribute('aria-checked',String(!b.disabled&&(key==='dark'?dark:prefs[key])));
     });
     if(settings.querySelector('#volume')){
       settings.querySelector('#volume').disabled=!prefs.sound;
       settings.querySelector('#preview').disabled=!prefs.sound||!volume;
       settings.querySelector('output').textContent=volume+'%';
-      settings.querySelector('#motion-note').textContent=reduced.matches?'Reduced motion is enabled on this device.':'Includes floating light and movement in Immersive.';
     }
   }
   reduced.addEventListener('change',applyPreferences);
   applyPreferences();
   function openSettings(){
-    const toggle=(id,title,note)=>`<div class="pref-row"><div><span id="${id}-label">${title}</span>
-      <small id="${id}-note">${note}</small></div>
-      <button type="button" role="switch" data-pref="${id}" aria-labelledby="${id}-label" aria-describedby="${id}-note"></button></div>`;
+    const toggle=(id,title,icon)=>`<button type="button" class="pref-row" role="switch" data-pref="${id}">
+      ${ico(icon,'sm')}<span>${title}</span><span class="switch-track" aria-hidden="true"></span></button>`;
     settings.innerHTML=`<header><h2 id="settings-title">Settings</h2>
       <button class="round-action" aria-label="Close settings" data-close>${ico('close')}</button></header>
       <div class="pref-content">
-        <div class="pref-row">Appearance<div class="modes">
-          <button data-mode="light">${ico('sun','sm')} Light</button>
-          <button data-mode="dark">${ico('moon','sm')} Dark</button>
-        </div></div>
-        <h3>Theme</h3><div class="palettes">${Object.entries(themes).map(([id,[title,a,b]])=>
+        <h3 id="theme-label">Theme</h3>
+        <div class="palettes" role="group" aria-labelledby="theme-label">${Object.entries(themes).map(([id,[title,a,b]])=>
           `<button data-palette="${id}"><span class="swatch" style="--first:${a};--second:${b}"></span>
-            ${title}${ico('check','sm')}</button>`).join('')}</div>
-        ${toggle('motion','Animations','')}
-        ${toggle('sound','Sound effects','Clicks, uploads and conversion results.')}
+            ${title}<span class="selected-mark" aria-hidden="true"></span></button>`).join('')}</div>
+        <div class="pref-options">
+          ${toggle('dark','Dark mode','moon')}
+          ${toggle('motion','Animations','refresh')}
+          ${toggle('download','Auto-download ZIP','download')}
+          ${toggle('sound','Sound effects','sound')}
+        </div>
         <div class="volume-row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="${volume}">
           <output for="volume"></output><button class="btn small" id="preview">Test</button></div>
-        ${toggle('download','Auto-download ZIP','Download matched files after you press Convert.')}
       </div>
       <footer><button class="btn small" id="defaults">Reset settings</button><button class="btn primary" data-close>Done</button></footer>`;
     applyPreferences();
@@ -174,8 +177,8 @@
     if(b.hasAttribute('data-close')){settings.close();return}
     if(b.id==='preview'){playCue('done');return}
     if(b.dataset.palette)theme=b.dataset.palette;
-    if(b.dataset.mode)dark=b.dataset.mode==='dark';
-    if(b.dataset.pref)prefs[b.dataset.pref]=!prefs[b.dataset.pref];
+    if(b.dataset.pref==='dark')dark=!dark;
+    else if(b.dataset.pref)prefs[b.dataset.pref]=!prefs[b.dataset.pref];
     if(b.id==='defaults'){
       theme='classic';dark=true;volume=35;
       Object.assign(prefs,{motion:true,sound:false,download:false});
