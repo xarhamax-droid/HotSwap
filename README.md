@@ -4,56 +4,27 @@
 
 **Switch versions. Keep playing.**
 
-Find compatible Modrinth releases for Minecraft Java mods, resource packs and shaders. Hotswap matches your existing files to published versions. It cannot port source code or create a release that a project author has never published.
+Find compatible Modrinth releases for Minecraft Java Edition mods, resource packs and shaders in your browser.
 
-[Open Hotswap](https://xarhamax-droid.github.io/mc_updator/) · [Download a release](https://github.com/xarhamax-droid/mc_updator/releases/latest) · [Release notes](CHANGELOG.md)
+[Open Hotswap](https://xarhamax-droid.github.io/mc_updator/) · [Download the web app](https://github.com/xarhamax-droid/mc_updator/releases/latest) · [Release notes](CHANGELOG.md)
 
-## Choose an edition
+## Convert a pack
 
-| Edition | Best for | Requirements |
-| --- | --- | --- |
-| [Web](https://xarhamax-droid.github.io/mc_updator/) | Drag and drop, ZIP bundles, multiple instances and conversion reports | Modern browser |
-| [Python](python/hotswap.py) | Preview or download matches from a folder | Python 3.11+ |
-| [Node.js](node/hotswap.cjs) | JavaScript scripts and batch jobs | Node.js 22+ |
+1. Choose the pack type, target Minecraft version and applicable loader or shader platform.
+2. Drop files or a folder into the upload area, or use the file and folder buttons.
+3. Review the selection and choose **Convert files**.
+4. Check unmatched items in the report. Download the ZIP and test it in a separate instance before replacing your current pack.
 
-All editions require internet access. The CLIs use only standard libraries. Extract your release ZIP before running commands from its root.
+Hotswap matches existing releases. It cannot port source code, resolve every dependency or create versions that authors have never published.
 
-## Use the browser
+## Run locally
 
-1. Choose the pack type, Minecraft version and applicable loader or shader platform.
-2. Drop files or a folder into the upload area. Review the selection and choose **Convert files**.
-3. Check unmatched items in the report. Download the ZIP and test it in a separate Minecraft instance before replacing your current pack.
-
-The web app checks file hashes first and can use project names and embedded metadata when an exact match is missing. Inspect suggested matches before installing. Hotswap does not resolve every dependency or guarantee that a whole pack works together.
-
-## Run a CLI
-
-Preview Fabric mods in a folder named `mods` for Minecraft 1.21.1 with either command.
-
-```sh
-python python/hotswap.py mods 1.21.1 mods fabric
-node node/hotswap.cjs mods 1.21.1 mods fabric
-```
-
-Add `--out` to write verified files to a separate directory.
-
-```sh
-python python/hotswap.py mods 1.21.1 mods fabric --out converted
-node node/hotswap.cjs resourcepacks 1.21.1 resourcepacks any --out converted-packs
-```
-
-| Category | Accepted files | Loader argument |
-| --- | --- | --- |
-| `mods` | JAR | `fabric`, `forge`, `neoforge`, `quilt` |
-| `resourcepacks` | ZIP | `any` |
-| `shaders` | ZIP | `iris`, `optifine`, `any` |
-
-CLIs scan the top level of one folder. Extract collections first, leaving individual resource packs and shaders zipped. Both CLIs require an exact Modrinth hash match, prefer stable releases over beta and alpha builds, verify SHA-512, and refuse to overwrite existing files. A nonzero exit code means at least one error occurred. Successful downloads remain in the output directory.
+Extract the entire web ZIP and open `index.html` in a modern browser. Keep the `web/` folder alongside it. The browser needs JavaScript enabled and internet access for Modrinth and JSZip.
 
 ## Privacy and credits
 
-Matching sends hashes, project identifiers and target versions to Modrinth. Browser fallback searches can also send name or metadata hints. Original file contents are read locally. Downloads come from Modrinth. The browser loads JSZip from cdnjs.
+Matching sends file hashes, project identifiers and target versions to Modrinth. Fallback searches may include filename or metadata hints. The browser reads original files locally.
 
 Hotswap is an independent community project. Thanks to [Modrinth](https://modrinth.com/), [JSZip](https://stuk.github.io/jszip/) and [Monocraft](https://github.com/IdreesInc/Monocraft) by Idrees Hassan ([font license](web/fonts/OFL.txt)).
 
-See [development and packaging](docs/development.md) for the project structure, tests and build commands.
+See [development and packaging](docs/development.md) for the source layout and checks.

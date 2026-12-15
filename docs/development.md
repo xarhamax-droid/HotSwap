@@ -1,23 +1,21 @@
 # Development
 
-The root `index.html` is the GitHub Pages entry point. Serve this directory locally with `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/.
+Hotswap is a static browser app. Open `index.html` locally or serve the repository root over HTTPS. No build step is needed.
 
 | Path | Responsibility |
 | --- | --- |
-| `web/app.js` | UI, instances, Modrinth requests, archive handling and reports |
-| `web/matching.js` | Category definitions and release selection shared with Node |
-| `web/styles.css`, `web/logo.svg`, `web/fonts/` | Themes, original logo and licensed font |
-| `python/hotswap.py`, `node/hotswap.cjs` | Standalone CLI entry points |
-| `tests/` | Offline tests with simulated Modrinth responses |
-| `scripts/package.py` | Build per-edition ZIPs and SHA-256 checksums |
+| `index.html` | Page, browser logic, matching, Modrinth requests and ZIP handling |
+| `web/styles.css` | Layout and color themes |
+| `web/logo.svg` | Original logo and favicon |
+| `web/fonts/` | Monocraft and its license |
+| `.github/workflows/release.yml` | Web ZIP and SHA-256 checksum |
 
-Run from the repository root.
+## Before releasing
 
-```sh
-python -m unittest discover -s tests
-node --test tests/matching.test.cjs
-node --check web/app.js
-python scripts/package.py
-```
+- Check the logo, font and both themes on desktop and mobile.
+- Switch between mods, shaders and resource packs. Verify that each shows its own compatibility options.
+- Select files, filter the list and remove an item. Test a folder and a ZIP separately.
+- Convert a known compatible file. Confirm that the downloaded ZIP contains the expected file and a conversion report.
+- Update `VERSION` and `CHANGELOG.md`. Run the release workflow from main for a new version.
 
-Inspect the assets in `dist/`. Test the web ZIP after extracting the entire folder. Keep the Node build's `web/matching.js` next to its sibling `node/` directory. To verify downloads, compare the SHA-256 of each ZIP with its entry in `SHA256SUMS.txt` using `Get-FileHash` in PowerShell or `sha256sum` on Linux.
+Compare a downloaded ZIP with its entry in `SHA256SUMS.txt` using `Get-FileHash` in PowerShell or `sha256sum` on Linux.

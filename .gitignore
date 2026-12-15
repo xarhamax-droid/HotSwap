@@ -1,5 +1,2 @@
-__pycache__/
-*.py[cod]
 dist/
-converted/
 .DS_Store
