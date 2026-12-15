@@ -422,8 +422,8 @@ html.dark[data-theme=sleek]{--bg:#000;--panel:#0b0b0b;--panel2:#222;--panel3:#16
 [data-theme=sleek] .category.selected strong{color:inherit}
 [data-theme=sleek] .category.selected .check{background:var(--panel);color:var(--ink)}
 [data-theme=sleek] .top-accent{background:var(--green)}
-html[data-theme=immersive]{--bg:#eaf4ff;--panel:#f8fbff;--panel2:#e0f8f4;--panel3:#eef3ff;--grass:#e1dcff;--green:#5840ab;--green-ink:#362478;--brown:#00655b;--ink:#182448;--muted:#475977;--border:#b2c5e4;--ring:#087875;--mist:#c4b7ff;--breeze:#9af1e4}
-html.dark[data-theme=immersive]{--bg:#0b1127;--panel:#131d38;--panel2:#123444;--panel3:#1b2444;--grass:#393470;--green:#b6a3ff;--green-ink:#ded5ff;--brown:#82f0dc;--ink:#f4f6ff;--muted:#bdccea;--border:#455482;--ring:#8eeddf;--mist:#45347f;--breeze:#135363}
+html[data-theme=aurora]{--bg:#eaf4ff;--panel:#f8fbff;--panel2:#e0f8f4;--panel3:#eef3ff;--grass:#e1dcff;--green:#5840ab;--green-ink:#362478;--brown:#00655b;--ink:#182448;--muted:#475977;--border:#b2c5e4;--ring:#087875;--mist:#c4b7ff;--breeze:#9af1e4}
+html.dark[data-theme=aurora]{--bg:#0b1127;--panel:#131d38;--panel2:#123444;--panel3:#1b2444;--grass:#393470;--green:#b6a3ff;--green-ink:#ded5ff;--brown:#82f0dc;--ink:#f4f6ff;--muted:#bdccea;--border:#455482;--ring:#8eeddf;--mist:#45347f;--breeze:#135363}
 .utilities{order:2;margin-left:auto}
 .preferences{
  width:min(620px,96vw);max-width:96vw;max-height:96dvh;overflow:auto;
@@ -500,24 +500,28 @@ html.dark[data-theme=immersive]{--bg:#0b1127;--panel:#131d38;--panel2:#123444;--
  .pref-content{padding-block:4px}
  .preferences .volume-row{margin-top:2px}
 }
+html[data-style=immersive]:not([data-theme=aurora]){
+ --mist:color-mix(in srgb,var(--green) 24%,var(--bg));
+ --breeze:color-mix(in srgb,var(--brown) 22%,var(--bg))
+}
 /* The ambient layer stays mounted when conversion progress updates. */
-[data-theme=immersive] body{background:var(--bg);isolation:isolate}
-[data-theme=immersive] body:before,[data-theme=immersive] body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none}
-[data-theme=immersive] body:before{background:radial-gradient(ellipse at 15% 24%,var(--mist),transparent 58%),radial-gradient(ellipse at 85% 80%,var(--breeze),transparent 63%);background-size:150% 155%;animation:drift 8s ease-in-out infinite alternate}
-[data-theme=immersive] body:after{background-image:radial-gradient(circle,#ffffffab 1px,transparent 2px),radial-gradient(circle,#fff8 1px,transparent 2px);background-size:113px 151px,173px 233px;opacity:.72;animation:floatDust 16s linear infinite}
-[data-theme=immersive] .app{background:transparent}
-[data-theme=immersive] :is(.topbar,.foot,.selection,.dropzone,.category:not(.selected),.progress-card,.stat,.report-panel){background:color-mix(in srgb,var(--panel) 76%,transparent);border-color:color-mix(in srgb,var(--border) 70%,transparent)}
-[data-theme=immersive] :is(.category,.dropzone,.selection,.preferences,.progress-card,.stat,.report-panel){border-radius:18px;box-shadow:0 10px 32px #17234d0e}
-[data-theme=immersive] :is(.btn,.round-action,.tab,.field select,.readonly,.preferences button,.preferences .swatch,.counter,.step-num,.list-tools input){border-radius:10px;box-shadow:none}
-[data-theme=immersive] .top-accent,[data-theme=immersive] .fill{background:linear-gradient(90deg,var(--green),var(--brown),var(--green));background-size:200% 100%;animation:stream 3s linear infinite}
-[data-theme=immersive] .category.selected{border-color:var(--green);box-shadow:0 5px 25px color-mix(in srgb,var(--green) 18%,transparent)}
-[data-theme=immersive] .brand-logo{animation:buoy 3.4s ease-in-out infinite}
-[data-theme=immersive] .preferences[open],[data-theme=immersive] .toaster:not(.hidden){animation:appear .32s ease-out}
-[data-theme=immersive] .category.selected .check{animation:pop .42s ease-out}
-[data-theme=immersive] .dropzone.drag{background:var(--grass);border-color:var(--green);animation:pulse 1s ease-in-out infinite alternate}
-[data-theme=immersive] .category:hover .icon,[data-theme=immersive] .btn:hover .icon{animation:hoverBlock 1.3s ease-in-out infinite}
-[data-theme=immersive] .round-action:hover .icon{transform:rotate(45deg);transition:transform .35s}
-[data-theme=immersive] .btn:enabled:hover{transform:translateY(-2px);box-shadow:0 6px 18px #192a5a29}
+[data-style=immersive] body{background:var(--bg);isolation:isolate}
+[data-style=immersive] body:before,[data-style=immersive] body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none}
+[data-style=immersive] body:before{background:radial-gradient(ellipse at 15% 24%,var(--mist),transparent 58%),radial-gradient(ellipse at 85% 80%,var(--breeze),transparent 63%);background-size:150% 155%;animation:drift 8s ease-in-out infinite alternate}
+[data-style=immersive] body:after{background-image:radial-gradient(circle,#ffffffab 1px,transparent 2px),radial-gradient(circle,#fff8 1px,transparent 2px);background-size:113px 151px,173px 233px;opacity:.72;animation:floatDust 16s linear infinite}
+[data-style=immersive] .app{background:transparent}
+[data-style=immersive] :is(.topbar,.foot,.selection,.dropzone,.category:not(.selected),.progress-card,.stat,.report-panel){background:color-mix(in srgb,var(--panel) 76%,transparent);border-color:color-mix(in srgb,var(--border) 70%,transparent)}
+[data-style=immersive] :is(.category,.dropzone,.selection,.preferences,.progress-card,.stat,.report-panel){border-radius:18px;box-shadow:0 10px 32px #17234d0e}
+[data-style=immersive] :is(.btn,.round-action,.tab,.field select,.readonly,.preferences button,.preferences .swatch,.counter,.step-num,.list-tools input){border-radius:10px;box-shadow:none}
+[data-style=immersive] .top-accent,[data-style=immersive] .fill{background:linear-gradient(90deg,var(--green),var(--brown),var(--green));background-size:200% 100%;animation:stream 3s linear infinite}
+[data-style=immersive] .category.selected{border-color:var(--green);box-shadow:0 5px 25px color-mix(in srgb,var(--green) 18%,transparent)}
+[data-style=immersive] .brand-logo{animation:buoy 3.4s ease-in-out infinite}
+[data-style=immersive] .preferences[open],[data-style=immersive] .toaster:not(.hidden){animation:appear .32s ease-out}
+[data-style=immersive] .category.selected .check{animation:pop .42s ease-out}
+[data-style=immersive] .dropzone.drag{background:var(--grass);border-color:var(--green);animation:pulse 1s ease-in-out infinite alternate}
+[data-style=immersive] .category:hover .icon,[data-style=immersive] .btn:hover .icon{animation:hoverBlock 1.3s ease-in-out infinite}
+[data-style=immersive] .round-action:hover .icon{transform:rotate(45deg);transition:transform .35s}
+[data-style=immersive] .btn:enabled:hover{transform:translateY(-2px);box-shadow:0 6px 18px #192a5a29}
 @keyframes drift{from{background-position:0% 0%}to{background-position:100% 100%}}
 @keyframes floatDust{to{background-position:113px -151px,-173px -233px}}
 @keyframes stream{to{background-position:200% 0}}
@@ -532,99 +536,152 @@ html.still :is(.btn,.category,.round-action,.round-action .icon):hover{transform
 .icon.lg{width:24px;height:24px}
 .workspace-head>.icon{width:32px;height:32px}
 .category .check .icon{width:16px;height:16px}
-[data-theme=immersive]{--ui-font:Nunito,ui-rounded,"Segoe UI",sans-serif}
-[data-theme=immersive] body{font-size:16px;font-weight:550}
-[data-theme=immersive] :is(.brand-name,.hero h1,h2){font-weight:900;letter-spacing:-.035em}
-[data-theme=immersive] :is(.category strong,.step-title,.selection-label strong,.btn,.tab,.preferences button,.preferences h3,.dropzone strong){font-weight:800}
-[data-theme=immersive] :is(.category strong,.step-title,.selection-label strong,.dropzone strong){font-size:16px}
-[data-theme=immersive] :is(.btn,.tab,.field,.caption,.file,.foot,.preferences,.preferences button){font-size:14px}
-[data-theme=immersive] :is(.pref-row small,.selection-label small,.volume-row){font-size:13px;font-weight:600}
-[data-theme=immersive] .preferences :is(.pref-row,h3){font-size:15px;font-weight:800}
-[data-theme=immersive] .hero p{font-size:17px}
-[data-theme=immersive] .tagline{letter-spacing:1.3px;font-weight:900}
-[data-theme=immersive] .dropzone{position:relative;isolation:isolate;overflow:hidden}
-[data-theme=immersive] .dropzone:before{
+[data-style=immersive]{--ui-font:Nunito,ui-rounded,"Segoe UI",sans-serif}
+[data-style=immersive] body{font-size:16px;font-weight:550}
+[data-style=immersive] :is(.brand-name,.hero h1,h2){font-weight:900;letter-spacing:-.035em}
+[data-style=immersive] :is(.category strong,.step-title,.selection-label strong,.btn,.tab,.preferences button,.preferences h3,.dropzone strong){font-weight:800}
+[data-style=immersive] :is(.category strong,.step-title,.selection-label strong,.dropzone strong){font-size:16px}
+[data-style=immersive] :is(.btn,.tab,.field,.caption,.file,.foot,.preferences,.preferences button){font-size:14px}
+[data-style=immersive] :is(.pref-row small,.selection-label small,.volume-row){font-size:13px;font-weight:600}
+[data-style=immersive] .preferences :is(.pref-row,h3){font-size:15px;font-weight:800}
+[data-style=immersive] .hero p{font-size:17px}
+[data-style=immersive] .tagline{letter-spacing:1.3px;font-weight:900}
+[data-style=immersive] .dropzone{position:relative;isolation:isolate;overflow:hidden}
+[data-style=immersive] .dropzone:before{
  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--breeze) 48%,transparent) 49%,transparent 68%);
  transform:translateX(-100%);animation:glide 6s ease-in-out infinite
 }
-[data-theme=immersive] .category>.icon{transition:scale .32s ease,rotate .4s ease}
-[data-theme=immersive] .category.selected>.icon{animation:sway 3.6s ease-in-out infinite}
-[data-theme=immersive] .category:hover>.icon{scale:1.16;rotate:-7deg}
-[data-theme=immersive] .category[data-category=shaders]:hover>.icon{rotate:90deg}
-[data-theme=immersive] .category[data-category=shaders].selected>.icon{animation:sunTurn 18s linear infinite}
-[data-theme=immersive] .category .check{border-radius:50%}
-[data-theme=immersive] .category.selected{animation:halo 3.5s ease-in-out infinite alternate}
-[data-theme=immersive] .swatch{transition:rotate .4s,scale .3s}
-[data-theme=immersive] .palettes button:hover .swatch{rotate:90deg;scale:1.12}
-[data-theme=immersive] .btn:active{scale:.97}
-[data-theme=immersive] .btn{transition:transform .22s,scale .18s,box-shadow .25s}
-[data-theme=immersive] .tagline:after{display:inline-block;animation:heartbeat 3s ease-in-out infinite}
+[data-style=immersive] .category>.icon{transition:scale .32s ease,rotate .4s ease}
+[data-style=immersive] .category.selected>.icon{animation:sway 3.6s ease-in-out infinite}
+[data-style=immersive] .category:hover>.icon{scale:1.16;rotate:-7deg}
+[data-style=immersive] .category[data-category=shaders]:hover>.icon{rotate:90deg}
+[data-style=immersive] .category[data-category=shaders].selected>.icon{animation:sunTurn 18s linear infinite}
+[data-style=immersive] .category .check{border-radius:50%}
+[data-style=immersive] .category.selected{animation:halo 3.5s ease-in-out infinite alternate}
+[data-style=immersive] .swatch{transition:rotate .4s,scale .3s}
+[data-style=immersive] .palettes button:hover .swatch{rotate:90deg;scale:1.12}
+[data-style=immersive] .btn:active{scale:.97}
+[data-style=immersive] .btn{transition:transform .22s,scale .18s,box-shadow .25s}
+[data-style=immersive] .tagline:after{display:inline-block;animation:heartbeat 3s ease-in-out infinite}
 @keyframes buoy{0%,100%{transform:translateY(2px) rotate(-3deg)}50%{transform:translateY(-4px) rotate(4deg)}}
 @keyframes glide{0%,15%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
 @keyframes sway{0%,100%{translate:0 1px}50%{translate:0 -3px}}
 @keyframes sunTurn{to{rotate:360deg}}
 @keyframes heartbeat{0%,30%,100%{scale:1}10%,22%{scale:1.3}}
 @keyframes halo{to{box-shadow:0 6px 28px color-mix(in srgb,var(--green) 32%,transparent)}}
-html.still[data-theme=immersive] :is(.category:hover>.icon,.palettes button:hover .swatch,.btn:active){rotate:none;scale:none}
+html.still[data-style=immersive] :is(.category:hover>.icon,.palettes button:hover .swatch,.btn:active){rotate:none;scale:none}
 @media(max-width:1050px){
- [data-theme=immersive] :is(.category strong,.step-title,.selection-label strong,.dropzone strong){font-size:14px}
- [data-theme=immersive] :is(.btn,.tab,.field,.caption,.file,.foot){font-size:13px}
+ [data-style=immersive] :is(.category strong,.step-title,.selection-label strong,.dropzone strong){font-size:14px}
+ [data-style=immersive] :is(.btn,.tab,.field,.caption,.file,.foot){font-size:13px}
 }
 @media(max-width:560px),(max-height:650px){
- [data-theme=immersive] :is(.preferences button,.pref-row small,.volume-row){font-size:12px}
- [data-theme=immersive] .preferences :is(.pref-row,h3){font-size:13px}
- [data-theme=immersive] :is(.category strong,.btn,.tab,.field,.foot){font-size:12px}
+ [data-style=immersive] :is(.preferences button,.pref-row small,.volume-row){font-size:12px}
+ [data-style=immersive] .preferences :is(.pref-row,h3){font-size:13px}
+ [data-style=immersive] :is(.category strong,.btn,.tab,.field,.foot){font-size:12px}
 }
 @media(max-width:360px){
- [data-theme=immersive] :is(.btn,.tab,.foot,.category strong){font-size:11px}
+ [data-style=immersive] :is(.btn,.tab,.foot,.category strong){font-size:11px}
 }
 
 /* Switch the artwork in place so changing theme preserves focus and form state. */
 .icon>.lucide{display:none}
-[data-theme=immersive] .icon{shape-rendering:geometricPrecision}
-[data-theme=immersive] .icon>.lucide{display:inline}
-[data-theme=immersive] .icon>.pixel-path{display:none}
-[data-theme=immersive] .switch-track{transition:background .22s,border-color .22s;justify-content:flex-start}
-[data-theme=immersive] .switch-track:after{transition:transform .24s cubic-bezier(.2,.9,.3,1.35),background .2s}
-[data-theme=immersive] [aria-checked=true] .switch-track:after{transform:translateX(18px)}
-[data-theme=immersive] :is(.pref-row,.palettes button,.tab,.file,.report-row,.remove,select,.context-menu button,.stat){
+[data-style=immersive] .icon{shape-rendering:geometricPrecision}
+[data-style=immersive] .icon>.lucide{display:inline}
+[data-style=immersive] .icon>.pixel-path{display:none}
+[data-style=immersive] .switch-track{transition:background .22s,border-color .22s;justify-content:flex-start}
+[data-style=immersive] .switch-track:after{transition:transform .24s cubic-bezier(.2,.9,.3,1.35),background .2s}
+[data-style=immersive] [aria-checked=true] .switch-track:after{transform:translateX(18px)}
+[data-style=immersive] :is(.pref-row,.palettes button,.tab,.file,.report-row,.remove,select,.context-menu button,.stat){
  transition:border-color .22s,box-shadow .22s,translate .22s
 }
-[data-theme=immersive] :is(.tab,.palettes button,.stat):hover{translate:0 -2px}
-[data-theme=immersive] .pref-row .icon,[data-theme=immersive] .remove .icon{transition:scale .25s,rotate .28s}
-[data-theme=immersive] .pref-row:hover .icon{scale:1.17;rotate:-9deg}
-[data-theme=immersive] .remove:hover .icon{rotate:90deg}
-[data-theme=immersive] .selected-mark .icon{animation:pop .3s ease-out}
-[data-theme=immersive] .select-wrap .icon{transition:transform .24s}
-[data-theme=immersive] :is(.tab.active,.category:focus-visible,.btn:focus-visible,select:focus-visible){box-shadow:0 3px 15px color-mix(in srgb,var(--green) 20%,transparent)}
-[data-theme=immersive] :is(.context-menu,.tip-pop,.finished-pop,.rename-box,.report-panel){animation:panelIn .26s ease-out}
-[data-theme=immersive] .file:hover>.icon{animation:sway 1s ease-in-out infinite}
-[data-theme=immersive] .dropzone.drag .icon{animation:liftCue .7s ease-in-out infinite alternate}
-[data-theme=immersive] .workspace-head>.icon[data-symbol=refresh],
-[data-theme=immersive] .tab .icon[data-symbol=refresh]{animation:sunTurn 1.6s linear infinite}
-[data-theme=immersive] .track{position:relative;overflow:hidden;border-radius:12px}
-[data-theme=immersive] .track:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,#ffffff66 50%,transparent 68%);animation:glide 1.6s linear infinite}
-[data-theme=immersive] .tab-dot{animation:heartbeat 1.6s ease-in-out infinite}
-[data-theme=immersive] .foot a:hover svg{animation:sunTurn 2.4s ease-in-out infinite}
-[data-theme=immersive] .btn[data-action=convert]:enabled .icon{animation:forward 1.6s ease-in-out infinite}
-[data-theme=immersive] [data-action=download-zip]:enabled .icon{animation:liftCue 1s ease-in-out infinite alternate}
-[data-theme=immersive] .enter-stage :is(.hero,.steps>section,.workspace-head,.stat,.actions,.progress-card,.selection){animation:panelIn .32s ease-out backwards}
-[data-theme=immersive] .enter-stage :is(.steps>section:nth-child(2),.stat:nth-child(2)){animation-delay:.055s}
-[data-theme=immersive] .enter-stage :is(.steps>section:nth-child(3),.stat:nth-child(3)){animation-delay:.105s}
-[data-theme=immersive] .enter-stage :is(.selection,.actions){animation-delay:.15s}
-[data-theme=immersive] .files-updated .counter{animation:pop .32s ease-out}
-[data-theme=immersive] .files-updated .file:nth-child(-n+8){animation:panelIn .26s ease-out backwards}
-[data-theme=immersive] .files-updated .file:nth-child(even){animation-delay:.045s}
-[data-theme=immersive] .report-row:nth-child(-n+8){animation:panelIn .3s ease-out}
-[data-theme=immersive] .app :is(.brand-logo,.top-accent,.fill,.category.selected,.category.selected>.icon,.workspace-head>.icon,.tab .icon[data-symbol=refresh]),
-[data-theme=immersive] .tagline:after,[data-theme=immersive] .track:after,[data-theme=immersive] .dropzone:before{animation-delay:var(--phase,0ms)}
+[data-style=immersive] :is(.tab,.palettes button,.stat):hover{translate:0 -2px}
+[data-style=immersive] .pref-row .icon,[data-style=immersive] .remove .icon{transition:scale .25s,rotate .28s}
+[data-style=immersive] .pref-row:hover .icon{scale:1.17;rotate:-9deg}
+[data-style=immersive] .remove:hover .icon{rotate:90deg}
+[data-style=immersive] .selected-mark .icon{animation:pop .3s ease-out}
+[data-style=immersive] .select-wrap .icon{transition:transform .24s}
+[data-style=immersive] :is(.tab.active,.category:focus-visible,.btn:focus-visible,select:focus-visible){box-shadow:0 3px 15px color-mix(in srgb,var(--green) 20%,transparent)}
+[data-style=immersive] :is(.context-menu,.tip-pop,.finished-pop,.rename-box,.report-panel){animation:panelIn .26s ease-out}
+[data-style=immersive] .file:hover>.icon{animation:sway 1s ease-in-out infinite}
+[data-style=immersive] .dropzone.drag .icon{animation:liftCue .7s ease-in-out infinite alternate}
+[data-style=immersive] .workspace-head>.icon[data-symbol=refresh],
+[data-style=immersive] .tab .icon[data-symbol=refresh]{animation:sunTurn 1.6s linear infinite}
+[data-style=immersive] .track{position:relative;overflow:hidden;border-radius:12px}
+[data-style=immersive] .track:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,#ffffff66 50%,transparent 68%);animation:glide 1.6s linear infinite}
+[data-style=immersive] .tab-dot{animation:heartbeat 1.6s ease-in-out infinite}
+[data-style=immersive] .foot a:hover svg{animation:sunTurn 2.4s ease-in-out infinite}
+[data-style=immersive] .btn[data-action=convert]:enabled .icon{animation:forward 1.6s ease-in-out infinite}
+[data-style=immersive] [data-action=download-zip]:enabled .icon{animation:liftCue 1s ease-in-out infinite alternate}
+[data-style=immersive] .enter-stage :is(.hero,.steps>section,.workspace-head,.stat,.actions,.progress-card,.selection){animation:panelIn .32s ease-out backwards}
+[data-style=immersive] .enter-stage :is(.steps>section:nth-child(2),.stat:nth-child(2)){animation-delay:.055s}
+[data-style=immersive] .enter-stage :is(.steps>section:nth-child(3),.stat:nth-child(3)){animation-delay:.105s}
+[data-style=immersive] .enter-stage :is(.selection,.actions){animation-delay:.15s}
+[data-style=immersive] .files-updated .counter{animation:pop .32s ease-out}
+[data-style=immersive] .files-updated .file:nth-child(-n+8){animation:panelIn .26s ease-out backwards}
+[data-style=immersive] .files-updated .file:nth-child(even){animation-delay:.045s}
+[data-style=immersive] .report-row:nth-child(-n+8){animation:panelIn .3s ease-out}
+[data-style=immersive] .app :is(.brand-logo,.top-accent,.fill,.category.selected,.category.selected>.icon,.workspace-head>.icon,.tab .icon[data-symbol=refresh]),
+[data-style=immersive] .tagline:after,[data-style=immersive] .track:after,[data-style=immersive] .dropzone:before{animation-delay:var(--phase,0ms)}
 @keyframes panelIn{from{opacity:.65;translate:0 6px}to{opacity:1;translate:0 0}}
 @keyframes liftCue{to{translate:0 -3px}}
 @keyframes forward{0%,100%{translate:0 0}50%{translate:3px 0}}
 @supports (appearance:base-select){
- [data-theme=immersive] select::picker(select){border-radius:12px}
- [data-theme=immersive]:not(.still) select:open::picker(select){animation:appear .2s ease-out}
+ [data-style=immersive] select::picker(select){border-radius:12px}
+ [data-style=immersive]:not(.still) select:open::picker(select){animation:appear .2s ease-out}
 }
-html.still[data-theme=immersive] :is(.tab,.palettes button,.stat):hover{translate:none}
-html.still[data-theme=immersive] :is(.pref-row,.remove):hover .icon{scale:none;rotate:none}
+html.still[data-style=immersive] :is(.tab,.palettes button,.stat):hover{translate:none}
+html.still[data-style=immersive] :is(.pref-row,.remove):hover .icon{scale:none;rotate:none}
+
+/* Independent style and palette controls. */
+.style-line,.color-heading,.style-buttons,#customize,.color-line,.both{display:flex;align-items:center;gap:8px}
+.style-line,.color-heading{justify-content:space-between;margin-bottom:10px}
+.preferences :is(.style-line,.color-heading) h3{margin:0}
+.style-buttons button,#customize,.hex{font-size:12px;background:var(--panel);color:var(--ink);border:2px solid var(--border);padding:7px 12px}
+.style-buttons button[aria-pressed=true],#customize[aria-pressed=true]{color:var(--green-ink);border-color:var(--green);background:var(--grass)}
+.style-buttons button:hover,#customize:hover{border-color:var(--green)}
+.custom-dot{background:linear-gradient(135deg,var(--custom-a) 50%,var(--custom-b) 50%);width:16px;height:16px;border:1px solid #8888}
+#customize{padding:5px 9px}
+#customize .selected-mark:empty{display:none}
+.edit-colors{padding:12px 22px}
+.edit-colors p{font-size:12px;color:var(--muted);margin:0 0 10px}
+.color-line{padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.color-line label{flex:1}
+.color-line input[type=color]{width:65px;height:36px;background:var(--panel);padding:0 2px;border:1px solid var(--border)}
+.hex{width:104px;font:14px monospace}
+.hex[aria-invalid=true]{border-color:var(--error-ink);outline-color:var(--error-ink)}
+.both{font-size:12px;margin:15px 0 5px}
+.both input{accent-color:var(--green);width:18px;height:18px}
+@media(pointer:fine){
+ html,body,dialog{cursor:var(--base-cursor)}
+ :is(button,a,select,option,input[type=color],input[type=checkbox],input[type=range],.both,.list-tools label):not(:disabled){cursor:var(--action-cursor)}
+ input[type=text],input[type=search],.hex{cursor:text}
+}
+@media(max-width:600px),(max-height:650px){
+ .pref-content{padding-block:8px}
+ .style-line,.color-heading{margin-bottom:5px}
+ .preferences .style-buttons button,.preferences #customize{font-size:11px;padding:5px 7px}
+ .edit-colors{padding:10px 12px}
+ .color-line{font-size:11px;padding:7px 0}
+ .color-line input[type=color]{width:44px}
+ .color-line .hex{width:86px;padding-inline:6px}
+ .preferences .pref-row{min-height:36px}
+}
+@media(max-height:550px) and (min-width:520px){
+ .preferences{width:min(880px,96vw)}
+ .pref-content{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ .style-line,.color-heading,.palettes{grid-column:1}
+ .style-line{grid-row:1}
+ .color-heading{grid-row:2}
+ .palettes{grid-row:3/5;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+ .pref-options{grid-column:2;grid-row:1/4;grid-template-columns:1fr;padding:0;border:0;gap:0}
+ .volume-row{grid-column:2;grid-row:4}
+ .preferences .palettes button{min-height:31px;padding-block:3px}
+ .preferences .pref-row{min-height:30px;padding-block:2px}
+ .preferences .volume-row{margin-top:2px}
+ .preferences .edit-colors{padding-block:5px}
+ .edit-colors p{margin:0}
+ .color-line{padding-block:3px}
+ .color-line input[type=color]{height:30px}
+ .both{margin:4px 0}
+}

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f2eefb">
 <meta name="description" content="Hotswap helps you find and download official Minecraft mod, resource pack and shader releases for another game version.">
 <title>Hotswap — Switch versions. Keep playing.</title>
-<link rel="stylesheet" href="web/styles.css?v=f15976879c5c">
+<link rel="stylesheet" href="web/styles.css?v=6c5a661fd87f">
 <link rel="icon" href="web/logo.svg">
 </head>
 <body>
@@ -119,10 +119,103 @@
     ocean:['Ocean','#74aaff','#55e1f0'],
     ember:['Ember','#ff996b','#ffce79'],
     sleek:['Sleek','#161616','#ffffff'],
-    immersive:['Immersive','#9481ff','#66f2dd']
+    aurora:['Aurora','#9481ff','#66f2dd']
   };
-  const savedTheme=storage.get('hotswap-theme','classic');
-  let theme=Object.hasOwn(themes,savedTheme)?savedTheme:'classic';
+  // Style controls typography, motion, icon family and cursor. Colors are independent.
+  const legacy=storage.get('hotswap-theme','classic');
+  let style=storage.get('hotswap-style',legacy==='immersive'?'immersive':'pixel')==='immersive'?'immersive':'pixel';
+  const palettes={pixel:Object.hasOwn(themes,legacy)?legacy:'classic',immersive:'aurora'};
+  const custom={};
+  const isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+  for(const id of Object.keys(palettes)){
+    const choice=storage.get('hotswap-palette-'+id,palettes[id]);
+    if(choice==='custom'||Object.hasOwn(themes,choice))palettes[id]=choice;
+    const colors=storage.get('hotswap-colors-'+id,'').split(',');
+    custom[id]=colors.length===3&&colors.every(isHex)?colors:['#936aff','#14b8a6','#485d90'];
+  }
+  let draft=null;
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t));
+  const rgb=hex=>hex.slice(1).match(/../g).map(c=>parseInt(c,16));
+  const cssColor=arr=>'#'+arr.map(c=>c.toString(16).padStart(2,'0')).join('');
+  function luminance(color){
+    return color.reduce((sum,v,i)=>{
+      const n=v/255;
+      return sum+[.2126,.7152,.0722][i]*(n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+    },0);
+  }
+  function applyColors(){
+    const root=document.documentElement;
+    root.dataset.style=style;
+    root.dataset.theme=draft?'custom':palettes[style];
+    const colors=(draft||custom[style]).map(rgb);
+    const paper=dark?[6,8,13]:[255,255,255],ink=dark?[255,255,255]:[0,0,0];
+    const surface=t=>mix(paper,colors[2],t);
+    function readable(color){
+      const bg=luminance(surface(.18));
+      for(let i=0;i<=20;i++){
+        const c=mix(color,ink,i/20),fg=luminance(c);
+        if((dark?(fg+.05)/(bg+.05):(bg+.05)/(fg+.05))>=4.6)return c;
+      }
+      return ink;
+    }
+    const primary=readable(colors[0]),accent=readable(colors[1]);
+    const vars={bg:surface(.14),panel:surface(.06),panel2:mix(paper,colors[1],.12),panel3:surface(.12),
+      grass:mix(paper,primary,.16),green:primary,'green-ink':mix(primary,ink,.36),brown:accent,
+      ink:mix(ink,colors[2],.12),muted:mix(ink,colors[2],.33),border:mix(surface(.12),ink,.23),
+      'button-ink':luminance(primary)>.179?[0,0,0]:[255,255,255],ring:accent,
+      mist:mix(surface(.1),colors[0],.22),breeze:mix(surface(.1),colors[1],.22)};
+    for(const [key,value] of Object.entries(vars)){
+      if(root.dataset.theme==='custom')root.style.setProperty('--'+key,cssColor(value));
+      else root.style.removeProperty('--'+key);
+    }
+    const computed=getComputedStyle(root);
+    const color=computed.getPropertyValue('--green').trim();
+    const accentColor=computed.getPropertyValue('--brown').trim();
+    for(const action of [false,true]){
+      const rounded=style==='immersive';
+      const fill=action?accentColor:color;
+      const path=rounded?'M4 5Q4 2 7 4L24 16Q27 19 23 20L16 21L11 27Q8 30 7 26Z':
+        'M3 3H7V6H10V9H13V12H16V15H19V18H22V21H15V24H17V28H12V25H10V21H8V23H5V26H3Z';
+      const image=`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+        <g stroke-linejoin="${rounded?'round':'miter'}" shape-rendering="${rounded?'geometricPrecision':'crispEdges'}">
+          <path d="${path}" fill="${fill}" stroke="#101226" stroke-width="4"/>
+          <path d="${path}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>
+          ${action?(rounded?'<circle cx="23" cy="6" r="4" stroke="#101226" stroke-width="1.5" fill="#fff"/>':'<path d="M21 2h4v3h3v4h-3v3h-4V9h-3V5h3z" fill="#fff" stroke="#101226"/>'):''}
+        </g></svg>`;
+      root.style.setProperty(action?'--action-cursor':'--base-cursor',`url("data:image/svg+xml,${encodeURIComponent(image)}") ${rounded?'4 4':'3 3'}, ${action?'pointer':'default'}`);
+    }
+  }
+  function editColors(){
+    draft=[...custom[style]];
+    settings.classList.add('editing');
+    settings.innerHTML=`<header><h2>Custom theme</h2><button class="round-action" data-discard aria-label="Cancel">${ico('close')}</button></header>
+      <div class="edit-colors">
+        <p>Choose colors for ${style==='pixel'?'Pixel':'Immersive'}. Text contrast adjusts for light and dark mode.</p>
+        ${draft.map((c,i)=>`<div class="color-line">
+          <label for="color-${i}">${['Primary','Accent','Background tint'][i]}</label>
+          <input id="color-${i}" type="color" data-color="${i}" value="${c}">
+          <input class="hex" data-hex="${i}" aria-label="${['Primary','Accent','Background tint'][i]} hex" maxlength="7" value="${c}" spellcheck="false">
+        </div>`).join('')}
+        <label class="both"><input type="checkbox" id="both-styles" ${custom.pixel.join()===custom.immersive.join()?'checked':''}> Apply to both styles</label>
+      </div>
+      <footer><button class="btn small" data-discard>Cancel</button><button class="btn primary" id="save-colors">Save theme</button></footer>`;
+    settings.setAttribute('aria-label','Custom theme');
+    settings.removeAttribute('aria-labelledby');
+    applyPreferences();
+    settings.querySelector('input').focus();
+  }
+  function finishEditor(save){
+    if(save){
+      const ids=settings.querySelector('#both-styles').checked?Object.keys(palettes):[style];
+      for(const id of ids){
+        custom[id]=[...draft];palettes[id]='custom';
+        storage.set('hotswap-colors-'+id,draft.join(','));
+        storage.set('hotswap-palette-'+id,'custom');
+      }
+    }
+    draft=null;openSettings();settings.querySelector('#customize').focus();
+  }
+
   const prefs={
     sound:storage.get('hotswap-sound','false')==='true',
     motion:storage.get('hotswap-motion','true')==='true',
@@ -134,6 +227,9 @@
   settings.className='preferences';
   settings.setAttribute('aria-labelledby','settings-title');
   document.body.append(settings);
+  settings.addEventListener('cancel',e=>{
+    if(draft){e.preventDefault();finishEditor(false)}
+  });
 
   // Short synthesized cues, with no audio downloads or microphone access.
   let audio;
@@ -158,12 +254,14 @@
   }
   function applyPreferences(){
     const root=document.documentElement;
-    root.dataset.theme=theme;
+
     root.classList.toggle('dark',dark);
+    applyColors();
     root.classList.toggle('still',!prefs.motion||reduced.matches);
     document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim();
+    settings.querySelectorAll('[data-style-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.styleChoice===style)));
     settings.querySelectorAll('[data-palette]').forEach(b=>{
-      const selected=b.dataset.palette===theme;
+      const selected=b.dataset.palette===palettes[style];
       b.setAttribute('aria-pressed',String(selected));
       b.querySelector('.selected-mark').innerHTML=selected?ico('check','sm'):'';
     });
@@ -174,6 +272,9 @@
       b.setAttribute('aria-checked',String(!b.disabled&&(key==='dark'?dark:prefs[key])));
     });
     if(settings.querySelector('#volume')){
+      const dot=settings.querySelector('.custom-dot');
+      dot.style.setProperty('--custom-a',custom[style][0]);
+      dot.style.setProperty('--custom-b',custom[style][1]);
       settings.querySelector('#volume').disabled=!prefs.sound;
       settings.querySelector('#preview').disabled=!prefs.sound||!volume;
       settings.querySelector('output').textContent=volume+'%';
@@ -182,12 +283,20 @@
   reduced.addEventListener('change',applyPreferences);
   applyPreferences();
   function openSettings(){
+    settings.classList.remove('editing');
+    settings.removeAttribute('aria-label');
+    settings.setAttribute('aria-labelledby','settings-title');
     const toggle=(id,title,icon)=>`<button type="button" class="pref-row" role="switch" data-pref="${id}">
       ${ico(icon,'sm')}<span>${title}</span><span class="switch-track" aria-hidden="true"></span></button>`;
     settings.innerHTML=`<header><h2 id="settings-title">Settings</h2>
       <button class="round-action" aria-label="Close settings" data-close>${ico('close')}</button></header>
       <div class="pref-content">
-        <h3 id="theme-label">Theme</h3>
+        <div class="style-line"><h3>Style</h3><div class="style-buttons" role="group" aria-label="Style">
+          <button data-style-choice="pixel">Pixel</button><button data-style-choice="immersive">Immersive</button>
+        </div></div>
+        <div class="color-heading"><h3 id="theme-label">Colors</h3>
+          <button id="customize" data-palette="custom"><span class="custom-dot" style="--custom-a:${custom[style][0]};--custom-b:${custom[style][1]}"></span>Custom…<span class="selected-mark"></span></button>
+        </div>
         <div class="palettes" role="group" aria-labelledby="theme-label">${Object.entries(themes).map(([id,[title,a,b]])=>
           `<button data-palette="${id}"><span class="swatch" style="--first:${a};--second:${b}"></span>
             ${title}<span class="selected-mark" aria-hidden="true"></span></button>`).join('')}</div>
@@ -202,22 +311,29 @@
       </div>
       <footer><button class="btn small" id="defaults">Reset settings</button><button class="btn primary" data-close>Done</button></footer>`;
     applyPreferences();
-    settings.showModal();
+    if(!settings.open)settings.showModal();
   }
   settings.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b||b.disabled)return;
     if(b.hasAttribute('data-close')){settings.close();return}
     if(b.id==='preview'){playCue('done');return}
-    if(b.dataset.palette)theme=b.dataset.palette;
+    if(b.id==='customize'){editColors();return}
+    if(b.hasAttribute('data-discard')||b.id==='save-colors'){finishEditor(b.id==='save-colors');return}
+    if(b.dataset.styleChoice){
+      style=b.dataset.styleChoice;
+
+    }
+    if(b.dataset.palette)palettes[style]=b.dataset.palette;
     if(b.dataset.pref==='dark')dark=!dark;
     else if(b.dataset.pref)prefs[b.dataset.pref]=!prefs[b.dataset.pref];
     if(b.id==='defaults'){
-      theme='classic';dark=true;volume=35;
+      style='pixel';palettes.pixel='classic';palettes.immersive='aurora';dark=true;volume=35;
       Object.assign(prefs,{motion:true,sound:false,download:false});
       settings.querySelector('#volume').value=volume;
     }
-    storage.set('hotswap-theme',theme);
+    storage.set('hotswap-style',style);
+    for(const key of Object.keys(palettes))storage.set('hotswap-palette-'+key,palettes[key]);
     storage.set('mcu-dark',String(dark));
     storage.set('hotswap-volume',String(volume));
     for(const [id,value] of Object.entries(prefs))storage.set('hotswap-'+id,String(value));
@@ -225,6 +341,22 @@
     playCue(b.dataset.pref==='sound'?'add':'tap');
   });
   settings.addEventListener('input',e=>{
+    if(draft){
+      const input=e.target,idx=input.dataset.color??input.dataset.hex;
+      if(idx===undefined)return;
+      const hex=input.value.startsWith('#')?input.value:'#'+input.value;
+      const valid=isHex(hex);
+      const field=settings.querySelector('[data-hex="'+idx+'"]');
+      field.setAttribute('aria-invalid',String(!valid));
+      settings.querySelector('#save-colors').disabled=!!settings.querySelector('[aria-invalid=true]');
+      if(valid){
+        draft[idx]=hex;
+        if(input!==field)field.value=hex;
+        settings.querySelector('#color-'+idx).value=hex;
+        applyPreferences();
+      }
+      return;
+    }
     if(e.target.id!=='volume')return;
     volume=Number(e.target.value);
     storage.set('hotswap-volume',String(volume));
