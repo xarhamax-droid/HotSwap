@@ -29,8 +29,10 @@ Hotswap is an independent community project. Thanks to [Modrinth](https://modrin
 
 See [development and packaging](docs/development.md) for the source layout and checks.
 
-## Themes and Programming mode
+## Settings
 
-Use the gear beside the light/dark toggle to choose Classic, Forest, Ocean, Ember or Programming. Hotswap remembers your choice in this browser.
+Open the gear in the header to change the appearance. Choose light or dark mode independently of Classic, Forest, Ocean, Ember, Sleek or Immersive. Sleek is monochrome. Immersive adds soft gradients and floating lights. Turn off animations for a static layout. Device reduced-motion preferences take priority.
 
-Programming mode offers a PowerShell-style guided form. Enter a Minecraft version, choose what to convert, and select the loader or shader platform when prompted. Use **Back** to revise an answer. Selecting or dropping files at the final prompt starts conversion immediately. If at least one file matches, the browser attempts to download a ZIP with the conversion report. Use **Download converted ZIP** if your browser blocks the download. The prompts accept listed answers only and do not run shell commands.
+Sound effects are optional. Enable them, adjust the volume and use **Test** to preview the completion chime. Enable **Auto-download ZIP** to start a download when conversion finds compatible files. You still choose when to convert. If your browser blocks the download, use the download button on the results page.
+
+Settings are saved in this browser. **Reset settings** restores Classic in dark mode with sound and automatic downloads off.
