@@ -1,5 +1,7 @@
 @font-face{font-family:Monocraft;src:url(fonts/Monocraft.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/Nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{
+ --ui-font:Monocraft,monospace;
  color-scheme:light;
  --bg:#f2eefb;--panel:#fcfaff;--panel2:#fce5f4;--panel3:#eee9fa;
  --grass:#e5dbff;--green:#6940af;--green-ink:#502689;--brown:#a32374;
@@ -209,7 +211,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
 
 /* Full-width conversion workspace */
 .app{--edge:clamp(16px,3.5vw,84px);max-width:none;margin:0;border:0;min-height:100dvh;display:flex;flex-direction:column;box-shadow:none}
-.brand-name,.hero h1,.step-title,.btn,.category strong,.selection-label strong,h2{font-family:Monocraft,monospace;font-weight:400;letter-spacing:0}
+.brand-name,.hero h1,.step-title,.btn,.category strong,.selection-label strong,h2{font-family:var(--ui-font);font-weight:400;letter-spacing:0}
 .btn,.category strong{font-size:13px}
 .topbar{padding:14px var(--edge);display:flex;align-items:center;gap:24px}
 .topline{display:contents}
@@ -310,7 +312,7 @@ code,pre,kbd,textarea,option{font-family:inherit}
 .toaster{pointer-events:none;bottom:auto;top:8px;padding:6px 12px}
 
 /* Pixel typography and control edges */
-body,button,input,select,option,textarea{font-family:Monocraft,monospace;font-synthesis:none}
+body,button,input,select,option,textarea{font-family:var(--ui-font);font-synthesis:none}
 body{font-size:14px}
 .tagline{font-size:10px}
 .btn,.tab,.category,.round-action,.selection,.dropzone,.readonly,.stat,.report-panel,.notice,.progress-card,.context-menu,.tip-pop,.finished-pop,.toaster,.rename-box input,.list-tools input[type=search],select{
@@ -324,17 +326,16 @@ body{font-size:14px}
 .icon{stroke-width:2.2;stroke-linejoin:miter;stroke-linecap:square}
 ::selection{color:var(--button-ink);background:var(--green)}
 select{color:var(--ink);background:var(--panel);cursor:pointer;min-width:0;font-size:14px}
-.select-wrap .icon{display:none}
-.select-wrap:after{content:"";position:absolute;right:15px;top:50%;transform:translateY(-50%);width:14px;height:8px;pointer-events:none;background:var(--brown);clip-path:polygon(0 0,100% 0,100% 33%,78% 33%,78% 66%,60% 66%,60% 100%,40% 100%,40% 66%,22% 66%,22% 33%,0 33%)}
+.select-wrap .icon{display:block;top:50%;transform:translateY(-50%);width:16px;height:16px}
 select:hover,select:focus-visible{border-color:var(--green)}
 @supports (appearance:base-select){
  select,select::picker(select){appearance:base-select}
  select::picker-icon{display:none}
  select{align-items:center}
  select:open{border-color:var(--green);background:var(--grass)}
- .select-wrap:has(select:open):after{transform:translateY(-50%) rotate(180deg)}
+ .select-wrap:has(select:open) .icon{transform:translateY(-50%) rotate(180deg)}
  select::picker(select){
-   font:14px/1.45 Monocraft,monospace;color:var(--ink);background:var(--panel);
+   font:14px/1.45 var(--ui-font);color:var(--ink);background:var(--panel);
    border:2px solid var(--green);border-radius:0;padding:4px;max-height:min(40dvh,320px);
    box-shadow:4px 4px #10082040;scrollbar-color:var(--green) var(--panel3);overscroll-behavior:contain
  }
@@ -353,7 +354,7 @@ select:hover,select:focus-visible{border-color:var(--green)}
  label.field,.step-title{font-size:11px}
  select,.readonly{font-size:12px;padding-left:7px}
  .select-wrap select{padding-right:26px}
- .select-wrap:after{right:9px;width:11px}
+ .select-wrap .icon{right:7px;width:14px;height:14px}
  .selection-top{gap:5px}
  .category .check{right:2px;top:2px}
  .foot{font-size:10px}
@@ -463,24 +464,24 @@ html.dark[data-theme=immersive]{--bg:#0b1127;--panel:#131d38;--panel2:#123444;--
 /* The ambient layer stays mounted when conversion progress updates. */
 [data-theme=immersive] body{background:var(--bg);isolation:isolate}
 [data-theme=immersive] body:before,[data-theme=immersive] body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none}
-[data-theme=immersive] body:before{background:radial-gradient(ellipse at 15% 24%,var(--mist),transparent 58%),radial-gradient(ellipse at 85% 80%,var(--breeze),transparent 63%);background-size:135% 145%;animation:drift 17s ease-in-out infinite alternate}
-[data-theme=immersive] body:after{background-image:radial-gradient(circle,#ffffffab 1px,transparent 2px),radial-gradient(circle,#fff8 1px,transparent 2px);background-size:133px 151px,197px 233px;opacity:.5;animation:floatDust 40s linear infinite}
+[data-theme=immersive] body:before{background:radial-gradient(ellipse at 15% 24%,var(--mist),transparent 58%),radial-gradient(ellipse at 85% 80%,var(--breeze),transparent 63%);background-size:150% 155%;animation:drift 8s ease-in-out infinite alternate}
+[data-theme=immersive] body:after{background-image:radial-gradient(circle,#ffffffab 1px,transparent 2px),radial-gradient(circle,#fff8 1px,transparent 2px);background-size:113px 151px,173px 233px;opacity:.72;animation:floatDust 16s linear infinite}
 [data-theme=immersive] .app{background:transparent}
 [data-theme=immersive] :is(.topbar,.foot,.selection,.dropzone,.category:not(.selected),.progress-card,.stat,.report-panel){background:color-mix(in srgb,var(--panel) 76%,transparent);border-color:color-mix(in srgb,var(--border) 70%,transparent)}
 [data-theme=immersive] :is(.category,.dropzone,.selection,.preferences,.progress-card,.stat,.report-panel){border-radius:18px;box-shadow:0 10px 32px #17234d0e}
 [data-theme=immersive] :is(.btn,.round-action,.tab,.field select,.readonly,.preferences button,.preferences .swatch,.counter,.step-num,.list-tools input){border-radius:10px;box-shadow:none}
 [data-theme=immersive] .preferences [role=switch],[data-theme=immersive] .preferences [role=switch]:before{border-radius:18px}
-[data-theme=immersive] .top-accent,[data-theme=immersive] .fill{background:linear-gradient(90deg,var(--green),var(--brown),var(--green));background-size:200% 100%;animation:stream 6s linear infinite}
+[data-theme=immersive] .top-accent,[data-theme=immersive] .fill{background:linear-gradient(90deg,var(--green),var(--brown),var(--green));background-size:200% 100%;animation:stream 3s linear infinite}
 [data-theme=immersive] .category.selected{border-color:var(--green);box-shadow:0 5px 25px color-mix(in srgb,var(--green) 18%,transparent)}
-[data-theme=immersive] .brand-logo{animation:hoverBlock 5s ease-in-out infinite}
-[data-theme=immersive] .preferences[open],[data-theme=immersive] .toaster:not(.hidden){animation:appear .24s ease-out}
-[data-theme=immersive] .category.selected .check{animation:pop .28s ease-out}
+[data-theme=immersive] .brand-logo{animation:buoy 3.4s ease-in-out infinite}
+[data-theme=immersive] .preferences[open],[data-theme=immersive] .toaster:not(.hidden){animation:appear .32s ease-out}
+[data-theme=immersive] .category.selected .check{animation:pop .42s ease-out}
 [data-theme=immersive] .dropzone.drag{background:var(--grass);border-color:var(--green);animation:pulse 1s ease-in-out infinite alternate}
 [data-theme=immersive] .category:hover .icon,[data-theme=immersive] .btn:hover .icon{animation:hoverBlock 1.3s ease-in-out infinite}
 [data-theme=immersive] .round-action:hover .icon{transform:rotate(45deg);transition:transform .35s}
 [data-theme=immersive] .btn:enabled:hover{transform:translateY(-2px);box-shadow:0 6px 18px #192a5a29}
 @keyframes drift{from{background-position:0% 0%}to{background-position:100% 100%}}
-@keyframes floatDust{to{background-position:0 -151px,0 -233px}}
+@keyframes floatDust{to{background-position:113px -151px,-173px -233px}}
 @keyframes stream{to{background-position:200% 0}}
 @keyframes hoverBlock{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @keyframes pop{0%{scale:.55}65%{scale:1.15}100%{scale:1}}
@@ -498,4 +499,57 @@ html.still :is(.btn,.category,.round-action,.round-action .icon):hover{transform
 }
 @media(max-height:590px) and (max-width:360px){
  .preferences #sound-note{display:none}
+}
+
+/* Preserve the pixel grid at common icon sizes. */
+.icon.sm,.zip-tip .icon{width:16px;height:16px}
+.icon.lg{width:24px;height:24px}
+.workspace-head>.icon{width:32px;height:32px}
+.category .check .icon{width:16px;height:16px}
+[data-theme=immersive]{--ui-font:Nunito,ui-rounded,"Segoe UI",sans-serif}
+[data-theme=immersive] body{font-size:16px;font-weight:550}
+[data-theme=immersive] :is(.brand-name,.hero h1,h2){font-weight:900;letter-spacing:-.035em}
+[data-theme=immersive] :is(.category strong,.step-title,.selection-label strong,.btn,.tab,.preferences button,.preferences h3,.dropzone strong){font-weight:800}
+[data-theme=immersive] :is(.category strong,.step-title,.selection-label strong,.dropzone strong){font-size:16px}
+[data-theme=immersive] :is(.btn,.tab,.field,.caption,.file,.foot,.preferences,.preferences button){font-size:14px}
+[data-theme=immersive] :is(.pref-row small,.selection-label small,.volume-row){font-size:13px;font-weight:600}
+[data-theme=immersive] .preferences :is(.pref-row,h3){font-size:15px;font-weight:800}
+[data-theme=immersive] .hero p{font-size:17px}
+[data-theme=immersive] .tagline{letter-spacing:1.3px;font-weight:900}
+[data-theme=immersive] .dropzone{position:relative;isolation:isolate;overflow:hidden}
+[data-theme=immersive] .dropzone:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--breeze) 48%,transparent) 49%,transparent 68%);
+ transform:translateX(-100%);animation:glide 6s ease-in-out infinite
+}
+[data-theme=immersive] .category>.icon{transition:scale .32s ease,rotate .4s ease}
+[data-theme=immersive] .category.selected>.icon{animation:sway 3.6s ease-in-out infinite}
+[data-theme=immersive] .category:hover>.icon{scale:1.16;rotate:-7deg}
+[data-theme=immersive] .category[data-category=shaders]:hover>.icon{rotate:90deg}
+[data-theme=immersive] .category[data-category=shaders].selected>.icon{animation:sunTurn 18s linear infinite}
+[data-theme=immersive] .category .check{border-radius:50%}
+[data-theme=immersive] .category.selected{animation:halo 3.5s ease-in-out infinite alternate}
+[data-theme=immersive] .swatch{transition:rotate .4s,scale .3s}
+[data-theme=immersive] .palettes button:hover .swatch{rotate:90deg;scale:1.12}
+[data-theme=immersive] .btn:active{scale:.97}
+[data-theme=immersive] .btn{transition:transform .22s,scale .18s,box-shadow .25s}
+[data-theme=immersive] .tagline:after{display:inline-block;animation:heartbeat 3s ease-in-out infinite}
+@keyframes buoy{0%,100%{transform:translateY(2px) rotate(-3deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes glide{0%,15%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+@keyframes sway{0%,100%{translate:0 1px}50%{translate:0 -3px}}
+@keyframes sunTurn{to{rotate:360deg}}
+@keyframes heartbeat{0%,30%,100%{scale:1}10%,22%{scale:1.3}}
+@keyframes halo{to{box-shadow:0 6px 28px color-mix(in srgb,var(--green) 32%,transparent)}}
+html.still[data-theme=immersive] :is(.category:hover>.icon,.palettes button:hover .swatch,.btn:active){rotate:none;scale:none}
+@media(max-width:1050px){
+ [data-theme=immersive] :is(.category strong,.step-title,.selection-label strong,.dropzone strong){font-size:14px}
+ [data-theme=immersive] :is(.btn,.tab,.field,.caption,.file,.foot){font-size:13px}
+}
+@media(max-width:560px),(max-height:650px){
+ [data-theme=immersive] :is(.preferences button,.pref-row small,.volume-row){font-size:12px}
+ [data-theme=immersive] .preferences :is(.pref-row,h3){font-size:13px}
+ [data-theme=immersive] :is(.category strong,.btn,.tab,.field,.foot){font-size:12px}
+}
+@media(max-width:360px){
+ [data-theme=immersive] :is(.btn,.tab,.foot,.category strong){font-size:11px}
 }
