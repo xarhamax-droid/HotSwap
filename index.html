@@ -461,6 +461,53 @@ select:hover,select:focus-visible{border-color:var(--green)}
  .category .check{right:2px;top:2px}
  .foot{font-size:10px}
 }
+
+/* Pixel upload area */
+.dropzone{
+ position:relative;border:2px solid var(--border);gap:9px;
+ background-image:linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);
+ --grid:color-mix(in srgb,var(--green) 8%,transparent);
+ background-size:24px 24px;background-position:center;
+ box-shadow:inset 0 4px #10082014
+}
+.dropzone:before,.dropzone:after{
+ content:"";position:absolute;inset:-2px;pointer-events:none;
+ background:linear-gradient(var(--brown) 0 0) left top/17px 4px no-repeat,
+ linear-gradient(var(--brown) 0 0) left top/4px 17px no-repeat,
+ linear-gradient(var(--brown) 0 0) right bottom/17px 4px no-repeat,
+ linear-gradient(var(--brown) 0 0) right bottom/4px 17px no-repeat
+}
+.dropzone:after{transform:scaleX(-1)}
+.dropzone.drag{border:2px solid var(--green);box-shadow:inset 0 0 0 3px var(--green)}
+.dropzone:not(.drag) strong span:last-child,.dropzone.drag strong span:first-child{display:none}
+.chest{width:56px;height:49px}
+.pixel{width:16px;height:16px}
+.upload-actions .btn{height:42px}
+.selection-top>.pixel{width:22px;height:22px;color:var(--brown)}
+.selection .counter{border:2px solid var(--border)}
+.selection .filelist{scrollbar-color:var(--green) var(--panel);overscroll-behavior:contain;padding:0}
+.filelist .file{padding:3px 7px;background:var(--panel);gap:10px}
+.filelist .file:hover,.filelist .file:focus-within{background:var(--grass)}
+.file>.pixel{color:var(--green)}
+.file .remove{width:30px;height:30px;border:2px solid transparent}
+.file .remove:hover,.file .remove:focus-visible{color:var(--error-ink);background:var(--error-bg);border-color:currentColor}
+@media(max-height:790px),(max-width:1050px){
+ .chest{width:40px;height:35px}
+ .dropzone{gap:6px}
+ .selection .counter{padding:3px 5px}
+}
+@media(max-width:759px){
+ .chest{display:none}
+ .upload-actions .btn{height:39px}
+ .dropzone.drag .upload-actions{visibility:hidden}
+ .dropzone.drag>strong{display:block;position:absolute}
+ .selection-top>.pixel{width:16px;height:16px}
+ .filelist .file{gap:6px;font-size:11px}
+}
+@media(max-width:359px){
+ .upload-actions .btn{padding-inline:6px;height:34px}
+ .selection-top>.pixel{display:none}
+}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20width%3D%2246%22%20height%3D%2246%22%20shape-rendering%3D%22crispEdges%22%3E%0A%3Cpath%20fill%3D%22%23100c1c%22%20d%3D%22M2%2012%2024%201l22%2011v24L24%2047%202%2036Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ff89ca%22%20d%3D%22M5%2013%2024%204l19%209-19%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ffc2e7%22%20d%3D%22m5%2013%2019-9%204%202-19%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ac72ff%22%20d%3D%22m5%2016%2018%209v18L5%2034Z%22%2F%3E%0A%3Cpath%20fill%3D%22%236944bd%22%20d%3D%22m25%2025%2018-9v18l-18%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23331853%22%20d%3D%22M20%2010h8v4h4v4h4v9h-6v10H18V27h-6v-9h4v-4h4Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23fff6ff%22%20d%3D%22M22%2012h4v4h4v4h4v4h-7v10h-6V24h-7v-4h4v-4h4Z%22%2F%3E%0A%3C%2Fsvg%3E">
 </head>
@@ -568,20 +615,27 @@ select:hover,select:focus-visible{border-color:var(--green)}
         </div>
       </section>
       <section>${sectionTitle('03','Upload your files')}
-        <div class="dropzone" id="dropzone" aria-label="File upload area">
-          ${ico('folderup','xl')}<strong>Select files to convert</strong><span class="hint">Your files stay in this instance while the tab is open.</span>
-          <div class="upload-actions"><button type="button" class="btn primary" data-action="folder">${ico('folder','sm')} Choose Folder</button>
-          <button type="button" class="btn" data-action="files">${ico('files','sm')} Choose Files</button></div>
+        <div class="dropzone" id="dropzone" role="group" aria-label="File upload area">
+          <svg class="chest" aria-hidden="true" viewBox="0 0 32 28" shape-rendering="crispEdges">
+<path fill="var(--green-ink)" d="M2 9h28v17H2z"/>
+<path fill="var(--green)" d="M4 11h24v4H4zm0 6h24v7H4z"/>
+<path fill="#201630" opacity=".45" d="M4 21h24v3H4zm21-10h3v10h-3z"/>
+<path fill="#fff" opacity=".5" d="M4 11h21v1H4zm0 6h2v4H4z"/>
+<path fill="#201630" d="M12 14h8v7h-8z"/><path fill="#ffe088" d="M14 15h4v4h-4z"/>
+<path fill="var(--panel3)" d="M10 6h12v7H10z"/>
+<path fill="var(--brown)" d="M14 0h4v2h2v2h2v2h-4v5h-4V6h-4V4h2V2h2z"/></svg><strong><span>Drop ${x.category==="mods"?"JAR or ZIP":"ZIP"} files here</span><span>Release to add files</span></strong>
+          <div class="upload-actions"><button type="button" class="btn primary" data-action="folder"><svg aria-hidden="true" class="pixel" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M0 2h6v2h9v3h1v2h-1v3h-1v2H0zM2 4v6h1V7h10V6H5V4zM4 9v2H3v1h9v-2h1V9z"/></svg> Choose Folder</button>
+          <button type="button" class="btn" data-action="files"><svg aria-hidden="true" class="pixel" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h8v2h2v2h2v12H2zM4 2v12h8V6H8V2z"/><path d="M5 8h6v1H5zm0 3h5v1H5z"/></svg> Choose Files</button></div>
         </div>
         <p class="zip-tip">${ico('info','sm')}<span><b>Uploading a ZIP?</b> Choose Files, or extract it and choose the folder.</span></p>
       </section>
     </div>
     <section class="selection">
-      <div class="selection-top">${ico('files','lg')}<div class="selection-label"><strong>Selected files</strong>
-        <small>${x.inputs.length?'Ready to identify on Modrinth':'No files selected yet'}</small></div>
+      <div class="selection-top"><svg aria-hidden="true" class="pixel" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M0 2h6v2h9v3h1v2h-1v3h-1v2H0zM2 4v6h1V7h10V6H5V4zM4 9v2H3v1h9v-2h1V9z"/></svg><div class="selection-label"><strong>Selected files</strong>
+        <small>${x.inputs.length?'Ready to identify on Modrinth':'Files stay here while this tab is open'}</small></div>
         <span class="counter">${x.inputs.length} ${x.inputs.length===1?'file':'files'}${x.inputs.length?' · '+niceSize(x.inputs.reduce((n,f)=>n+f.size,0)):''}</span>
       </div>
-      ${x.inputs.length?`${listTools(x,false)}<div class="filelist">${x.inputs.map((f,i)=>`<div class="file">${ico('file','sm')}<span class="name" title="${esc(f.name)}">${esc(f.webkitRelativePath||f.name)}</span><span class="size">${niceSize(f.size)}</span><button class="remove" title="Remove file" aria-label="Remove ${esc(f.name)}" data-action="remove-file" data-index="${i}">${ico('close','sm')}</button></div>`).join('')}</div>`:''}
+      ${x.inputs.length?`${listTools(x,false)}<div class="filelist">${x.inputs.map((f,i)=>`<div class="file"><svg aria-hidden="true" class="pixel" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h8v2h2v2h2v12H2zM4 2v12h8V6H8V2z"/><path d="M5 8h6v1H5zm0 3h5v1H5z"/></svg><span class="name" title="${esc(f.name)}">${esc(f.webkitRelativePath||f.name)}</span><span class="size">${niceSize(f.size)}</span><button class="remove" title="Remove file" aria-label="Remove ${esc(f.name)}" data-action="remove-file" data-index="${i}">${ico('close','sm')}</button></div>`).join('')}</div>`:''}
       <div class="selection-actions">
         <span class="caption">${x.inputs.length?'Modrinth checks hashes first, then project names from filenames and metadata.':'Official compatible releases only.'}</span>
         <button class="btn primary" data-action="convert" ${!x.inputs.length?'disabled':''}>Convert files ${ico('arrow','sm')}</button>
@@ -778,7 +832,7 @@ select:hover,select:focus-visible{border-color:var(--green)}
       picker.value='';
     });
     app.addEventListener('dragover',e=>{if(e.target.closest('#dropzone')){e.preventDefault();e.target.closest('#dropzone')?.classList.add('drag')}});
-    app.addEventListener('dragleave',e=>{e.target.closest('#dropzone')?.classList.remove('drag')});
+    app.addEventListener('dragleave',e=>{const zone=e.target.closest('#dropzone');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('drag')});
     app.addEventListener('drop',e=>{
       const drop=e.target.closest('#dropzone');if(!drop)return;e.preventDefault();drop.classList.remove('drag');addInputs(current(),Array.from(e.dataTransfer.files||[]));
     });
