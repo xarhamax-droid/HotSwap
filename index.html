@@ -508,6 +508,53 @@ select:hover,select:focus-visible{border-color:var(--green)}
  .upload-actions .btn{padding-inline:6px;height:34px}
  .selection-top>.pixel{display:none}
 }
+/* Pixel controls and tab-local file inventory */
+.icon{stroke:none;fill:currentColor}
+.category>.icon{width:32px;height:32px}
+.category .check{display:grid;place-items:center;background:var(--green);color:var(--button-ink);width:22px;height:22px}
+.category .check .icon{width:16px;height:16px}
+.inventory{color:var(--ink);background:var(--panel);border:3px solid var(--green);box-shadow:6px 6px #10082080;width:min(720px,96vw);max-width:96vw;max-height:94dvh;padding:0;font:13px/1.5 Monocraft,monospace}
+.inventory[open]{display:flex;flex-direction:column}
+.inventory::backdrop{background:#090514b8}
+.inventory :is(header,footer,.sources,.location,.picktools,.directory,.entry){display:flex;align-items:center;gap:10px}
+.inventory :is(header,footer){padding:12px 18px;background:var(--panel3)}
+.inventory header{border-bottom:2px solid var(--border);color:var(--green-ink)}
+.inventory h2{margin:0;font-size:18px}
+.inventory header button,.inventory output,.directory .icon:last-child,.entry small{margin-left:auto}
+.inventory footer{justify-content:flex-end;border-top:2px solid var(--border)}
+.inventory :is(.sources,.location,.picktools,.contents,.inventory-note,input[type=search]){margin:12px 18px 0}
+.inventory .sources button{flex:1}
+.inventory .location span,.entry span,.directory span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inventory .location span{flex:1;color:var(--green-ink)}
+.inventory .location button,.inventory .sources button{flex-shrink:0}
+.inventory input[type=search]{background:var(--bg);border:2px solid var(--border);padding:10px;color:var(--ink);font-size:13px}
+.inventory .contents{background:var(--bg);border:2px solid var(--border);height:min(34dvh,320px);min-height:92px;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--green) var(--panel3)}
+.inventory .contents.drag{border-color:var(--brown);background:var(--grass)}
+.inventory .vacant{height:100%;display:grid;align-content:center;justify-items:center;gap:5px;text-align:center}
+.inventory .vacant svg,.inventory .directory svg,.inventory .entry>.icon{color:var(--brown)}
+.inventory .entry,.inventory .directory{position:relative;width:100%;text-align:left;cursor:pointer;padding:10px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--ink)}
+.inventory :is(.entry,.directory):hover,.inventory .entry:has(:checked){background:var(--grass)}
+.inventory .entry input{position:absolute;opacity:0;width:18px;height:18px}
+.inventory .mark{display:grid;place-items:center;width:20px;height:20px;flex:none;border:2px solid var(--green);color:transparent}
+.inventory :checked+.mark{background:var(--green);color:var(--button-ink)}
+.inventory .entry:focus-within,.inventory .directory:focus-visible{outline:2px solid var(--ring);outline-offset:-3px}
+.inventory .inventory-note{margin-bottom:12px;font-size:11px;color:var(--muted)}
+.inventory .round-action{order:0}
+.inventory small,.inventory output,.vacant span{font-size:11px;color:var(--muted)}
+@media(max-width:600px),(max-height:670px){
+ .inventory{font-size:11px}
+ .inventory :is(header,footer){padding:6px 8px}
+ .inventory :is(.sources,.location,.picktools,.contents,.inventory-note,input[type=search]){margin:6px 8px 0}
+ .inventory :is(.sources,.picktools,.entry,.location){gap:5px}
+ .inventory .inventory-note{margin-bottom:6px;font-size:10px}
+ .inventory .btn{font-size:10px;padding:0 5px;gap:4px}
+ .inventory .btn svg{width:13px}
+ .inventory output{font-size:10px}
+ .inventory .entry{padding:8px 5px}
+ .category .check{width:16px;height:16px}
+ .category .check .icon{width:12px;height:12px}
+ .category>.icon{width:24px;height:24px}
+}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%20width%3D%2246%22%20height%3D%2246%22%20shape-rendering%3D%22crispEdges%22%3E%0A%3Cpath%20fill%3D%22%23100c1c%22%20d%3D%22M2%2012%2024%201l22%2011v24L24%2047%202%2036Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ff89ca%22%20d%3D%22M5%2013%2024%204l19%209-19%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ffc2e7%22%20d%3D%22m5%2013%2019-9%204%202-19%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ac72ff%22%20d%3D%22m5%2016%2018%209v18L5%2034Z%22%2F%3E%0A%3Cpath%20fill%3D%22%236944bd%22%20d%3D%22m25%2025%2018-9v18l-18%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23331853%22%20d%3D%22M20%2010h8v4h4v4h4v9h-6v10H18V27h-6v-9h4v-4h4Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23fff6ff%22%20d%3D%22M22%2012h4v4h4v4h4v4h-7v10h-6V24h-7v-4h4v-4h4Z%22%2F%3E%0A%3C%2Fsvg%3E">
 </head>
@@ -523,35 +570,33 @@ select:hover,select:focus-visible{border-color:var(--green)}
   const MAX_FILES=1200, MAX_ARCHIVE_BYTES=600*1024*1024;
   const CATS={mods:{label:'Mods',icon:'blocks',folder:'mods',ext:'.jar',project:'mod'},resourcepacks:{label:'Resource Packs',icon:'layers',folder:'resourcepacks',ext:'.zip',project:'resourcepack'},shaders:{label:'Shaders',icon:'sun',folder:'shaderpacks',ext:'.zip',project:'shader'}};
   const DEFAULT_VERSIONS=['26.3','26.2','26.1','1.21.11','1.21.10','1.21.1','1.20.1'];
+  // Filled paths on a 16-unit pixel grid. The brand mark is independent.
+  const tick='M1 7h3v2h2v2h1V9h2V7h2V5h2V3h3v3h-2v2h-2v2h-2v2H8v2H5v-2H3v-2H1Z';
+  const pageIcon='M2 0h8v2h2v2h2v12H2zM4 2v12h8V6H8V2zM5 8h6v1H5zm0 3h5v1H5z';
   const iconPaths={
-    moon:'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
-    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
-    plus:'<path d="M12 5v14M5 12h14"/>',
-    blocks:'<rect x="2.5" y="2.5" width="8" height="8" rx="1.2"/><rect x="13.5" y="2.5" width="8" height="8" rx="1.2"/><rect x="2.5" y="13.5" width="8" height="8" rx="1.2"/><rect x="13.5" y="13.5" width="8" height="8" rx="1.2"/>',
-    layers:'<path d="m12 2 9 5-9 5-9-5 9-5Zm-9 10 9 5 9-5M3 17l9 5 9-5"/>',
-    folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
-    folderup:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 17V10m-3 3 3-3 3 3"/>',
-    files:'<path d="M16 3H7a2 2 0 0 0-2 2v13"/><path d="M10 7h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>',
-    file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h6"/>',
-    check:'<path d="m5 12 4 4L19 6"/>',
-    checkcircle:'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9.3"/>',
-    shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
-    info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/>',
-    chevron:'<path d="m6 9 6 6 6-6"/>',
-    arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
-    download:'<path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/>',
-    alert:'<path d="m10.3 3.8-8.3 14.4a2 2 0 0 0 1.8 3h16.4a2 2 0 0 0 1.8-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
-    close:'<path d="M18 6 6 18M6 6l12 12"/>',
-    edit:'<path d="m17 3 4 4L9 19l-6 2 2-6L17 3Z"/><path d="m15 5 4 4"/>',
-    trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
-    refresh:'<path d="M20 7V3l-4 4 4 4V7A8 8 0 0 0 6 5M4 17v4l4-4-4-4v4a8 8 0 0 0 14-2"/>',
-    report:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/>',
-    link:'<path d="M10 13a5 5 0 0 0 7 .3l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7-.3l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
-    bulb:'<path d="M9 18h6m-5 3h4M9 14c-5-3-4-10 3-10s8 7 3 10l-1 3h-4Z"/>',
-    minus:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
-    sparkle:'<path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8Z"/>'
+    moon:'M5 1h4v2H7v4h2v2h4V7h2v4h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z',
+    sun:'M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM6 4h4v2h2v4h-2v2H6v-2H4V6h2z',
+    plus:'M7 1h2v6h6v2H9v6H7V9H1V7h6z',
+    blocks:'M1 1h6v6H1zM3 3h2v2H3zM9 1h6v6H9zM11 3h2v2h-2zM1 9h6v6H1zM3 11h2v2H3zM9 9h6v6H9z',
+    layers:'M6 1h4v1h3v2h3v2h-3v1h-3v1H6V7H3V6H0V4h3V2h3zM0 7h2v1h3v1h6V8h3V7h2v2h-2v1h-3v1H5v-1H2V9H0zM0 11h2v1h3v1h6v-1h3v-1h2v2h-2v1h-3v1H5v-1H2v-1H0z',
+    folder:'M0 2h6v2h9v3h1v2h-1v3h-1v2H0zM2 4v6h1V7h10V6H5V4zM4 9v2H3v1h9v-2h1V9z',
+    file:pageIcon,report:pageIcon,files:pageIcon,check:tick,checkcircle:tick,
+    shield:'M6 0h4v1h3v1h2v8h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V2h2V1h3zM7 3v9h2v-2h2V8h1V4H9V3z',
+    info:'M3 1h10v2h2v10h-2v2H3v-2H1V3h2zM7 4h2v2H7zM6 7h3v4h1v1H6v-1h1V8H6z',
+    chevron:'M1 5h3v2h3v2h2V7h3V5h3v3h-3v2H9v2H7v-2H4V8H1z',
+    arrow:'M8 2h2v2h2v2h2v1h2v2h-2v1h-2v2h-2v2H8v-3h2V9H0V7h10V5H8z',
+    download:'M7 0h2v7h2V5h2v3h-2v2H9v2H7v-2H5V8H3V5h2v2h2zM1 11h2v2h10v-2h2v4H1z',
+    alert:'M7 1h2v2h2v3h2v3h2v3h1v3H0v-3h1V9h2V6h2V3h2zM7 5h2v5H7zM7 11h2v2H7z',
+    close:'M2 2h3v2h2v2h2V4h2V2h3v3h-2v2h-2v2h2v2h2v3h-3v-2H9v-2H7v2H5v2H2v-3h2V9h2V7H4V5H2z',
+    edit:'M11 1h2v1h2v3h-2V4h-2V3H9V2h2zM8 4h2v2h2v2h-2v2H8v2H6v2H1V9h2V7h2V5h3zM3 10v2h2v-2z',
+    trash:'M5 0h6v2h4v2H1V2h4zM3 5h10v10H3zM5 7h2v6H5zM9 7h2v6H9z',
+    refresh:'M5 1h6v2h2V1h2v6H9V5h2V3H5v2H3v2H1V5h2V3h2zM11 15H5v-2H3v2H1V9h6v2H5v2h6v-2h2V9h2v2h-2v2h-2z',
+    link:'M8 1h7v7h-2V5h-2v2H9v2H7v2H5V8h2V6h2V4h2V3H8zM1 4h5v2H3v7h7v-3h2v5H1z',
+    bulb:'M5 1h6v2h2v6h-2v3H5V9H3V3h2zM5 4h3V3H5zM6 13h4v2H6z',
+    minus:'M2 7h12v2H2z',
+    up:'M7 1h2v2h2v2h2v2h2v2h-3V7H9v8H7V7H4v2H1V7h2V5h2V3h2z'
   };
-  const ico=(name,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name]||iconPaths.info}</svg>`;
+  const ico=(name,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="${iconPaths[name]||iconPaths.info}"/></svg>`;
   const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const niceSize=n=>n<1024?`${n} B`:n<1024**2?`${(n/1024).toFixed(1)} KB`:`${(n/1024**2).toFixed(1)} MB`;
   const safeName=n=>String(n||'file').split(/[\\/]/).pop().replace(/[<>:"|?*\x00-\x1F]/g,'_').slice(0,180)||'file';
@@ -624,10 +669,9 @@ select:hover,select:focus-visible{border-color:var(--green)}
 <path fill="#201630" d="M12 14h8v7h-8z"/><path fill="#ffe088" d="M14 15h4v4h-4z"/>
 <path fill="var(--panel3)" d="M10 6h12v7H10z"/>
 <path fill="var(--brown)" d="M14 0h4v2h2v2h2v2h-4v5h-4V6h-4V4h2V2h2z"/></svg><strong><span>Drop ${x.category==="mods"?"JAR or ZIP":"ZIP"} files here</span><span>Release to add files</span></strong>
-          <div class="upload-actions"><button type="button" class="btn primary" data-action="folder"><svg aria-hidden="true" class="pixel" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M0 2h6v2h9v3h1v2h-1v3h-1v2H0zM2 4v6h1V7h10V6H5V4zM4 9v2H3v1h9v-2h1V9z"/></svg> Choose Folder</button>
-          <button type="button" class="btn" data-action="files"><svg aria-hidden="true" class="pixel" viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M2 0h8v2h2v2h2v12H2zM4 2v12h8V6H8V2z"/><path d="M5 8h6v1H5zm0 3h5v1H5z"/></svg> Choose Files</button></div>
+          <div class="upload-actions"><button type="button" class="btn primary" data-action="inventory" aria-haspopup="dialog">${ico('folder')} Browse files</button></div>
         </div>
-        <p class="zip-tip">${ico('info','sm')}<span><b>Uploading a ZIP?</b> Choose Files, or extract it and choose the folder.</span></p>
+        <p class="zip-tip">${ico('info','sm')}<span>Drop files or folders to review them before adding.</span></p>
       </section>
     </div>
     <section class="selection">
@@ -792,7 +836,7 @@ select:hover,select:focus-visible{border-color:var(--green)}
       else if(act==='close-instance'){if(insts.length===1)return;cancelTask(id);const i=insts.findIndex(v=>v.id===id);if(i>=0)insts.splice(i,1);if(active===id)active=insts[Math.max(0,i-1)].id;menuId=null;tipId=null;balloonId=null;editingId=null;render()}
       else if(act==='dismiss-tip'){tipId=null;render()}
       else if(act==='never-tip'){neverTip=true;storage.set('mcu-never-tip','true');tipId=null;render()}
-      else if(act==='folder'||act==='files'){picker.value='';if(act==='folder'){picker.setAttribute('webkitdirectory','');picker.setAttribute('directory','');picker.removeAttribute('accept')}else{picker.removeAttribute('webkitdirectory');picker.removeAttribute('directory');picker.setAttribute('accept','.jar,.zip')}picker.dataset.targetId=String(active);picker.click()}
+      else if(act==='inventory')openInventory();
       else if(act==='category'){const x=current();const val=el.dataset.category;if(x.category!==val){x.category=val;x.inputs=[];x.results=[]}render()}
       else if(act==='remove-file'){current().inputs.splice(Number(el.dataset.index),1);if(!current().inputs.length)current().query='';render()}
       else if(act==='convert'){const x=current();if(x.inputs.length){x.query='';x.issuesOnly=false;startConversion(x)}}
@@ -827,14 +871,10 @@ select:hover,select:focus-visible{border-color:var(--green)}
       if(Math.abs(e.clientX-pressX)>12||Math.abs(e.clientY-pressY)>12)clearTimeout(pressTimer);
     });
     ['pointercancel','pointerup','pointerleave'].forEach(type=>app.addEventListener(type,()=>clearTimeout(pressTimer)));
-    picker.addEventListener('change',e=>{
-      const x=lookup(Number(picker.dataset.targetId));if(x)addInputs(x,Array.from(picker.files||[]));
-      picker.value='';
-    });
     app.addEventListener('dragover',e=>{if(e.target.closest('#dropzone')){e.preventDefault();e.target.closest('#dropzone')?.classList.add('drag')}});
     app.addEventListener('dragleave',e=>{const zone=e.target.closest('#dropzone');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('drag')});
     app.addEventListener('drop',e=>{
-      const drop=e.target.closest('#dropzone');if(!drop)return;e.preventDefault();drop.classList.remove('drag');addInputs(current(),Array.from(e.dataTransfer.files||[]));
+      const drop=e.target.closest('#dropzone');if(!drop)return;e.preventDefault();drop.classList.remove('drag');openInventory();receiveDrop(e);
     });
     loadGameVersions();
   }
@@ -1200,6 +1240,147 @@ select:hover,select:focus-visible{border-color:var(--green)}
     }catch(e){notify(`ZIP could not be saved: ${e.message}`)}
     finally{x.saveBusy=false;x.zipProgress=null;render()}
   }
+  // Only files explicitly imported or dropped in this tab are available here.
+  const library=new Map(), picked=new Set();
+  let locationPrefix='', matching=[], visibleFiles=[], targetInstance, importSequence=0;
+  const browserBox=document.createElement('dialog');
+  browserBox.className='inventory';
+  browserBox.setAttribute('aria-labelledby','inventory-title');
+  browserBox.innerHTML=`
+    <header>${ico('folder','lg')}<h2 id="inventory-title">File inventory</h2>
+      <button class="round-action" data-command="close" aria-label="Close inventory">${ico('close')}</button></header>
+    <div class="sources">
+      <button class="btn" data-command="folder">${ico('folder')}Import folder</button>
+      <button class="btn" data-command="files">${ico('plus')}Import files</button>
+    </div>
+    <div class="location"><button class="round-action" data-command="up" aria-label="Parent folder">${ico('up')}</button>
+      <span></span><button class="btn small" data-command="forget">Clear inventory</button></div>
+    <input type="search" aria-label="Search inventory" placeholder="Search files in this folder">
+    <div class="picktools"><button class="btn small" data-command="all">Select all</button>
+      <button class="btn small" data-command="none">Deselect all</button><output aria-live="polite"></output></div>
+    <div class="contents"></div>
+    <p class="inventory-note" role="status"></p>
+    <footer><button class="btn" data-command="close">Cancel</button><button class="btn primary" data-command="confirm">${ico('check')}Add selected</button></footer>`;
+  document.body.append(browserBox);
+  const part=s=>browserBox.querySelector(s), search=part('input'), contents=part('.contents');
+  const command=name=>part('[data-command="'+name+'"]');
+  const compatible=f=>f.name.toLowerCase().endsWith(CATS[targetInstance.category].ext)||/\.zip$/i.test(f.name);
+  function refreshCount(){
+    const remaining=MAX_FILES-targetInstance.inputs.length;
+    part('output').textContent=picked.size+' selected';
+    command('confirm').disabled=!picked.size||picked.size>remaining;
+    command('none').disabled=!picked.size;
+    command('all').disabled=!matching.length;
+    part('.inventory-note').textContent=picked.size>remaining?'You can add up to '+remaining+' more files.':
+      'Imports use your system picker. Files stay available in this tab until cleared.';
+  }
+  function showContents(){
+    const q=search.value.trim().toLowerCase(),folders=new Set();
+    visibleFiles=[];matching=[];
+    for(const [key,f] of library){
+      if(!compatible(f)||!key.startsWith(locationPrefix))continue;
+      const relative=key.slice(locationPrefix.length);
+      if(relative.toLowerCase().includes(q))matching.push(key);
+      if(!q&&relative.includes('/'))folders.add(relative.split('/')[0]);
+      else if(relative.toLowerCase().includes(q))visibleFiles.push(key);
+    }
+    visibleFiles.sort();
+    command('all').title='Select matching files including subfolders';
+    part('.location span').textContent=locationPrefix||'All imports';
+    command('up').disabled=!locationPrefix;
+    command('forget').disabled=!library.size;
+    contents.innerHTML=[...folders].sort().map(name=>`<button class="directory" data-dir="${esc(name)}">${ico('folder')}<span>${esc(name)}</span>${ico('arrow')}</button>`).join('')+
+      visibleFiles.map((key,i)=>`<label class="entry"><input type="checkbox" data-index="${i}" ${picked.has(key)?'checked':''}><span class="mark">${ico('check')}</span>${ico('file')}<span title="${esc(key)}">${esc(key.slice(locationPrefix.length))}</span><small>${niceSize(library.get(key).size)}</small></label>`).join('');
+    if(!contents.children.length)contents.innerHTML=`<div class="vacant">${ico('folder','xl')}<strong>${library.size?'No matching files':'Drop files or a folder here'}</strong><span>${targetInstance.category==='mods'?'JAR and ZIP':'ZIP'} files · ${esc(CATS[targetInstance.category].label)}</span></div>`;
+    contents.scrollTop=0;
+    refreshCount();
+  }
+  function openInventory(){
+    targetInstance=current();picked.clear();locationPrefix=search.value='';
+    showContents();browserBox.showModal();
+    (library.size?search:command('folder')).focus();
+  }
+  function importFiles(entries){
+    if(!browserBox.open)return;
+    let first='',count=0;
+    for(const [path,file] of entries){
+      if(!/\.(jar|zip)$/i.test(file.name))continue;
+      let key=path;
+      const prior=library.get(key);
+      if(prior&&(prior.size!==file.size||prior.lastModified!==file.lastModified)){
+        key=path.replace(/[^/]+$/,name=>'('+ (++importSequence) +') '+name);
+      }
+      library.set(key,file);
+      if(compatible(file)){picked.add(key);if(!count)first=key;count++}
+    }
+    locationPrefix=first.includes('/')?first.split('/')[0]+'/':'';
+    search.value='';showContents();
+    if(!count)part('.inventory-note').textContent='No compatible files found for '+CATS[targetInstance.category].label+'.';
+  }
+  async function receiveDrop(event){
+    const items=Array.from(event.dataTransfer.items||[],item=>item.webkitGetAsEntry?.()).filter(Boolean);
+    const fallback=Array.from(event.dataTransfer.files);
+    const entries=[],session=++importSequence;
+    async function collect(entry){
+      if(session!==importSequence||!browserBox.open)return;
+      if(entry.isDirectory){
+        const reader=entry.createReader();
+        while(session===importSequence&&browserBox.open){
+          const batch=await new Promise((resolve,reject)=>reader.readEntries(resolve,reject));
+          if(!batch.length)break;
+          for(const child of batch)await collect(child);
+        }
+      }else if(/\.(jar|zip)$/i.test(entry.name)){
+        const file=await new Promise((resolve,reject)=>entry.file(resolve,reject));
+        entries.push([entry.fullPath.slice(1),file]);
+      }
+    }
+    try{
+      if(!items.length)return importFiles(fallback.map(f=>[f.webkitRelativePath||f.name,f]));
+      part('.inventory-note').textContent='Reading dropped files…';
+      for(const item of items)await collect(item);
+      if(session===importSequence)importFiles(entries);
+    }catch{
+      if(session===importSequence)part('.inventory-note').textContent='Could not read that drop. Try Import folder or Import files.';
+    }
+  }
+  browserBox.addEventListener('close',()=>{if(browserBox.open)return;importSequence++;picked.clear();contents.replaceChildren();contents.classList.remove('drag')});
+  browserBox.addEventListener('dragover',e=>{e.preventDefault();contents.classList.add('drag')});
+  browserBox.addEventListener('dragleave',e=>{if(!browserBox.contains(e.relatedTarget))contents.classList.remove('drag')});
+  browserBox.addEventListener('drop',e=>{e.preventDefault();contents.classList.remove('drag');receiveDrop(e)});
+  search.addEventListener('input',showContents);
+  contents.addEventListener('change',e=>{
+    const key=visibleFiles[e.target.dataset.index];
+    if(e.target.checked)picked.add(key);else picked.delete(key);
+    refreshCount();
+  });
+  browserBox.addEventListener('click',e=>{
+    const button=e.target.closest('button');if(!button)return;
+    const action=button.dataset.command;
+    if(action==='close')return browserBox.close();
+    if(action==='files'||action==='folder'){
+      picker.value='';
+      picker.toggleAttribute('webkitdirectory',action==='folder');
+      picker.accept=action==='folder'?'':targetInstance.category==='mods'?'.jar,.zip':'.zip';
+      picker.click();return;
+    }
+    if(action==='confirm'){
+      const files=[...picked].map(key=>library.get(key));
+      browserBox.close();targetInstance.query='';addInputs(targetInstance,files);return;
+    }
+    if(action==='forget'){importSequence++;library.clear();picked.clear();locationPrefix=search.value=''}
+    if(action==='none')picked.clear();
+    if(action==='all')matching.forEach(key=>picked.add(key));
+    if(action==='up'){locationPrefix=locationPrefix.replace(/[^/]+\/$/,'');search.value=''}
+    if(button.dataset.dir){locationPrefix+=button.dataset.dir+'/';search.value=''}
+    showContents();
+  });
+  picker.addEventListener('change',()=>{
+    importFiles(Array.from(picker.files||[],file=>[file.webkitRelativePath||file.name,file]));
+    picker.value='';
+  });
+
+
   initOnce();
 })();
 </script>
