@@ -462,25 +462,16 @@ select:hover,select:focus-visible{border-color:var(--green)}
  .foot{font-size:10px}
 }
 
-/* Pixel upload area */
-.dropzone{
- position:relative;border:2px solid var(--border);gap:9px;
- background-image:linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);
- --grid:color-mix(in srgb,var(--green) 8%,transparent);
- background-size:24px 24px;background-position:center;
- box-shadow:inset 0 4px #10082014
-}
-.dropzone:before,.dropzone:after{
- content:"";position:absolute;inset:-2px;pointer-events:none;
- background:linear-gradient(var(--brown) 0 0) left top/17px 4px no-repeat,
- linear-gradient(var(--brown) 0 0) left top/4px 17px no-repeat,
- linear-gradient(var(--brown) 0 0) right bottom/17px 4px no-repeat,
- linear-gradient(var(--brown) 0 0) right bottom/4px 17px no-repeat
-}
-.dropzone:after{transform:scaleX(-1)}
-.dropzone.drag{border:2px solid var(--green);box-shadow:inset 0 0 0 3px var(--green)}
+/* Flat upload controls */
+.dropzone{position:relative;background:var(--panel);border:2px dashed var(--border);gap:12px}
+.dropzone.drag{border-color:var(--green);background:var(--grass)}
+.dropzone strong{font-size:14px;font-weight:400}
+.upload-actions .btn,.upload-actions .btn:not(.primary){box-shadow:none}
+.upload-actions .btn:hover{border-color:var(--green)}
+.modrinth{color:#087b46}
+.dark .modrinth{color:#1bd96a}
 .dropzone:not(.drag) strong span:last-child,.dropzone.drag strong span:first-child{display:none}
-.chest{width:56px;height:49px}
+
 .pixel{width:16px;height:16px}
 .upload-actions .btn{height:42px}
 .selection-top>.pixel{width:22px;height:22px;color:var(--brown)}
@@ -492,12 +483,12 @@ select:hover,select:focus-visible{border-color:var(--green)}
 .file .remove{width:30px;height:30px;border:2px solid transparent}
 .file .remove:hover,.file .remove:focus-visible{color:var(--error-ink);background:var(--error-bg);border-color:currentColor}
 @media(max-height:790px),(max-width:1050px){
- .chest{width:40px;height:35px}
+
  .dropzone{gap:6px}
  .selection .counter{padding:3px 5px}
 }
 @media(max-width:759px){
- .chest{display:none}
+
  .upload-actions .btn{height:39px}
  .dropzone.drag .upload-actions{visibility:hidden}
  .dropzone.drag>strong{display:block;position:absolute}
@@ -508,49 +499,12 @@ select:hover,select:focus-visible{border-color:var(--green)}
  .upload-actions .btn{padding-inline:6px;height:34px}
  .selection-top>.pixel{display:none}
 }
-/* Pixel controls and tab-local file inventory */
+/* Pixel controls */
 .icon{stroke:none;fill:currentColor}
 .category>.icon{width:32px;height:32px}
 .category .check{display:grid;place-items:center;background:var(--green);color:var(--button-ink);width:22px;height:22px}
 .category .check .icon{width:16px;height:16px}
-.inventory{color:var(--ink);background:var(--panel);border:3px solid var(--green);box-shadow:6px 6px #10082080;width:min(720px,96vw);max-width:96vw;max-height:94dvh;padding:0;font:13px/1.5 Monocraft,monospace}
-.inventory[open]{display:flex;flex-direction:column}
-.inventory::backdrop{background:#090514b8}
-.inventory :is(header,footer,.sources,.location,.picktools,.directory,.entry){display:flex;align-items:center;gap:10px}
-.inventory :is(header,footer){padding:12px 18px;background:var(--panel3)}
-.inventory header{border-bottom:2px solid var(--border);color:var(--green-ink)}
-.inventory h2{margin:0;font-size:18px}
-.inventory header button,.inventory output,.directory .icon:last-child,.entry small{margin-left:auto}
-.inventory footer{justify-content:flex-end;border-top:2px solid var(--border)}
-.inventory :is(.sources,.location,.picktools,.contents,.inventory-note,input[type=search]){margin:12px 18px 0}
-.inventory .sources button{flex:1}
-.inventory .location span,.entry span,.directory span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.inventory .location span{flex:1;color:var(--green-ink)}
-.inventory .location button,.inventory .sources button{flex-shrink:0}
-.inventory input[type=search]{background:var(--bg);border:2px solid var(--border);padding:10px;color:var(--ink);font-size:13px}
-.inventory .contents{background:var(--bg);border:2px solid var(--border);height:min(34dvh,320px);min-height:92px;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--green) var(--panel3)}
-.inventory .contents.drag{border-color:var(--brown);background:var(--grass)}
-.inventory .vacant{height:100%;display:grid;align-content:center;justify-items:center;gap:5px;text-align:center}
-.inventory .vacant svg,.inventory .directory svg,.inventory .entry>.icon{color:var(--brown)}
-.inventory .entry,.inventory .directory{position:relative;width:100%;text-align:left;cursor:pointer;padding:10px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--ink)}
-.inventory :is(.entry,.directory):hover,.inventory .entry:has(:checked){background:var(--grass)}
-.inventory .entry input{position:absolute;opacity:0;width:18px;height:18px}
-.inventory .mark{display:grid;place-items:center;width:20px;height:20px;flex:none;border:2px solid var(--green);color:transparent}
-.inventory :checked+.mark{background:var(--green);color:var(--button-ink)}
-.inventory .entry:focus-within,.inventory .directory:focus-visible{outline:2px solid var(--ring);outline-offset:-3px}
-.inventory .inventory-note{margin-bottom:12px;font-size:11px;color:var(--muted)}
-.inventory .round-action{order:0}
-.inventory small,.inventory output,.vacant span{font-size:11px;color:var(--muted)}
 @media(max-width:600px),(max-height:670px){
- .inventory{font-size:11px}
- .inventory :is(header,footer){padding:6px 8px}
- .inventory :is(.sources,.location,.picktools,.contents,.inventory-note,input[type=search]){margin:6px 8px 0}
- .inventory :is(.sources,.picktools,.entry,.location){gap:5px}
- .inventory .inventory-note{margin-bottom:6px;font-size:10px}
- .inventory .btn{font-size:10px;padding:0 5px;gap:4px}
- .inventory .btn svg{width:13px}
- .inventory output{font-size:10px}
- .inventory .entry{padding:8px 5px}
  .category .check{width:16px;height:16px}
  .category .check .icon{width:12px;height:12px}
  .category>.icon{width:24px;height:24px}
@@ -661,17 +615,12 @@ select:hover,select:focus-visible{border-color:var(--green)}
       </section>
       <section>${sectionTitle('03','Upload your files')}
         <div class="dropzone" id="dropzone" role="group" aria-label="File upload area">
-          <svg class="chest" aria-hidden="true" viewBox="0 0 32 28" shape-rendering="crispEdges">
-<path fill="var(--green-ink)" d="M2 9h28v17H2z"/>
-<path fill="var(--green)" d="M4 11h24v4H4zm0 6h24v7H4z"/>
-<path fill="#201630" opacity=".45" d="M4 21h24v3H4zm21-10h3v10h-3z"/>
-<path fill="#fff" opacity=".5" d="M4 11h21v1H4zm0 6h2v4H4z"/>
-<path fill="#201630" d="M12 14h8v7h-8z"/><path fill="#ffe088" d="M14 15h4v4h-4z"/>
-<path fill="var(--panel3)" d="M10 6h12v7H10z"/>
-<path fill="var(--brown)" d="M14 0h4v2h2v2h2v2h-4v5h-4V6h-4V4h2V2h2z"/></svg><strong><span>Drop ${x.category==="mods"?"JAR or ZIP":"ZIP"} files here</span><span>Release to add files</span></strong>
-          <div class="upload-actions"><button type="button" class="btn primary" data-action="inventory" aria-haspopup="dialog">${ico('folder')} Browse files</button></div>
+          <strong><span>Drop ${x.category==="mods"?"JAR or ZIP":"ZIP"} files or a folder here</span><span>Release to add files</span></strong>
+          <div class="upload-actions">
+            <button type="button" class="btn primary" data-action="files">${ico('file')} Choose files</button>
+            <button type="button" class="btn" data-action="folder">${ico('folder')} Choose folder</button>
+          </div>
         </div>
-        <p class="zip-tip">${ico('info','sm')}<span>Drop files or folders to review them before adding.</span></p>
       </section>
     </div>
     <section class="selection">
@@ -806,7 +755,10 @@ select:hover,select:focus-visible{border-color:var(--green)}
           <p>Find compatible mods, resource packs and shaders for your target version.</p></div>
         ${x.status==='setup'?formMarkup(x):x.status==='running'?progressMarkup(x):resultsMarkup(x)}
       </main>
-      <footer class="foot"><a href="https://modrinth.com/" target="_blank" rel="noopener noreferrer">${ico('shield','sm')} Powered by Modrinth</a><span>MC Updater</span></footer>`;
+      <footer class="foot"><a href="https://modrinth.com/" target="_blank" rel="noopener noreferrer"><svg class="modrinth" aria-hidden="true" width="18" height="18" viewBox="0 0 512 514" xmlns="http://www.w3.org/2000/svg">
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M503.16 323.56C514.55 281.47 515.32 235.91 503.2 190.76C466.57 54.2299 326.04 -26.8001 189.33 9.77991C83.8101 38.0199 11.3899 128.07 0.689941 230.47H43.99C54.29 147.33 113.74 74.7298 199.75 51.7098C306.05 23.2598 415.13 80.6699 453.17 181.38L411.03 192.65C391.64 145.8 352.57 111.45 306.3 96.8198L298.56 140.66C335.09 154.13 364.72 184.5 375.56 224.91C391.36 283.8 361.94 344.14 308.56 369.17L320.09 412.16C390.25 383.21 432.4 310.3 422.43 235.14L464.41 223.91C468.91 252.62 467.35 281.16 460.55 308.07L503.16 323.56Z" fill="currentColor"/>
+  <path d="M321.99 504.22C185.27 540.8 44.7501 459.77 8.11011 323.24C3.84011 307.31 1.17 291.33 0 275.46H43.27C44.36 287.37 46.4699 299.35 49.6799 311.29C53.0399 323.8 57.45 335.75 62.79 347.07L101.38 323.92C98.1299 316.42 95.39 308.6 93.21 300.47C69.17 210.87 122.41 118.77 212.13 94.7601C229.13 90.2101 246.23 88.4401 262.93 89.1501L255.19 133C244.73 133.05 234.11 134.42 223.53 137.25C157.31 154.98 118.01 222.95 135.75 289.09C136.85 293.16 138.13 297.13 139.59 300.99L188.94 271.38L174.07 231.95L220.67 184.08L279.57 171.39L296.62 192.38L269.47 219.88L245.79 227.33L228.87 244.72L237.16 267.79C237.16 267.79 253.95 285.63 253.98 285.64L277.7 279.33L294.58 260.79L331.44 249.12L342.42 273.82L304.39 320.45L240.66 340.63L212.08 308.81L162.26 338.7C187.8 367.78 226.2 383.93 266.01 380.56L277.54 423.55C218.13 431.41 160.1 406.82 124.05 361.64L85.6399 384.68C136.25 451.17 223.84 484.11 309.61 461.16C371.35 444.64 419.4 402.56 445.42 349.38L488.06 364.88C457.17 431.16 398.22 483.82 321.99 504.22Z" fill="currentColor"/>
+</svg> Powered by Modrinth</a><span>MC Updater</span></footer>`;
     filterList(x);
   }
   const beginTask=id=>processing.set(id,{cancelled:false});
@@ -836,7 +788,13 @@ select:hover,select:focus-visible{border-color:var(--green)}
       else if(act==='close-instance'){if(insts.length===1)return;cancelTask(id);const i=insts.findIndex(v=>v.id===id);if(i>=0)insts.splice(i,1);if(active===id)active=insts[Math.max(0,i-1)].id;menuId=null;tipId=null;balloonId=null;editingId=null;render()}
       else if(act==='dismiss-tip'){tipId=null;render()}
       else if(act==='never-tip'){neverTip=true;storage.set('mcu-never-tip','true');tipId=null;render()}
-      else if(act==='inventory')openInventory();
+      else if(act==='files'||act==='folder'){
+        picker.value='';
+        picker.toggleAttribute('webkitdirectory',act==='folder');
+        picker.accept=act==='folder'?'':current().category==='mods'?'.jar,.zip':'.zip';
+        picker.dataset.targetId=String(active);
+        picker.click();
+      }
       else if(act==='category'){const x=current();const val=el.dataset.category;if(x.category!==val){x.category=val;x.inputs=[];x.results=[]}render()}
       else if(act==='remove-file'){current().inputs.splice(Number(el.dataset.index),1);if(!current().inputs.length)current().query='';render()}
       else if(act==='convert'){const x=current();if(x.inputs.length){x.query='';x.issuesOnly=false;startConversion(x)}}
@@ -874,7 +832,7 @@ select:hover,select:focus-visible{border-color:var(--green)}
     app.addEventListener('dragover',e=>{if(e.target.closest('#dropzone')){e.preventDefault();e.target.closest('#dropzone')?.classList.add('drag')}});
     app.addEventListener('dragleave',e=>{const zone=e.target.closest('#dropzone');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('drag')});
     app.addEventListener('drop',e=>{
-      const drop=e.target.closest('#dropzone');if(!drop)return;e.preventDefault();drop.classList.remove('drag');openInventory();receiveDrop(e);
+      const drop=e.target.closest('#dropzone');if(!drop)return;e.preventDefault();drop.classList.remove('drag');receiveDrop(e.dataTransfer,current());
     });
     loadGameVersions();
   }
@@ -1240,146 +1198,36 @@ select:hover,select:focus-visible{border-color:var(--green)}
     }catch(e){notify(`ZIP could not be saved: ${e.message}`)}
     finally{x.saveBusy=false;x.zipProgress=null;render()}
   }
-  // Only files explicitly imported or dropped in this tab are available here.
-  const library=new Map(), picked=new Set();
-  let locationPrefix='', matching=[], visibleFiles=[], targetInstance, importSequence=0;
-  const browserBox=document.createElement('dialog');
-  browserBox.className='inventory';
-  browserBox.setAttribute('aria-labelledby','inventory-title');
-  browserBox.innerHTML=`
-    <header>${ico('folder','lg')}<h2 id="inventory-title">File inventory</h2>
-      <button class="round-action" data-command="close" aria-label="Close inventory">${ico('close')}</button></header>
-    <div class="sources">
-      <button class="btn" data-command="folder">${ico('folder')}Import folder</button>
-      <button class="btn" data-command="files">${ico('plus')}Import files</button>
-    </div>
-    <div class="location"><button class="round-action" data-command="up" aria-label="Parent folder">${ico('up')}</button>
-      <span></span><button class="btn small" data-command="forget">Clear inventory</button></div>
-    <input type="search" aria-label="Search inventory" placeholder="Search files in this folder">
-    <div class="picktools"><button class="btn small" data-command="all">Select all</button>
-      <button class="btn small" data-command="none">Deselect all</button><output aria-live="polite"></output></div>
-    <div class="contents"></div>
-    <p class="inventory-note" role="status"></p>
-    <footer><button class="btn" data-command="close">Cancel</button><button class="btn primary" data-command="confirm">${ico('check')}Add selected</button></footer>`;
-  document.body.append(browserBox);
-  const part=s=>browserBox.querySelector(s), search=part('input'), contents=part('.contents');
-  const command=name=>part('[data-command="'+name+'"]');
-  const compatible=f=>f.name.toLowerCase().endsWith(CATS[targetInstance.category].ext)||/\.zip$/i.test(f.name);
-  function refreshCount(){
-    const remaining=MAX_FILES-targetInstance.inputs.length;
-    part('output').textContent=picked.size+' selected';
-    command('confirm').disabled=!picked.size||picked.size>remaining;
-    command('none').disabled=!picked.size;
-    command('all').disabled=!matching.length;
-    part('.inventory-note').textContent=picked.size>remaining?'You can add up to '+remaining+' more files.':
-      'Imports use your system picker. Files stay available in this tab until cleared.';
-  }
-  function showContents(){
-    const q=search.value.trim().toLowerCase(),folders=new Set();
-    visibleFiles=[];matching=[];
-    for(const [key,f] of library){
-      if(!compatible(f)||!key.startsWith(locationPrefix))continue;
-      const relative=key.slice(locationPrefix.length);
-      if(relative.toLowerCase().includes(q))matching.push(key);
-      if(!q&&relative.includes('/'))folders.add(relative.split('/')[0]);
-      else if(relative.toLowerCase().includes(q))visibleFiles.push(key);
-    }
-    visibleFiles.sort();
-    command('all').title='Select matching files including subfolders';
-    part('.location span').textContent=locationPrefix||'All imports';
-    command('up').disabled=!locationPrefix;
-    command('forget').disabled=!library.size;
-    contents.innerHTML=[...folders].sort().map(name=>`<button class="directory" data-dir="${esc(name)}">${ico('folder')}<span>${esc(name)}</span>${ico('arrow')}</button>`).join('')+
-      visibleFiles.map((key,i)=>`<label class="entry"><input type="checkbox" data-index="${i}" ${picked.has(key)?'checked':''}><span class="mark">${ico('check')}</span>${ico('file')}<span title="${esc(key)}">${esc(key.slice(locationPrefix.length))}</span><small>${niceSize(library.get(key).size)}</small></label>`).join('');
-    if(!contents.children.length)contents.innerHTML=`<div class="vacant">${ico('folder','xl')}<strong>${library.size?'No matching files':'Drop files or a folder here'}</strong><span>${targetInstance.category==='mods'?'JAR and ZIP':'ZIP'} files · ${esc(CATS[targetInstance.category].label)}</span></div>`;
-    contents.scrollTop=0;
-    refreshCount();
-  }
-  function openInventory(){
-    targetInstance=current();picked.clear();locationPrefix=search.value='';
-    showContents();browserBox.showModal();
-    (library.size?search:command('folder')).focus();
-  }
-  function importFiles(entries){
-    if(!browserBox.open)return;
-    let first='',count=0;
-    for(const [path,file] of entries){
-      if(!/\.(jar|zip)$/i.test(file.name))continue;
-      let key=path;
-      const prior=library.get(key);
-      if(prior&&(prior.size!==file.size||prior.lastModified!==file.lastModified)){
-        key=path.replace(/[^/]+$/,name=>'('+ (++importSequence) +') '+name);
-      }
-      library.set(key,file);
-      if(compatible(file)){picked.add(key);if(!count)first=key;count++}
-    }
-    locationPrefix=first.includes('/')?first.split('/')[0]+'/':'';
-    search.value='';showContents();
-    if(!count)part('.inventory-note').textContent='No compatible files found for '+CATS[targetInstance.category].label+'.';
-  }
-  async function receiveDrop(event){
-    const items=Array.from(event.dataTransfer.items||[],item=>item.webkitGetAsEntry?.()).filter(Boolean);
-    const fallback=Array.from(event.dataTransfer.files);
-    const entries=[],session=++importSequence;
+  // Capture the drop entries synchronously before the browser releases them.
+  async function receiveDrop(data,x){
+    const category=x.category;
+    const entries=Array.from(data.items||[],item=>item.webkitGetAsEntry?.()).filter(Boolean);
+    if(!entries.length){addInputs(x,Array.from(data.files));return}
+    const files=[];
     async function collect(entry){
-      if(session!==importSequence||!browserBox.open)return;
       if(entry.isDirectory){
         const reader=entry.createReader();
-        while(session===importSequence&&browserBox.open){
+        while(true){
           const batch=await new Promise((resolve,reject)=>reader.readEntries(resolve,reject));
           if(!batch.length)break;
           for(const child of batch)await collect(child);
         }
       }else if(/\.(jar|zip)$/i.test(entry.name)){
-        const file=await new Promise((resolve,reject)=>entry.file(resolve,reject));
-        entries.push([entry.fullPath.slice(1),file]);
+        files.push(await new Promise((resolve,reject)=>entry.file(resolve,reject)));
       }
     }
     try{
-      if(!items.length)return importFiles(fallback.map(f=>[f.webkitRelativePath||f.name,f]));
-      part('.inventory-note').textContent='Reading dropped files…';
-      for(const item of items)await collect(item);
-      if(session===importSequence)importFiles(entries);
-    }catch{
-      if(session===importSequence)part('.inventory-note').textContent='Could not read that drop. Try Import folder or Import files.';
-    }
+      for(const entry of entries)await collect(entry);
+      if(!insts.includes(x)||x.category!==category||x.status!=='setup')return;
+      if(files.length)addInputs(x,files);
+      else notify('No JAR or ZIP files found.');
+    }catch{notify('Could not read the drop. Try Choose folder or Choose files.')}
   }
-  browserBox.addEventListener('close',()=>{if(browserBox.open)return;importSequence++;picked.clear();contents.replaceChildren();contents.classList.remove('drag')});
-  browserBox.addEventListener('dragover',e=>{e.preventDefault();contents.classList.add('drag')});
-  browserBox.addEventListener('dragleave',e=>{if(!browserBox.contains(e.relatedTarget))contents.classList.remove('drag')});
-  browserBox.addEventListener('drop',e=>{e.preventDefault();contents.classList.remove('drag');receiveDrop(e)});
-  search.addEventListener('input',showContents);
-  contents.addEventListener('change',e=>{
-    const key=visibleFiles[e.target.dataset.index];
-    if(e.target.checked)picked.add(key);else picked.delete(key);
-    refreshCount();
-  });
-  browserBox.addEventListener('click',e=>{
-    const button=e.target.closest('button');if(!button)return;
-    const action=button.dataset.command;
-    if(action==='close')return browserBox.close();
-    if(action==='files'||action==='folder'){
-      picker.value='';
-      picker.toggleAttribute('webkitdirectory',action==='folder');
-      picker.accept=action==='folder'?'':targetInstance.category==='mods'?'.jar,.zip':'.zip';
-      picker.click();return;
-    }
-    if(action==='confirm'){
-      const files=[...picked].map(key=>library.get(key));
-      browserBox.close();targetInstance.query='';addInputs(targetInstance,files);return;
-    }
-    if(action==='forget'){importSequence++;library.clear();picked.clear();locationPrefix=search.value=''}
-    if(action==='none')picked.clear();
-    if(action==='all')matching.forEach(key=>picked.add(key));
-    if(action==='up'){locationPrefix=locationPrefix.replace(/[^/]+\/$/,'');search.value=''}
-    if(button.dataset.dir){locationPrefix+=button.dataset.dir+'/';search.value=''}
-    showContents();
-  });
   picker.addEventListener('change',()=>{
-    importFiles(Array.from(picker.files||[],file=>[file.webkitRelativePath||file.name,file]));
+    const x=lookup(Number(picker.dataset.targetId));
+    if(x&&picker.files.length)addInputs(x,Array.from(picker.files));
     picker.value='';
   });
-
 
   initOnce();
 })();
