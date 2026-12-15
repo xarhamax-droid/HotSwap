@@ -41,6 +41,8 @@
   const tick='M1 7h3v2h2v2h1V9h2V7h2V5h2V3h3v3h-2v2h-2v2h-2v2H8v2H5v-2H3v-2H1Z';
   const pageIcon='M2 0h8v2h2v2h2v12H2zM4 2v12h8V6H8V2zM5 8h6v1H5zm0 3h5v1H5z';
   const iconPaths={
+    settings:'M6 0h4v2h2V1h2v2h1v2h-1v1h2v4h-2v2h1v2h-3v-1h-2v3H6v-3H4v1H1v-2h1v-2H0V6h2V5H1V3h1V1h2v1h2zM6 5v1H5v4h1v1h4v-1h1V6h-1V5z',
+    terminal:'M1 2h2v2h2v2h2v3H5v2H3v2H1v-3h2V8h2V7H3V5H1zM8 12h7v2H8z',
     moon:'M5 1h4v2H7v4h2v2h4V7h2v4h-2v2h-2v2H5v-2H3v-2H1V5h2V3h2z',
     sun:'M7 0h2v3H7zM7 13h2v3H7zM0 7h3v2H0zM13 7h3v2h-3zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM6 4h4v2h2v4h-2v2H6v-2H4V6h2z',
     plus:'M7 1h2v6h6v2H9v6H7V9H1V7h6z',
@@ -78,7 +80,110 @@
   const current=()=>insts.find(x=>x.id===active)||insts[0];
   const lookup=id=>insts.find(x=>x.id===id);
   const app=document.getElementById('app'), picker=document.getElementById('file-picker'), toast=document.getElementById('toast');
-  function setDark(value){dark=value;document.documentElement.classList.toggle('dark',dark);storage.set('mcu-dark',String(dark));document.querySelector('meta[name="theme-color"]').content=dark?'#0d0b13':'#f2eefb'}
+  const themes={
+    classic:['Classic','Lavender and pink','#bc94ff','#ff8bcc'],
+    forest:['Forest','Pine and mint','#46d6a0','#e0c475'],
+    ocean:['Ocean','Cobalt and cyan','#74aaff','#55e1f0'],
+    ember:['Ember','Copper and apricot','#ff996b','#ffce79'],
+    programming:['Programming','PowerShell-style prompts and automatic ZIP downloads','#54d4ff','#ffdf7a']
+  };
+  const savedTheme=storage.get('hotswap-theme','classic');
+  let theme=Object.hasOwn(themes,savedTheme)?savedTheme:'classic';
+  const settings=document.createElement('dialog');
+  settings.className='preferences';
+  settings.setAttribute('aria-labelledby','settings-title');
+  document.body.append(settings);
+  function openSettings(){
+    settings.innerHTML=`<header><h2 id="settings-title">Settings</h2>
+      <button class="round-action" aria-label="Close settings">${ico('close')}</button></header>
+      <h3>Theme</h3><div class="palettes">${Object.entries(themes).map(([id,[title,description,a,b]])=>
+      `<button data-palette="${id}" aria-pressed="${theme===id}">
+      <span class="swatch" style="--first:${a};--second:${b}"></span>
+      <span>${title}<small>${description}</small></span>${id===theme?ico('check'):''}</button>`).join('')}</div>`;
+    settings.showModal();
+    settings.querySelector('[aria-pressed=true]').focus();
+  }
+  settings.addEventListener('click',e=>{
+    const btn=e.target.closest('button');
+    if(!btn)return;
+    settings.close();
+    if(!btn.dataset.palette)return;
+    theme=btn.dataset.palette;
+    storage.set('hotswap-theme',theme);
+    setDark(dark);
+    render();
+    if(theme==='programming')focusPrompt();
+    else app.querySelector('[data-action=settings]').focus();
+  });
+
+  // The console only accepts answers from these lists. It never runs commands.
+  function questions(x){
+    const steps=[
+      ['target','Minecraft version?',versions.map(v=>[v,v])],
+      ['category','What are you converting?',Object.entries(CATS).map(([id,c])=>[id,c.label])]
+    ];
+    if(x.category==='mods')steps.push(['loader','Mod loader?',[['fabric','Fabric'],['forge','Forge'],['neoforge','NeoForge'],['quilt','Quilt']]]);
+    if(x.category==='shaders')steps.push(['platform','Shader platform?',[['iris','Iris'],['optifine','OptiFine'],['any','Any compatible']]]);
+    return steps;
+  }
+  const psPrompt='<span class="ps-path">PS C:&#92;Hotswap&gt;</span>';
+  function consoleMarkup(x){
+    const steps=questions(x), pos=x.promptIndex||0;
+    const lines=steps.slice(0,pos).map(([key,label,choices])=>{
+      const answer=choices.find(([value])=>value===x[key])?.[1]||x[key];
+      return `<div class="ps-log">${label} <b>${esc(answer)}</b></div>`;
+    }).join('');
+    const back=pos?'<button class="btn small" data-action="previous">Back</button>':'';
+    let body;
+    if(pos<steps.length){
+      const [key,label,choices]=steps[pos];
+      const buttons=key==='target'?choices.slice(0,4):choices;
+      body=`<form id="prompt-form">
+        <label for="answer">${label}</label>
+        <div class="ps-line">${psPrompt}<input id="answer" autocomplete="off" spellcheck="false" maxlength="48"
+          placeholder="${esc(x[key])}" ${key==='target'?'list="version-options"':''}>
+          <button class="btn primary">Enter</button></div>
+        ${key==='target'?`<datalist id="version-options">${choices.map(([v])=>`<option value="${esc(v)}"></option>`).join('')}</datalist>`:''}
+        <div class="ps-options">${buttons.map(([v,name])=>`<button type="button" class="btn small" data-action="answer" data-value="${esc(v)}">${esc(name)}</button>`).join('')}</div>
+        <p class="ps-help" role="status">Type or choose an answer. Blank uses ${esc(choices.find(([v])=>v===x[key])?.[1]||x[key])}.</p>
+      </form>`;
+    }else{
+      body=`<div class="ps-question">Which files?</div>
+        <div class="ps-load" id="dropzone">${psPrompt}
+          <button class="btn" data-action="files">${ico('file')} Files</button>
+          <button class="btn" data-action="folder">${ico('folder')} Folder</button>
+        </div>
+        <p class="ps-help">Choose or drop ${x.category==='mods'?'JAR or ZIP':'ZIP'} files here. Conversion starts immediately. Matched files download as a ZIP.</p>
+        ${x.inputs.length?`<button class="btn primary" data-action="convert">Convert ${x.inputs.length} selected</button>`:''}`;
+    }
+    return `<section class="console"><header>${ico('terminal')} Hotswap <span>Step ${pos+1} / ${steps.length+1}</span></header>
+      <div class="ps-body"><div class="ps-command">${psPrompt} <b>Start-Hotswap</b></div>${lines}
+        ${body}<div class="ps-nav">${back}<button class="btn small" data-action="settings">Change theme</button></div>
+      </div></section>`;
+  }
+  function focusPrompt(){
+    const field=app.querySelector('#answer')||app.querySelector('.ps-load button');
+    if(field&&!settings.open)field.focus({preventScroll:true});
+  }
+  function advance(value){
+    const x=current(),i=x.promptIndex||0;
+    const [key,label,choices]=questions(x)[i];
+    const norm=s=>s.trim().toLowerCase().replace(/\s+/g,'');
+    const answer=norm(value||'')||norm(x[key]);
+    const selected=choices.find(pair=>pair.some(option=>norm(option)===answer));
+    if(!selected){
+      app.querySelector('.ps-help').textContent=key==='target'?'Choose a listed Minecraft release.':'Choose one of the listed answers.';
+      app.querySelector('#answer').select();return;
+    }
+    if(key==='category'&&x.category!==selected[0]&&x.inputs.length){
+      if(!confirm('Changing the category will clear the selected files. Continue?'))return;
+      x.inputs=[];x.query='';
+    }
+    x[key]=selected[0];x.promptIndex=i+1;
+    render();focusPrompt();
+  }
+
+  function setDark(value){dark=value;document.documentElement.dataset.theme=theme;document.documentElement.classList.toggle('dark',dark);storage.set('mcu-dark',String(dark));document.querySelector('meta[name="theme-color"]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}
   setDark(dark);
   function notify(s){toast.textContent=s;toast.classList.remove('hidden');clearTimeout(messageTimer);messageTimer=setTimeout(()=>toast.classList.add('hidden'),5300)}
   const sectionTitle=(n,t)=>`<div class="step-title"><span class="step-num">${n}</span>${t}</div>`;
@@ -236,13 +341,17 @@
   }
   function render(){
     let x=current();
+    const previous=app.querySelector('#answer');
+    const draft=previous?.value, focused=document.activeElement===previous;
+    const samePrompt=previous?.dataset.instance===String(x.id)&&previous?.dataset.step===String(x.promptIndex||0);
     const renaming=editingId&&lookup(editingId);
     app.innerHTML=`<div class="top-accent"></div>
       <header class="topbar">
         <div class="topline">
           <div class="brand"><div class="brand-logo" aria-hidden="true"><img src="web/logo.svg" alt="" width="46" height="46">
           </div><div><div class="brand-name">Hotswap</div><div class="tagline">SWITCH VERSIONS. KEEP PLAYING.</div></div></div>
-          <button class="round-action" data-action="theme" title="${dark?'Switch to light mode':'Switch to dark mode'}" aria-label="${dark?'Switch to light mode':'Switch to dark mode'}">${ico(dark?'sun':'moon','lg')}</button>
+          <div class="utilities"><button class="round-action" data-action="settings" aria-label="Settings" aria-haspopup="dialog" title="Settings">${ico('settings','lg')}</button>
+          <button class="round-action" data-action="theme" title="${dark?'Switch to light mode':'Switch to dark mode'}" aria-label="${dark?'Switch to light mode':'Switch to dark mode'}">${ico(dark?'sun':'moon','lg')}</button></div>
         </div>
         <div class="instance-heading"><span class="micro">Your instances</span><span class="micro">${insts.length} open</span></div>
         <nav class="tabs" aria-label="Conversion instances">
@@ -258,10 +367,15 @@
       <main class="workspace">
         <div class="hero"><h1>Move Minecraft versions. Keep your packs.</h1>
           <p>Find compatible mods, resource packs and shaders for your target version.</p></div>
-        ${x.status==='setup'?formMarkup(x):x.status==='running'?progressMarkup(x):resultsMarkup(x)}
+        ${x.status==='setup'?(theme==='programming'?consoleMarkup(x):formMarkup(x)):x.status==='running'?progressMarkup(x):resultsMarkup(x)}
       </main>
       <footer class="foot"><a href="https://modrinth.com/" target="_blank" rel="noopener noreferrer"><svg class="modrinth" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><path fill="var(--brown,#ff8bcc)" d="M7 0h6v1H7ZM5 1h10v1H5ZM3 2h4v1H3ZM13 2h4v1H13ZM2 3h3v1H2ZM15 3h3v1H15ZM2 4h2v1H2ZM12 4h2v1H12ZM16 4h2v1H16ZM1 5h2v1H1ZM12 5h3v1H12ZM17 5h2v1H17ZM1 6h2v1H1ZM13 6h3v1H13ZM17 6h2v1H17ZM0 7h2v1H0ZM14 7h6v1H14ZM0 8h2v1H0ZM14 8h6v1H14ZM15 9h2v1H15ZM18 9h2v1H18ZM15 10h2v1H15ZM18 10h2v1H18ZM14 11h2v1H14ZM18 11h2v1H18ZM14 12h2v1H14ZM13 13h3v1H13ZM12 14h3v1H12ZM12 15h2v1H12Z"/><path fill="var(--green,#bc94ff)" d="M7 4h3v1H7ZM5 5h4v1H5ZM4 6h3v1H4ZM4 7h2v1H4ZM8 7h3v1H8ZM4 8h2v1H4ZM7 8h4v1H7ZM3 9h2v1H3ZM7 9h2v1H7ZM3 10h2v1H3ZM7 10h3v1H7ZM11 10h2v1H11ZM0 11h2v1H0ZM4 11h9v1H4ZM0 12h2v1H0ZM4 12h8v1H4ZM1 13h6v1H1ZM1 14h3v1H1ZM5 14h3v1H5ZM17 14h2v1H17ZM2 15h2v1H2ZM6 15h4v1H6ZM16 15h2v1H16ZM2 16h3v1H2ZM15 16h3v1H15ZM3 17h4v1H3ZM13 17h4v1H13ZM5 18h10v1H5ZM7 19h6v1H7Z"/></svg> Powered by Modrinth</a><span>Hotswap</span></footer>`;
     filterList(x);
+    const field=app.querySelector('#answer');
+    if(field){
+      field.dataset.instance=x.id;field.dataset.step=x.promptIndex||0;
+      if(samePrompt){field.value=draft;if(focused)focusPrompt()}
+    }
   }
   const beginTask=id=>processing.set(id,{cancelled:false});
   const isCancelled=id=>!lookup(id)||processing.get(id)?.cancelled;
@@ -282,6 +396,9 @@
       const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
       const act=el.dataset.action,id=Number(el.dataset.id);
       if(act==='theme'){setDark(!dark);render()}
+      else if(act==='settings'){openSettings()}
+      else if(act==='answer'){advance(el.dataset.value)}
+      else if(act==='previous'){current().promptIndex--;render();focusPrompt()}
       else if(act==='add'){const n=nextId++;const x=makeInstance(n,`Instance ${n}`);insts.push(x);active=n;menuId=null;editingId=null;balloonId=null;tipId=!neverTip&&visits<=3?n:null;render()}
       else if(act==='tab'){if(longPressFired){longPressFired=false;return} active=id;const x=lookup(id);if(x){x.unread=false;if(balloonId===id)balloonId=null}menuId=null;tipId=null;editingId=null;render()}
       else if(act==='view-notice'){active=id;const x=lookup(id);if(x){x.unread=false;x.notice=true}balloonId=null;menuId=null;render()}
@@ -297,12 +414,12 @@
         picker.dataset.targetId=String(active);
         picker.click();
       }
-      else if(act==='category'){const x=current();const val=el.dataset.category;if(x.category!==val){x.category=val;x.inputs=[];x.results=[]}render()}
+      else if(act==='category'){const x=current();const val=el.dataset.category;if(x.category!==val){x.category=val;x.promptIndex=0;x.inputs=[];x.results=[]}render()}
       else if(act==='remove-file'){current().inputs.splice(Number(el.dataset.index),1);if(!current().inputs.length)current().query='';render()}
       else if(act==='convert'){const x=current();if(x.inputs.length){x.query='';x.issuesOnly=false;startConversion(x)}}
       else if(act==='toggle-report'){current().showReport=!current().showReport;render()}
       else if(act==='dismiss-notice'){current().notice=false;render()}
-      else if(act==='reset'){const x=current();x.query='';x.issuesOnly=false;x.status='setup';x.results=[];x.inputs=[];x.notice=true;x.showReport=false;x.error=null;x.saveBusy=false;render()}
+      else if(act==='reset'){const x=current();x.query='';x.issuesOnly=false;x.status='setup';x.promptIndex=0;x.results=[];x.inputs=[];x.notice=true;x.showReport=false;x.error=null;x.saveBusy=false;render()}
       else if(act==='download-zip'){const x=current();if(x.status==='results'&&!x.saveBusy)saveZip(x)}
       else if(act==='download-report'){saveReport(current())}
     });
@@ -310,6 +427,7 @@
       const field=e.target.dataset.field;if(field&&['target','loader','platform'].includes(field)){current()[field]=e.target.value;render()}
     });
     app.addEventListener('submit',e=>{
+      if(e.target.id==='prompt-form'){e.preventDefault();advance(app.querySelector('#answer').value);return}
       if(e.target.id!=='rename-form')return;e.preventDefault();
       const x=lookup(editingId);if(x){const name=document.getElementById('rename-input').value.trim();if(name)x.name=name}
       editingId=null;render();
@@ -340,6 +458,7 @@
   }
   let longPressFired=false;
   function addInputs(x,files){
+    if(x.status!=='setup')return;
     const ext=CATS[x.category].ext;
     const accept=files.filter(f=>{const n=f.name.toLowerCase();return n.endsWith(ext)||n.endsWith('.zip')});
     const slots=Math.max(0,MAX_FILES-x.inputs.length);
@@ -347,6 +466,9 @@
     if(accept.length>slots)notify(`Maximum ${MAX_FILES} files per instance.`);
     else if(accept.length<files.length)notify(`${files.length-accept.length} unsupported items ignored. Use ${ext} files or ZIP bundles.`);
     else notify(`${accept.length} ${accept.length===1?'file':'files'} added.`);
+    if(theme==='programming'&&x.promptIndex===questions(x).length&&accept.length&&slots){
+      x.query='';startConversion(x);return;
+    }
     render();
   }
   async function loadGameVersions(){
@@ -583,6 +705,7 @@
   function updateProgress(x){x.progress=x.total?Math.min(96,Math.round(x.completed/x.total*96)):0;x.progressText=`Processed ${x.completed} of ${x.total} files`;if(x.id===active&&(!x.lastPaint||Date.now()-x.lastPaint>100||x.completed===x.total)){x.lastPaint=Date.now();render()}}
   async function startConversion(x){
     if(x.status!=='setup')return;
+    const autoDownload=theme==='programming';
     x.status='running';x.progress=0;x.progressText='Reading uploaded files...';x.results=[];x.completed=0;x.total=0;x.error=null;x.notice=true;x.showReport=false;
     beginTask(x.id);render();
     try{
@@ -607,7 +730,8 @@
       x.progress=100;x.status='results';x.results.sort((a,b)=>a.inputName.localeCompare(b.inputName));
       x.unread=active!==x.id;x.notice=true;
       if(x.unread)balloonId=x.id;
-      render();
+      if(autoDownload&&resultCounts(x).downloaded)await saveZip(x,true);
+      else render();
     }catch(e){
       if(isCancelled(x.id))return;
       x.error=`Conversion stopped: ${e.message}`;
@@ -655,13 +779,13 @@
   }
   function reportFileName(x){return `Hotswap-${x.category}-${x.target}-Report.txt`.replace(/[^\w.-]/g,'_')}
   function saveReport(x){browserSave(new Blob([buildReport(x)],{type:'text/plain;charset=utf-8'}),reportFileName(x))}
-  async function saveZip(x){
+  async function saveZip(x,automatic=false){
     if(!window.JSZip){notify('ZIP library unavailable. Check your internet connection and reload.');return}
     x.saveBusy=true;x.zipProgress=0;x.notice=true;render();
     let handle=null;
     try{
       const fileName=`Hotswap-${x.category}-${x.target}.zip`.replace(/[^\w.-]/g,'_');
-      if(window.showSaveFilePicker){
+      if(!automatic&&window.showSaveFilePicker){
         try{handle=await window.showSaveFilePicker({suggestedName:fileName,types:[{description:'ZIP archive',accept:{'application/zip':['.zip']}}]})}
         catch(e){if(e.name==='AbortError'){x.saveBusy=false;render();return}handle=null}
       }
@@ -678,9 +802,10 @@
         x.zipProgress=p.percent||0;
         if(x.id===active){const track=document.querySelector('.fill');const pct=document.querySelector('.progress-row span:last-child');if(track&&pct&&x.saveBusy){track.style.width=x.zipProgress+'%';pct.textContent=Math.round(x.zipProgress)+'%'}}
       });
+      if(automatic&&!insts.includes(x))return;
       if(handle){const stream=await handle.createWritable();await stream.write(blob);await stream.close()}
       else browserSave(blob,fileName);
-      notify('ZIP prepared with the conversion report inside.');
+      notify(automatic?'ZIP ready. If the download was blocked, use Download converted ZIP.':'ZIP prepared with the conversion report inside.');
     }catch(e){notify(`ZIP could not be saved: ${e.message}`)}
     finally{x.saveBusy=false;x.zipProgress=null;render()}
   }

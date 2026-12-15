@@ -28,3 +28,9 @@ Matching sends file hashes, project identifiers and target versions to Modrinth.
 Hotswap is an independent community project. Thanks to [Modrinth](https://modrinth.com/), [JSZip](https://stuk.github.io/jszip/) and [Monocraft](https://github.com/IdreesInc/Monocraft) by Idrees Hassan ([font license](web/fonts/OFL.txt)).
 
 See [development and packaging](docs/development.md) for the source layout and checks.
+
+## Themes and Programming mode
+
+Use the gear beside the light/dark toggle to choose Classic, Forest, Ocean, Ember or Programming. Hotswap remembers your choice in this browser.
+
+Programming mode offers a PowerShell-style guided form. Enter a Minecraft version, choose what to convert, and select the loader or shader platform when prompted. Use **Back** to revise an answer. Selecting or dropping files at the final prompt starts conversion immediately. If at least one file matches, the browser attempts to download a ZIP with the conversion report. Use **Download converted ZIP** if your browser blocks the download. The prompts accept listed answers only and do not run shell commands.
