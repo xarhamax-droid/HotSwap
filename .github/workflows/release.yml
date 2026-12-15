@@ -1,9 +1,6 @@
 name: Package Hotswap
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [VERSION]
 
 permissions:
   contents: read
@@ -37,16 +34,3 @@ jobs:
         run: |
           version=$(cat VERSION)
           gh release create "v$version" dist/* --target "$GITHUB_SHA" --title "Hotswap v$version" --notes-file CHANGELOG.md
-      - name: Retire 1.0.0 command-line downloads
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(cat VERSION)" = 1.0.1
-          mkdir previous
-          gh release download v1.0.0 --pattern Hotswap-1.0.0-web.zip --dir previous
-          (cd previous && sha256sum Hotswap-1.0.0-web.zip > SHA256SUMS.txt)
-          gh release delete-asset v1.0.0 Hotswap-1.0.0-python.zip --yes
-          gh release delete-asset v1.0.0 Hotswap-1.0.0-node.zip --yes
-          gh release upload v1.0.0 previous/SHA256SUMS.txt --clobber
-          gh release edit v1.0.0 --notes "First packaged browser edition of Hotswap. For the current web app, use the latest release."
