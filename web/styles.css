@@ -579,3 +579,52 @@ html.still[data-theme=immersive] :is(.category:hover>.icon,.palettes button:hove
 @media(max-width:360px){
  [data-theme=immersive] :is(.btn,.tab,.foot,.category strong){font-size:11px}
 }
+
+/* Switch the artwork in place so changing theme preserves focus and form state. */
+.icon>.lucide{display:none}
+[data-theme=immersive] .icon{shape-rendering:geometricPrecision}
+[data-theme=immersive] .icon>.lucide{display:inline}
+[data-theme=immersive] .icon>.pixel-path{display:none}
+[data-theme=immersive] .switch-track{transition:background .22s,border-color .22s;justify-content:flex-start}
+[data-theme=immersive] .switch-track:after{transition:transform .24s cubic-bezier(.2,.9,.3,1.35),background .2s}
+[data-theme=immersive] [aria-checked=true] .switch-track:after{transform:translateX(18px)}
+[data-theme=immersive] :is(.pref-row,.palettes button,.tab,.file,.report-row,.remove,select,.context-menu button,.stat){
+ transition:border-color .22s,box-shadow .22s,translate .22s
+}
+[data-theme=immersive] :is(.tab,.palettes button,.stat):hover{translate:0 -2px}
+[data-theme=immersive] .pref-row .icon,[data-theme=immersive] .remove .icon{transition:scale .25s,rotate .28s}
+[data-theme=immersive] .pref-row:hover .icon{scale:1.17;rotate:-9deg}
+[data-theme=immersive] .remove:hover .icon{rotate:90deg}
+[data-theme=immersive] .selected-mark .icon{animation:pop .3s ease-out}
+[data-theme=immersive] .select-wrap .icon{transition:transform .24s}
+[data-theme=immersive] :is(.tab.active,.category:focus-visible,.btn:focus-visible,select:focus-visible){box-shadow:0 3px 15px color-mix(in srgb,var(--green) 20%,transparent)}
+[data-theme=immersive] :is(.context-menu,.tip-pop,.finished-pop,.rename-box,.report-panel){animation:panelIn .26s ease-out}
+[data-theme=immersive] .file:hover>.icon{animation:sway 1s ease-in-out infinite}
+[data-theme=immersive] .dropzone.drag .icon{animation:liftCue .7s ease-in-out infinite alternate}
+[data-theme=immersive] .workspace-head>.icon[data-symbol=refresh],
+[data-theme=immersive] .tab .icon[data-symbol=refresh]{animation:sunTurn 1.6s linear infinite}
+[data-theme=immersive] .track{position:relative;overflow:hidden;border-radius:12px}
+[data-theme=immersive] .track:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,#ffffff66 50%,transparent 68%);animation:glide 1.6s linear infinite}
+[data-theme=immersive] .tab-dot{animation:heartbeat 1.6s ease-in-out infinite}
+[data-theme=immersive] .foot a:hover svg{animation:sunTurn 2.4s ease-in-out infinite}
+[data-theme=immersive] .btn[data-action=convert]:enabled .icon{animation:forward 1.6s ease-in-out infinite}
+[data-theme=immersive] [data-action=download-zip]:enabled .icon{animation:liftCue 1s ease-in-out infinite alternate}
+[data-theme=immersive] .enter-stage :is(.hero,.steps>section,.workspace-head,.stat,.actions,.progress-card,.selection){animation:panelIn .32s ease-out backwards}
+[data-theme=immersive] .enter-stage :is(.steps>section:nth-child(2),.stat:nth-child(2)){animation-delay:.055s}
+[data-theme=immersive] .enter-stage :is(.steps>section:nth-child(3),.stat:nth-child(3)){animation-delay:.105s}
+[data-theme=immersive] .enter-stage :is(.selection,.actions){animation-delay:.15s}
+[data-theme=immersive] .files-updated .counter{animation:pop .32s ease-out}
+[data-theme=immersive] .files-updated .file:nth-child(-n+8){animation:panelIn .26s ease-out backwards}
+[data-theme=immersive] .files-updated .file:nth-child(even){animation-delay:.045s}
+[data-theme=immersive] .report-row:nth-child(-n+8){animation:panelIn .3s ease-out}
+[data-theme=immersive] .app :is(.brand-logo,.top-accent,.fill,.category.selected,.category.selected>.icon,.workspace-head>.icon,.tab .icon[data-symbol=refresh]),
+[data-theme=immersive] .tagline:after,[data-theme=immersive] .track:after,[data-theme=immersive] .dropzone:before{animation-delay:var(--phase,0ms)}
+@keyframes panelIn{from{opacity:.65;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes liftCue{to{translate:0 -3px}}
+@keyframes forward{0%,100%{translate:0 0}50%{translate:3px 0}}
+@supports (appearance:base-select){
+ [data-theme=immersive] select::picker(select){border-radius:12px}
+ [data-theme=immersive]:not(.still) select:open::picker(select){animation:appear .2s ease-out}
+}
+html.still[data-theme=immersive] :is(.tab,.palettes button,.stat):hover{translate:none}
+html.still[data-theme=immersive] :is(.pref-row,.remove):hover .icon{scale:none;rotate:none}

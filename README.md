@@ -31,7 +31,7 @@ See [development and packaging](docs/development.md) for the source layout and c
 
 ## Settings
 
-Open the gear in the header to change the appearance. Choose light or dark mode independently of Classic, Forest, Ocean, Ember, Sleek or Immersive. Sleek is monochrome. Immersive uses [Nunito](https://github.com/googlefonts/nunito) ([font license](web/fonts/Nunito-OFL.txt)), drifting gradients, floating lights and animated icons. Turn off animations for a static layout. Device reduced-motion preferences take priority.
+Open the gear in the header and toggle **Dark mode**. The setting works independently of Classic, Forest, Ocean, Ember, Sleek or Immersive. Sleek is monochrome. Immersive uses [Nunito](https://github.com/googlefonts/nunito) ([font license](web/fonts/Nunito-OFL.txt)), drifting gradients, floating lights and animated [Lucide](https://lucide.dev/) icons ([license](web/LUCIDE-LICENSE.txt)). Turn off animations for a static layout. Device reduced-motion preferences take priority.
 
 Sound effects are optional. Enable them, adjust the volume and use **Test** to preview the completion chime. Enable **Auto-download ZIP** to start a download when conversion finds compatible files. You still choose when to convert. If your browser blocks the download, use the download button on the results page.
 
