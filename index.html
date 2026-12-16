@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#f2eefb">
 <meta name="description" content="Hotswap helps you find and download official Minecraft mod, resource pack and shader releases for another game version.">
 <title>Hotswap — Switch versions. Keep playing.</title>
-<link rel="stylesheet" href="web/styles.css?v=6c5a661fd87f">
+<link rel="stylesheet" href="web/styles/base.css?v=9b702c7219ec">
+<link rel="stylesheet" href="web/styles/components.css?v=f95702e0d9ee">
+<link rel="stylesheet" href="web/styles/themes.css?v=49f2b03e73b7">
+<link rel="stylesheet" href="web/styles/animations.css?v=c3dbbaf1be7e">
+<link rel="stylesheet" href="web/styles/responsive.css?v=022c5947e0f5">
 <link rel="icon" href="web/logo.svg">
 </head>
 <body>
@@ -25,6 +29,8 @@
       .sort((a,b)=>Number(!!b.primary)-Number(!!a.primary))[0];
   }
   function validVersion(v,x){
+    const rank={release:0,beta:1,alpha:2};
+    if((rank[v?.version_type||"release"]??3)>rank[x.channel||"release"])return false;
     if(!v||!Array.isArray(v.game_versions)||!v.game_versions.includes(x.target))return false;
     if(x.category==='mods'&&!v.loaders?.includes(x.loader))return false;
     if(x.category==='shaders'&&x.platform!=='any'&&!v.loaders?.includes(x.platform))return false;
@@ -37,103 +43,59 @@
       new Date(b.date_published||0)-new Date(a.date_published||0));
   }
   const DEFAULT_VERSIONS=['26.3','26.2','26.1','1.21.11','1.21.10','1.21.1','1.20.1'];
-  // Pixel silhouettes with two design units per pixel at the small size.
-  const tick='M2 15H6V17H8V19H10V21H12V19H14V17H16V15H18V13H20V11H22V9H24V7H26V5H30V10H28V12H26V14H24V16H22V18H20V20H18V22H16V24H14V26H9V24H7V22H5V20H3V18H2Z';
-  const pageIcon='M4 1H20V3H22V5H24V7H26V9H28V31H4ZM8 5V27H24V13H16V5ZM11 16H21V19H11ZM11 21H19V24H11Z';
-  const iconPaths={
-    sound:'M2 11H8V9H10V7H12V5H16V27H12V25H10V23H8V21H2ZM19 10H22V12H24V20H22V22H19V19H21V13H19ZM24 5H27V8H29V11H31V21H29V24H27V27H24V23H26V20H28V12H26V9H24Z',
-    settings:'M13 0H19V4H22V3H24V1H26V3H28V5H30V8H28V10H27V13H32V19H28V22H30V24H31V26H29V28H27V30H24V28H22V27H19V32H13V28H10V29H8V31H6V29H4V27H2V24H4V22H5V19H0V13H4V10H2V8H1V6H3V4H5V2H8V4H10V5H13ZM12 9H20V11H22V13H23V19H22V21H20V23H12V21H10V19H9V13H10V11H12Z',
-    moon:'M12 2H18V4H15V6H13V13H15V16H18V18H21V19H26V17H30V21H28V24H26V26H24V28H20V30H11V28H7V26H5V23H3V20H2V12H4V8H6V6H9V4H12Z',
-    sun:'M14 0H18V6H14ZM14 26H18V32H14ZM0 14H6V18H0ZM26 14H32V18H26ZM4 4H8V6H10V10H6V8H4ZM24 4H28V8H26V10H22V6H24ZM4 24H6V22H10V26H8V28H4ZM22 22H26V24H28V28H24V26H22ZM12 8H20V10H22V12H24V20H22V22H20V24H12V22H10V20H8V12H10V10H12Z',
-    plus:'M14 3H18V14H29V18H18V29H14V18H3V14H14Z',
-    blocks:'M2 2H14V14H2ZM6 6V10H10V6ZM18 2H30V14H18ZM22 6V10H26V6ZM2 18H14V30H2ZM6 22V26H10V22ZM18 18H30V30H18ZM21 21H25V23H21Z',
-    layers:'M14 2H18V3H21V5H25V7H29V9H31V11H27V13H23V15H19V16H13V15H9V13H5V11H1V9H3V7H7V5H11V3H14ZM1 14H4V15H8V17H12V18H20V17H24V15H28V14H31V18H28V19H24V21H20V22H12V21H8V19H4V18H1ZM1 21H4V22H8V24H12V25H20V24H24V22H28V21H31V25H28V26H24V28H20V30H12V28H8V26H4V25H1Z',
-    folder:'M1 4H13V6H15V8H29V13H32V17H31V20H30V24H28V28H1ZM5 8V18H6V13H25V11H12V9H10V8ZM10 17V20H9V23H8V24H25V21H26V18H27V17Z',
-    file:pageIcon,report:pageIcon,files:pageIcon,check:tick,checkcircle:tick,
-    shield:'M13 1H19V3H24V5H30V17H28V21H26V23H24V25H21V27H19V29H17V31H15V29H13V27H11V25H8V23H6V21H4V17H2V5H8V3H13ZM16 6V25H18V23H20V21H22V19H24V16H26V9H22V8H19V6Z',
-    info:'M10 2H22V4H26V6H28V10H30V22H28V26H26V28H22V30H10V28H6V26H4V22H2V10H4V6H6V4H10ZM14 7H18V11H14ZM12 14H18V22H20V25H12V22H14V17H12Z',
-    chevron:'M2 9H7V11H9V13H11V15H13V17H15V19H17V17H19V15H21V13H23V11H25V9H30V13H28V15H26V17H24V19H22V21H20V23H18V25H14V23H12V21H10V19H8V17H6V15H4V13H2Z',
-    arrow:'M16 4H20V6H22V8H24V10H26V12H28V14H30V18H28V20H26V22H24V24H22V26H20V28H16V24H18V22H20V20H22V18H2V14H22V12H20V10H18V8H16Z',
-    download:'M14 2H18V15H20V13H22V11H26V15H24V17H22V19H20V21H18V23H14V21H12V19H10V17H8V15H6V11H10V13H12V15H14ZM2 21H6V26H26V21H30V30H2Z',
-    alert:'M14 2H18V5H20V9H22V13H24V17H26V21H28V25H30V29H2V25H4V21H6V17H8V13H10V9H12V5H14ZM14 11H18V20H14ZM14 22H18V26H14Z',
-    close:'M4 4H8V6H10V8H12V10H14V12H18V10H20V8H22V6H24V4H28V8H26V10H24V12H22V14H20V18H22V20H24V22H26V24H28V28H24V26H22V24H20V22H18V20H14V22H12V24H10V26H8V28H4V24H6V22H8V20H10V18H12V14H10V12H8V10H6V8H4Z',
-    edit:'M22 2H26V4H28V6H30V10H28V12H26V10H24V8H22V6H20V4H22ZM17 7H19V9H21V11H23V13H25V15H23V17H21V19H19V21H17V23H15V25H13V27H11V29H3V21H5V19H7V17H9V15H11V13H13V11H15V9H17ZM6 22V26H10V24H8V22Z',
-    trash:'M11 2H21V5H30V9H2V5H11ZM6 11H26V28H24V30H8V28H6ZM10 14V26H14V14ZM18 14V26H22V14Z',
-    refresh:'M11 3H21V5H24V7H26V3H30V14H19V10H22V9H20V7H12V9H9V12H7V15H3V10H5V7H8V5H11ZM21 29H11V27H8V25H6V29H2V18H13V22H10V23H12V25H20V23H23V20H25V17H29V22H27V25H24V27H21Z',
-    link:'M16 3H29V16H25V10H23V12H21V14H19V16H17V18H15V20H11V16H13V14H15V12H17V10H19V8H21V7H16ZM3 8H12V12H7V25H20V20H24V29H3Z',
-    bulb:'M11 2H21V4H24V7H27V16H25V19H22V23H10V19H7V16H5V7H8V4H11ZM11 7V9H9V14H12V10H16V7ZM11 25H21V28H19V30H13V28H11Z',
-    minus:'M3 14H29V18H3Z',
-    up:'M14 2H18V4H20V6H22V8H24V10H26V12H28V16H24V14H22V12H20V10H18V30H14V10H12V12H10V14H8V16H4V12H6V10H8V8H10V6H12V4H14Z'
-  };
-  // Lucide 1.92.0, bundled SVGs. See web/LUCIDE-LICENSE.txt.
-  const lucideIcons={
-    sound:"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />",
-    settings:"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
-    moon:"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />",
-    sun:"<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />",
-    plus:"<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />",
-    blocks:"<path d=\"M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2\" /> <rect x=\"14\" y=\"2\" width=\"8\" height=\"8\" rx=\"1\" />",
-    layers:"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /> <path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /> <path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />",
-    folder:"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />",
-    file:"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" />",
-    report:"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" />",
-    files:"<path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\" /> <path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z\" /> <path d=\"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\" />",
-    check:"<path d=\"M20 6 9 17l-5-5\" />",
-    checkcircle:"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />",
-    shield:"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />",
-    info:"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />",
-    chevron:"<path d=\"m6 9 6 6 6-6\" />",
-    arrow:"<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />",
-    download:"<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />",
-    alert:"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />",
-    close:"<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />",
-    edit:"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />",
-    trash:"<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />",
-    refresh:"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />",
-    link:"<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />",
-    bulb:"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />",
-    minus:"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M8 12h8\" />",
-    up:"<path d=\"m5 12 7-7 7 7\" /> <path d=\"M12 19V5\" />"
-  };
-  const ico=(name,cls='')=>`<svg class="icon ${cls}" data-symbol="${name}" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
-    <path class="pixel-path" fill-rule="evenodd" d="${iconPaths[name]||iconPaths.info}"/>
-    <g class="lucide" transform="scale(1.33333333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${lucideIcons[name]||lucideIcons.info}</g>
+  const ico=(name,cls="")=>`<svg class="icon ${cls}" data-symbol="${name}" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+    <use class="pixel-path" href="web/icons/pixel.svg#pixel-${name}"/>
+    <g class="lucide" transform="scale(1.33333333)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="web/icons/lucide.svg#lucide-${name}"/></g>
   </svg>`;
   const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const niceSize=n=>n<1024?`${n} B`:n<1024**2?`${(n/1024).toFixed(1)} KB`:`${(n/1024**2).toFixed(1)} MB`;
   const safeName=n=>String(n||'file').split(/[\\/]/).pop().replace(/[<>:"|?*\x00-\x1F]/g,'_').slice(0,180)||'file';
   const storage={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-  const visits=Number(storage.get('mcu-visits','0'))+1;
-  storage.set('mcu-visits',String(visits));
-  let dark=storage.get('mcu-dark','true')==='true', neverTip=storage.get('mcu-never-tip','false')==='true';
-  let nextId=2, active=1, menuId=null, tipId=null, balloonId=null, editingId=null, versions=[...DEFAULT_VERSIONS], message='', messageTimer=null;
+  let dark=storage.get('mcu-dark','true')==='true';
+  let nextId=2,active=1,menuId=null,editingId=null,versions=[...DEFAULT_VERSIONS],messageTimer=null;
   const insts=[makeInstance(1,'My Mods')];
-  const processing=new Map(), projectCache=new Map(), versionsCache=new Map();
-  function makeInstance(id,name){return{id,name,category:'mods',target:'26.2',loader:'fabric',platform:'iris',inputs:[],status:'setup',progress:0,progressText:'',results:[],completed:0,total:0,unread:false,showReport:false,notice:true,zipProgress:null,saveBusy:false,error:null}}
+  const processing=new Map();
+  function makeInstance(id,name){return {id,name,category:'mods',groups:{},target:storage.get('hs-target','26.2'),loader:storage.get('hs-loader','fabric'),platform:storage.get('hs-platform','iris'),inputs:[],status:'setup',results:[]}}
   const current=()=>insts.find(x=>x.id===active)||insts[0];
   const lookup=id=>insts.find(x=>x.id===id);
   const app=document.getElementById('app'), picker=document.getElementById('file-picker'), toast=document.getElementById('toast');
-  const themes={
-    classic:['Classic','#bc94ff','#ff8bcc'],
-    forest:['Forest','#46d6a0','#e0c475'],
-    ocean:['Ocean','#74aaff','#55e1f0'],
-    ember:['Ember','#ff996b','#ffce79'],
-    sleek:['Sleek','#161616','#ffffff'],
-    aurora:['Aurora','#9481ff','#66f2dd']
+  const designs={
+    classic:['Classic','Hotwire inspired','pixel','pixel','plain','quick'],
+    oneconfig:['OneConfig','Blue • rounded','immersive','rounded','glow','smooth'],
+    modmenu:['Mod Menu','Gray • panorama','pixel','pixel','panorama','quick'],
+    custom:['Custom','Your own design']
   };
-  // Style controls typography, motion, icon family and cursor. Colors are independent.
-  const legacy=storage.get('hotswap-theme','classic');
-  let style=storage.get('hotswap-style',legacy==='immersive'?'immersive':'pixel')==='immersive'?'immersive':'pixel';
-  const palettes={pixel:Object.hasOwn(themes,legacy)?legacy:'classic',immersive:'aurora'};
-  const custom={};
+  const options={
+    style:['Controls','pixel','immersive'],font:['Font','pixel','rounded'],
+    icons:['Icons','pixel','lucide'],cursor:['Cursor','pixel','rounded','system'],
+    scene:['Background','plain','glow','panorama'],motion:['Motion','quick','smooth','off']
+  };
   const isHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
-  for(const id of Object.keys(palettes)){
-    const choice=storage.get('hotswap-palette-'+id,palettes[id]);
-    if(choice==='custom'||Object.hasOwn(themes,choice))palettes[id]=choice;
-    const colors=storage.get('hotswap-colors-'+id,'').split(',');
-    custom[id]=colors.length===3&&colors.every(isHex)?colors:['#936aff','#14b8a6','#485d90'];
+  const oldStyle=storage.get('hotswap-style','pixel')==='immersive'?'immersive':'pixel';
+  const oldPalette=storage.get('hotswap-palette-'+oldStyle,storage.get('hotswap-theme','classic'));
+  const presets={
+    classic:['#bc94ff','#ff8bcc','#482c65'],forest:['#46d6a0','#e0c475','#185332'],
+    ocean:['#74aaff','#55e1f0','#184675'],ember:['#ff996b','#ffce79','#7f2813'],
+    sleek:['#ffffff','#ffffff','#000000'],aurora:['#9481ff','#66f2dd','#485d90']
+  };
+  function profile(key){
+    const [,,style,cursor,scene,motion]=designs[key];
+    return {style,font:cursor,icons:style==='pixel'?'pixel':'lucide',cursor,scene,motion};
   }
+  const oldColors=storage.get('hotswap-colors-'+oldStyle,'').split(',');
+  const original=oldStyle==='immersive'?'oneconfig':'classic';
+  const fallback=oldPalette==='classic'?original:'custom';
+  const saved=storage.get('hs-design',fallback);
+  let design=Object.hasOwn(designs,saved)?saved:'classic';
+  let custom={...profile(original),colors:oldColors.length===3&&oldColors.every(isHex)?oldColors:presets[oldPalette] instanceof Array?presets[oldPalette]:presets.classic};
+  try{
+    const savedCustom=JSON.parse(storage.get('hs-custom','null'));
+    if(savedCustom&&Object.entries(options).every(([key,values])=>values.slice(1).includes(savedCustom[key]))&&
+      Array.isArray(savedCustom.colors)&&savedCustom.colors.length===3&&savedCustom.colors.every(isHex))custom=savedCustom;
+  }catch{}
   let draft=null;
+  function activeProfile(){return draft||(design==='custom'?custom:profile(design))}
+
   const mix=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t));
   const rgb=hex=>hex.slice(1).match(/../g).map(c=>parseInt(c,16));
   const cssColor=arr=>'#'+arr.map(c=>c.toString(16).padStart(2,'0')).join('');
@@ -145,9 +107,12 @@
   }
   function applyColors(){
     const root=document.documentElement;
-    root.dataset.style=style;
-    root.dataset.theme=draft?'custom':palettes[style];
-    const colors=(draft||custom[style]).map(rgb);
+    const look=activeProfile();
+    root.dataset.theme=draft?'custom':design;
+    for(const key of Object.keys(options))root.dataset[key]=look[key];
+    root.classList.toggle('native-pointer',!prefs.cursor||look.cursor==='system');
+    const colors=(draft||custom).colors.map(rgb);
+
     const paper=dark?[6,8,13]:[255,255,255],ink=dark?[255,255,255]:[0,0,0];
     const surface=t=>mix(paper,colors[2],t);
     function readable(color){
@@ -172,7 +137,7 @@
     const color=computed.getPropertyValue('--green').trim();
     const accentColor=computed.getPropertyValue('--brown').trim();
     for(const action of [false,true]){
-      const rounded=style==='immersive';
+      const rounded=look.cursor==='rounded';
       const fill=action?accentColor:color;
       const path=rounded?'M4 5Q4 2 7 4L24 16Q27 19 23 20L16 21L11 27Q8 30 7 26Z':
         'M3 3H7V6H10V9H13V12H16V15H19V18H22V21H15V24H17V28H12V25H10V21H8V23H5V26H3Z';
@@ -186,37 +151,97 @@
     }
   }
   function editColors(){
-    draft=[...custom[style]];
+    draft={...custom,colors:[...custom.colors]};
     settings.classList.add('editing');
-    settings.innerHTML=`<header><h2>Custom theme</h2><button class="round-action" data-discard aria-label="Cancel">${ico('close')}</button></header>
+    settings.innerHTML=`<header><h2 id="settings-title">Custom theme</h2><button class="round-action" data-discard aria-label="Cancel">${ico('close')}</button></header>
       <div class="edit-colors">
-        <p>Choose colors for ${style==='pixel'?'Pixel':'Immersive'}. Text contrast adjusts for light and dark mode.</p>
-        ${draft.map((c,i)=>`<div class="color-line">
+        <div class="design-grid">${Object.entries(options).map(([key,[label,...values]])=>`<label>${label}
+          <select data-property="${key}">${values.map(value=>`<option value="${value}" ${value===draft[key]?'selected':''}>${value==='lucide'?'Lucide':value[0].toUpperCase()+value.slice(1)}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="quick-colors" aria-label="Starting colors">${Object.entries(presets).map(([id,c])=>`<button type="button" data-colors="${id}" title="${id}" aria-label="Use ${id} colors" style="--a:${c[0]};--b:${c[1]}"></button>`).join('')}</div>
+        ${draft.colors.map((c,i)=>`<div class="color-line">
           <label for="color-${i}">${['Primary','Accent','Background tint'][i]}</label>
           <input id="color-${i}" type="color" data-color="${i}" value="${c}">
           <input class="hex" data-hex="${i}" aria-label="${['Primary','Accent','Background tint'][i]} hex" maxlength="7" value="${c}" spellcheck="false">
         </div>`).join('')}
-        <label class="both"><input type="checkbox" id="both-styles" ${custom.pixel.join()===custom.immersive.join()?'checked':''}> Apply to both styles</label>
       </div>
       <footer><button class="btn small" data-discard>Cancel</button><button class="btn primary" id="save-colors">Save theme</button></footer>`;
-    settings.setAttribute('aria-label','Custom theme');
-    settings.removeAttribute('aria-labelledby');
     applyPreferences();
-    settings.querySelector('input').focus();
+    settings.querySelector('select').focus();
   }
   function finishEditor(save){
     if(save){
-      const ids=settings.querySelector('#both-styles').checked?Object.keys(palettes):[style];
-      for(const id of ids){
-        custom[id]=[...draft];palettes[id]='custom';
-        storage.set('hotswap-colors-'+id,draft.join(','));
-        storage.set('hotswap-palette-'+id,'custom');
-      }
+      custom=draft;design='custom';
+      storage.set('hs-custom',JSON.stringify(custom));storage.set('hs-design',design);
     }
     draft=null;openSettings();settings.querySelector('#customize').focus();
   }
 
+  const channels={release:'Stable only',beta:'Stable + beta',alpha:'Stable + beta + alpha'};
+  const savedChannel=storage.get('hs-channel','release');
+  let releaseChannel=Object.hasOwn(channels,savedChannel)?savedChannel:'release';
+  function historyRows(){
+    try{
+      const entries=JSON.parse(storage.get('hs-history','[]'));
+      return Array.isArray(entries)?entries.slice(0,20):[];
+    }catch{return []}
+  }
+  function rememberResult(x,n){
+    const record={when:new Date().toISOString(),category:CATS[x.category].label,target:x.target,ready:n.downloaded,issues:n.failed+n.unavailable};
+    storage.set('hs-history',JSON.stringify([record,...historyRows()].slice(0,20)));
+  }
+  function historyMarkup(){
+    const records=historyRows();
+    return `<div class="history-list">${records.length?records.map(r=>`<div><strong>${esc(r?.category)} · ${esc(r?.target)}</strong><small>${esc(new Date(r?.when).toLocaleString())}</small>
+      <span>${esc(r?.ready)} ready · ${esc(r?.issues)} issues</span></div>`).join(''):'No completed conversions yet.'}</div>
+      <button class="btn small" data-clear-history ${records.length?'':'disabled'}>Clear history</button>`;
+  }
+  function showSettingsPage(page){
+    settings.querySelectorAll('[data-section]').forEach(s=>s.hidden=s.dataset.section!==page);
+    settings.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===page)));
+    if(page==='history')settings.querySelector('[data-section=history]').innerHTML=historyMarkup();
+  }
+  function refreshTabs(){
+    const tabs=app.querySelector('.tabs');
+    if(!tabs)return;
+    tabs.innerHTML=insts.map(tabMarkup).join('')+`<button class="btn small" data-action="add">${ico('plus','sm')} New instance</button>`;
+  }
+  function switchCategory(x,value){
+    if(value===x.category)return;
+    x.groups[x.category]=x.inputs;x.inputs=x.groups[value]||[];
+    x.category=value;x.query='';x.results=[];x.issuesOnly=false;
+    const list=app.querySelector('.filelist');if(list)listObserver.unobserve(list);
+    app.querySelector('.selection').remove();app.querySelector('.steps').outerHTML=formMarkup(x);
+    refreshTabs();filterList(x);
+    app.querySelector('[data-category="'+value+'"]').focus({preventScroll:true});
+  }
+  function clearFiles(x){
+    if(!x.inputs.length)return;
+    x.undo=x.inputs;x.undoCategory=x.category;x.inputs=[];x.groups[x.category]=x.inputs;x.query='';
+    refreshSelection(x);
+    notify('Selection cleared. Press Ctrl+Z to undo.');
+    const restore=document.createElement('button');restore.className='btn small';restore.textContent='Undo';
+    restore.onclick=()=>undoClear(x);toast.append(' ',restore);
+  }
+  function undoClear(x){
+    if(x.id!==active||!x.undo||x.category!==x.undoCategory||x.inputs.length||x.status!=='setup')return;
+    x.inputs=x.undo;x.undo=null;toast.classList.add('hidden');refreshSelection(x);
+  }
+  document.addEventListener('keydown',e=>{
+    if(settings.open||e.defaultPrevented||e.target.matches('input,select,textarea,[contenteditable=true]'))return;
+    const x=current();
+    if(e.key==='Escape'&&menuId){menuId=null;refreshTabs();return}
+    if(e.key==='Escape'&&x.status==='running'){cancelTask(x.id);render();return}
+    if(e.altKey||e.shiftKey||!(e.ctrlKey||e.metaKey))return;
+    const key=e.key.toLowerCase();
+    if(key===','){e.preventDefault();openSettings();return}
+    if(x.status!=='setup')return;
+    if(key==='z'&&x.category===x.undoCategory&&x.undo&&!x.inputs.length){e.preventDefault();undoClear(x)}
+    if(key==='enter'&&x.inputs.length){e.preventDefault();startConversion(x)}
+    if(key==='o'){e.preventDefault();app.querySelector('[data-action=files]').click()}
+  });
+
   const prefs={
+    cursor:storage.get('hotswap-cursor','true')==='true',
     sound:storage.get('hotswap-sound','false')==='true',
     motion:storage.get('hotswap-motion','true')==='true',
     download:storage.get('hotswap-download','false')==='true'
@@ -257,11 +282,11 @@
 
     root.classList.toggle('dark',dark);
     applyColors();
-    root.classList.toggle('still',!prefs.motion||reduced.matches);
+    root.classList.toggle('still',activeProfile().motion==="off"||!prefs.motion||reduced.matches);
     document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim();
-    settings.querySelectorAll('[data-style-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.styleChoice===style)));
-    settings.querySelectorAll('[data-palette]').forEach(b=>{
-      const selected=b.dataset.palette===palettes[style];
+    settings.querySelectorAll("[data-design]").forEach(b=>{
+      const selected=b.dataset.design===design;
+
       b.setAttribute('aria-pressed',String(selected));
       b.querySelector('.selected-mark').innerHTML=selected?ico('check','sm'):'';
     });
@@ -272,9 +297,8 @@
       b.setAttribute('aria-checked',String(!b.disabled&&(key==='dark'?dark:prefs[key])));
     });
     if(settings.querySelector('#volume')){
-      const dot=settings.querySelector('.custom-dot');
-      dot.style.setProperty('--custom-a',custom[style][0]);
-      dot.style.setProperty('--custom-b',custom[style][1]);
+      settings.querySelector('#customize').hidden=design!=='custom';
+
       settings.querySelector('#volume').disabled=!prefs.sound;
       settings.querySelector('#preview').disabled=!prefs.sound||!volume;
       settings.querySelector('output').textContent=volume+'%';
@@ -290,50 +314,69 @@
       ${ico(icon,'sm')}<span>${title}</span><span class="switch-track" aria-hidden="true"></span></button>`;
     settings.innerHTML=`<header><h2 id="settings-title">Settings</h2>
       <button class="round-action" aria-label="Close settings" data-close>${ico('close')}</button></header>
-      <div class="pref-content">
-        <div class="style-line"><h3>Style</h3><div class="style-buttons" role="group" aria-label="Style">
-          <button data-style-choice="pixel">Pixel</button><button data-style-choice="immersive">Immersive</button>
-        </div></div>
-        <div class="color-heading"><h3 id="theme-label">Colors</h3>
-          <button id="customize" data-palette="custom"><span class="custom-dot" style="--custom-a:${custom[style][0]};--custom-b:${custom[style][1]}"></span>Custom…<span class="selected-mark"></span></button>
+      <nav class="sections" aria-label="Settings sections">${["Appearance","Experience","Conversion","History"].map(label=>`<button data-page="${label.toLowerCase()}">${label==='Appearance'?'Themes':label}</button>`).join("")}</nav>
+      <div class="pref-content" data-section="appearance">
+        <div class="designs" role="group" aria-label="Theme">
+          ${Object.entries(designs).map(([id,[name,description]])=>`<button data-design="${id}" style="--a:${custom.colors[0]};--b:${custom.colors[1]}">
+            <span class="mini" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="design-label">${name}<small>${description}</small></span>
+            <span class="selected-mark" aria-hidden="true"></span></button>`).join('')}
         </div>
-        <div class="palettes" role="group" aria-labelledby="theme-label">${Object.entries(themes).map(([id,[title,a,b]])=>
-          `<button data-palette="${id}"><span class="swatch" style="--first:${a};--second:${b}"></span>
-            ${title}<span class="selected-mark" aria-hidden="true"></span></button>`).join('')}</div>
-        <div class="pref-options">
-          ${toggle('dark','Dark mode','moon')}
+        <div class="theme-bottom"><button class="btn small" id="customize">Edit custom</button>
+          ${toggle('dark','Dark mode','moon')}</div>
+
+      </div><div class="pref-content" data-section="experience" hidden>
           ${toggle('motion','Animations','refresh')}
-          ${toggle('download','Auto-download ZIP','download')}
+          ${toggle("cursor","Themed cursor","settings")}
           ${toggle('sound','Sound effects','sound')}
-        </div>
         <div class="volume-row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" value="${volume}">
           <output for="volume"></output><button class="btn small" id="preview">Test</button></div>
-      </div>
+      </div><div class="pref-content" data-section="conversion" hidden>
+          ${toggle('download','Auto-download ZIP','download')}
+        <label class="field">Allowed releases<select id="channel">${Object.entries(channels).map(([key,title])=>`<option value="${key}" ${releaseChannel===key?"selected":""}>${title}</option>`).join("")}</select></label>
+        <p>Stable releases take priority. New instances remember your last version and loader.</p>
+        <h3>Keyboard shortcuts</h3><small>Ctrl / ⌘ + O · Add files<br>Ctrl / ⌘ + Enter · Convert<br>Esc · Cancel conversion<br>Ctrl / ⌘ + , · Settings</small>
+      </div><div class="pref-content" data-section="history" hidden></div>
       <footer><button class="btn small" id="defaults">Reset settings</button><button class="btn primary" data-close>Done</button></footer>`;
-    applyPreferences();
+    showSettingsPage('appearance');applyPreferences();
     if(!settings.open)settings.showModal();
   }
   settings.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b||b.disabled)return;
+    if(b.dataset.page){showSettingsPage(b.dataset.page);playCue('tap');return}
+    if(b.hasAttribute('data-clear-history')){storage.set('hs-history','[]');showSettingsPage('history');return}
     if(b.hasAttribute('data-close')){settings.close();return}
     if(b.id==='preview'){playCue('done');return}
     if(b.id==='customize'){editColors();return}
     if(b.hasAttribute('data-discard')||b.id==='save-colors'){finishEditor(b.id==='save-colors');return}
-    if(b.dataset.styleChoice){
-      style=b.dataset.styleChoice;
-
+    if(b.dataset.colors&&draft){
+      draft.colors=[...presets[b.dataset.colors]];
+      draft.colors.forEach((c,i)=>{
+        const hex=settings.querySelector('[data-hex="'+i+'"]');
+        hex.value=c;hex.setAttribute('aria-invalid','false');
+        settings.querySelector('#color-'+i).value=c;
+      });
+      settings.querySelector('#save-colors').disabled=false;applyPreferences();return;
     }
-    if(b.dataset.palette)palettes[style]=b.dataset.palette;
+    if(b.dataset.design){
+      design=b.dataset.design;
+      if(design==='custom'&&!storage.get('hs-custom','')){
+        design=document.documentElement.dataset.theme;
+        editColors();return;
+      }
+    }
+
     if(b.dataset.pref==='dark')dark=!dark;
     else if(b.dataset.pref)prefs[b.dataset.pref]=!prefs[b.dataset.pref];
     if(b.id==='defaults'){
-      style='pixel';palettes.pixel='classic';palettes.immersive='aurora';dark=true;volume=35;
-      Object.assign(prefs,{motion:true,sound:false,download:false});
+      design='classic';dark=true;volume=35;
+      Object.assign(prefs,{cursor:true,motion:true,sound:false,download:false});
+      settings.querySelector('#channel').value=releaseChannel='release';storage.set('hs-channel',releaseChannel);
       settings.querySelector('#volume').value=volume;
     }
-    storage.set('hotswap-style',style);
-    for(const key of Object.keys(palettes))storage.set('hotswap-palette-'+key,palettes[key]);
+    storage.set('hs-design',design);
+
     storage.set('mcu-dark',String(dark));
     storage.set('hotswap-volume',String(volume));
     for(const [id,value] of Object.entries(prefs))storage.set('hotswap-'+id,String(value));
@@ -350,7 +393,7 @@
       field.setAttribute('aria-invalid',String(!valid));
       settings.querySelector('#save-colors').disabled=!!settings.querySelector('[aria-invalid=true]');
       if(valid){
-        draft[idx]=hex;
+        draft.colors[idx]=hex;
         if(input!==field)field.value=hex;
         settings.querySelector('#color-'+idx).value=hex;
         applyPreferences();
@@ -363,31 +406,23 @@
     settings.querySelector('output').textContent=volume+'%';
     settings.querySelector('#preview').disabled=!volume;
   });
-  settings.addEventListener('change',()=>playCue('tap'));
-  settings.addEventListener('close',()=>app.querySelector('[data-action=settings]')?.focus({preventScroll:true}));
+  settings.addEventListener('change',e=>{if(draft&&e.target.dataset.property){draft[e.target.dataset.property]=e.target.value;applyPreferences()}if(e.target.id==='channel'){releaseChannel=e.target.value;storage.set('hs-channel',releaseChannel)}playCue('tap')});
+  settings.addEventListener('close',()=>{if(document.activeElement===document.body)app.querySelector('[data-action=settings]')?.focus({preventScroll:true})});
   function notify(s){toast.textContent=s;toast.classList.remove('hidden');clearTimeout(messageTimer);messageTimer=setTimeout(()=>toast.classList.add('hidden'),5300)}
   const sectionTitle=(n,t)=>`<div class="step-title"><span class="step-num">${n}</span>${t}</div>`;
   function tabMarkup(x){
     const c=CATS[x.category];
-    const showTip=tipId===x.id;
-    const showBalloon=balloonId===x.id&&x.unread&&x.id!==active;
-    const notDownloaded=x.results.filter(r=>r.status==='unavailable').length;
-    const failed=x.results.filter(r=>r.status==='failed'||r.status==='unidentified').length;
-    return `<div class="tab-holder"><button type="button" class="tab ${x.id===active?'active':''}" data-action="tab" data-id="${x.id}" aria-current="${x.id===active?'page':'false'}" title="Right-click or hold to rename">
+
+    return `<div class="tab-holder"><button type="button" class="tab ${x.id===active?'active':''}" data-action="tab" data-id="${x.id}" aria-current="${x.id===active?'page':'false'}">
       ${ico(c.icon,'sm')}<span class="tab-label">${esc(x.name)}</span>
       ${x.status==='running'?ico('refresh','sm'):x.status==='results'?ico('checkcircle','sm'):''}
       ${x.unread?'<span class="tab-dot" aria-label="New results"></span>':''}
-      </button>
+      </button><button class="tab-more" data-action="menu" data-id="${x.id}" aria-expanded="${menuId===x.id}" aria-label="Options for ${esc(x.name)}">···</button>
       ${menuId===x.id?`<div class="context-menu" role="menu">
         <button data-action="rename" data-id="${x.id}" role="menuitem">${ico('edit','sm')} Rename</button>
         <button data-action="close-instance" data-id="${x.id}" class="danger" role="menuitem" ${insts.length===1?'disabled':''}>${ico('close','sm')} Close instance</button>
       </div>`:''}
-      ${showTip?`<div class="tip-pop" role="status">
-        <div class="tip-top">${ico('bulb','sm')}<strong>Quick tip</strong><button data-action="dismiss-tip" class="x" aria-label="Dismiss tip">${ico('close','sm')}</button></div>
-        <p>Right-click or press and hold an instance tab to rename it.</p>
-        <button class="linklike" data-action="never-tip">Don't remind me again</button>
-      </div>`:''}
-      ${showBalloon?`<div class="finished-pop"><button data-action="view-notice" data-id="${x.id}"><strong>${esc(x.name)} finished</strong>${notDownloaded+failed?`${notDownloaded} unavailable · ${failed} failed or unidentified. See results.`:'All matched files are ready. View results.'}</button></div>`:''}
+
       </div>`;
   }
   function formMarkup(x){
@@ -421,41 +456,14 @@
         </div>
       </section>
     </div>
-    <section class="selection">
-      <div class="selection-top">${ico('folder','pixel')}<div class="selection-label"><strong>Selected files</strong>
-        <small>${x.inputs.length?'Ready to identify on Modrinth':'Files stay here while this tab is open'}</small></div>
-        <span class="counter">${x.inputs.length} ${x.inputs.length===1?'file':'files'}${x.inputs.length?' · '+niceSize(x.inputs.reduce((n,f)=>n+f.size,0)):''}</span>
-      </div>
-      ${x.inputs.length?`${listTools(x,false)}<div class="filelist">${x.inputs.map((f,i)=>`<div class="file">${ico('file','pixel')}<span class="name" title="${esc(f.name)}">${esc(f.webkitRelativePath||f.name)}</span><span class="size">${niceSize(f.size)}</span><button class="remove" title="Remove file" aria-label="Remove ${esc(f.name)}" data-action="remove-file" data-index="${i}">${ico('close','sm')}</button></div>`).join('')}</div>`:''}
-      <div class="selection-actions">
-        <span class="caption">${x.inputs.length?'Modrinth checks hashes first, then project names from filenames and metadata.':'Official compatible releases only.'}</span>
-        <button class="btn primary" data-action="convert" ${!x.inputs.length?'disabled':''}>Convert files ${ico('arrow','sm')}</button>
-      </div>
-    </section>`;
+    ${selectionMarkup(x)}`;
   }
   function resultCounts(x){
     return{downloaded:x.results.filter(r=>r.status==='downloaded'||r.status==='copied').length,
       unavailable:x.results.filter(r=>r.status==='unavailable').length,
       failed:x.results.filter(r=>r.status==='failed'||r.status==='unidentified').length};
   }
-  function resultMessage(x){
-    const n=resultCounts(x);
-    if(x.error) return x.error;
-    if(!n.downloaded) return 'No files were matched and downloaded. You can still save the report with reasons and links where available.';
-    if(n.unavailable||n.failed) return `${n.unavailable} ${n.unavailable===1?'file has':'files have'} no compatible official release; ${n.failed} ${n.failed===1?'file failed':'files failed or could not be identified'}. The ZIP includes a detailed report and official links where available.`;
-    return 'All matched files were downloaded or verified as already compatible. The ZIP includes a conversion report.';
-  }
-  function progressMarkup(x){
-    const p=Math.max(0,Math.min(100,x.progress));
-    return `<div class="workspace-head">${ico('refresh','xl')}<div><h2>Converting your files</h2><p>Finding official compatible releases and preparing your downloads.</p></div></div>
-      <div class="progress-card">
-        <div class="progress-row"><span>${esc(x.progressText||'Preparing files...')}</span><span>${Math.round(p)}%</span></div>
-        <div class="track"><div class="fill" style="width:${p}%"></div></div>
-        <div class="mutedline">${ico('shield','sm')} Hash and metadata matching · SHA-512 / SHA-1 download verification</div>
-      </div>
-      <div class="progress-note">${x.completed} of ${x.total||'?'} files processed. You can switch instances; this conversion will continue.</div>
-      ${x.results.length?`<div class="notice ${x.results.some(r=>r.status!=='downloaded'&&r.status!=='copied')?'':'success'}">${ico('info','sm')}<div class="copy"><strong>Live summary</strong>${x.results.filter(r=>r.status==='unavailable').length} unavailable · ${x.results.filter(r=>r.status==='failed'||r.status==='unidentified').length} failed/unidentified so far. Details and official links will be in the ZIP report.</div></div>`:''}`;
-  }
+
   function listTools(x,report){
     const label=report?'Search report':'Search selected files';
     return `<div class="list-tools">
@@ -464,24 +472,94 @@
       <output aria-live="polite"></output>
     </div>`;
   }
-  function filterList(x){
+  function selectionMarkup(x){
+    return `<section class="selection">
+      <div class="selection-top">${ico('folder','pixel')}<div class="selection-label"><strong>Selected files</strong></div>
+        <span class="counter">${countLabel(x)}</span>
+        ${x.inputs.length?'<button class="btn small" data-action="clear">Clear all</button>':''}</div>
+      ${x.inputs.length?`${listTools(x,false)}<div class="filelist" role="list" aria-label="Selected files" tabindex="0"><div class="file-space"></div></div>`:''}
+      <div class="selection-actions"><button class="btn primary" data-action="convert" ${!x.inputs.length?'disabled':''}>Convert files ${ico('arrow','sm')}</button></div>
+    </section>`;
+  }
+  function countLabel(x){
+    return x.inputs.length+(x.inputs.length===1?' file':' files')+(x.inputs.length?' · '+niceSize(x.inputs.reduce((n,f)=>n+f.size,0)):'');
+  }
+  const ROW=38;
+  const listObserver=new ResizeObserver(entries=>{
+    for(const {target} of entries)if(target.isConnected)paintRows(target);
+  });
+  function paintRows(list){
+    const visible=list.matchesList;
+    if(!visible)return;
+    const first=Math.max(0,Math.floor(list.scrollTop/ROW)-4);
+    const last=Math.min(visible.length,first+Math.ceil(list.clientHeight/ROW)+9);
+    const space=list.firstElementChild;
+    for(const row of Array.from(space.children)){
+      const pos=Number(row.dataset.pos);
+      if(pos<first||pos>=last)row.remove();
+    }
+    for(let pos=first;pos<last;pos++){
+      if(space.querySelector('[data-pos="'+pos+'"]'))continue;
+      const {file,index}=visible[pos];
+      const row=document.createElement('div');
+      row.className='file';row.dataset.pos=pos;row.style.top=pos*ROW+'px';
+      row.setAttribute('role','listitem');row.setAttribute('aria-posinset',pos+1);row.setAttribute('aria-setsize',visible.length);
+      row.innerHTML=`${ico('file','pixel')}<span class="name" title="${esc(file.webkitRelativePath||file.name)}">${esc(file.webkitRelativePath||file.name)}</span>
+        <span class="size">${niceSize(file.size)}</span><button class="remove" title="Remove file" aria-label="Remove ${esc(file.name)}" data-action="remove-file" data-index="${index}">${ico('close','sm')}</button>`;
+      space.insertBefore(row,Array.from(space.children).find(el=>Number(el.dataset.pos)>pos)||null);
+    }
+  }
+  function refreshSelection(x,focusIndex){
+    if(x.id!==active||x.status!=='setup')return;
+    let selection=app.querySelector('.selection');
+    if(!selection)return;
+    const oldList=selection.querySelector('.filelist');
+    if(!x.inputs.length||!oldList){
+      if(oldList)listObserver.unobserve(oldList);
+      selection.outerHTML=selectionMarkup(x);
+      if(!x.inputs.length)app.querySelector('[data-action=files]')?.focus({preventScroll:true});
+    }else{
+      selection.querySelector('.counter').textContent=countLabel(x);
+      selection.querySelector('input[type=search]').value=x.query||'';
+    }
+    filterList(x);
+    if(focusIndex!=null){
+      const list=app.querySelector('.filelist');
+      const rows=list?.querySelectorAll('.remove');
+      if(rows?.length)([...rows].find(b=>Number(b.dataset.index)>=focusIndex)||rows[rows.length-1]).focus({preventScroll:true});
+    }
+  }
+  function filterList(x,reset=false){
     const tools=app.querySelector('.list-tools');
     if(!tools)return;
     const query=(x.query||'').trim().toLowerCase();
-    const rows=app.querySelectorAll('.filelist .file,.report-row');
-    let count=0;
-    for(const row of rows){
-      const ok=['copied','downloaded'].includes(row.dataset.status);
-      const show=!(ok&&x.issuesOnly)&&(row.querySelector(".name")||row).textContent.toLowerCase().includes(query);
-      row.classList.toggle('hidden',!show);
-      if(show)count++;
+    const list=app.querySelector('.filelist');
+    const output=tools.querySelector('output');
+    if(list){
+      const offset=reset?0:list.scrollTop;
+      list.matchesList=x.inputs.map((file,index)=>({file,index})).filter(({file})=>(file.webkitRelativePath||file.name).toLowerCase().includes(query));
+      const space=list.firstElementChild;
+      space.style.height=list.matchesList.length*ROW+'px';
+      space.replaceChildren();
+      list.scrollTop=offset;
+      list.onscroll=()=>paintRows(list);
+      listObserver.observe(list);paintRows(list);
+      output.textContent=list.matchesList.length?list.matchesList.length+' of '+x.inputs.length:'No matches';
+      return;
     }
-    tools.querySelector('output').textContent=count?count+' of '+rows.length:'No matches';
+    const matches=x.results.filter(r=>!(success(r)&&x.issuesOnly)&&[r.inputName,r.reason,r.targetName,r.status].join(' ').toLowerCase().includes(query));
+    if(reset)x.page=0;
+    const pages=Math.max(1,Math.ceil(matches.length/25));
+    x.page=Math.max(0,Math.min(x.page||0,pages-1));
+    app.querySelector('.report-rows').innerHTML=matches.slice(x.page*25,x.page*25+25).map(reportRow).join('');
+    output.textContent=matches.length?matches.length+' of '+x.results.length:'No matches';
+    const nav=app.querySelector('.report-nav');
+    nav.hidden=pages===1;
+    nav.querySelector('span').textContent=(x.page+1)+' / '+pages;
+    nav.firstElementChild.disabled=!x.page;nav.lastElementChild.disabled=x.page>=pages-1;
   }
-  function reportMarkup(x){
-    if(!x.showReport)return'';
-    return `<section class="report-panel"><h3>Conversion report</h3>${listTools(x,true)}
-      ${x.results.map(r=>`<div class="report-row" data-status="${esc(r.status)}">
+
+  function reportRow(r){return `<div class="report-row" data-status="${esc(r.status)}">
         ${ico(r.status==='downloaded'||r.status==='copied'?'checkcircle':r.status==='unavailable'?'minus':'alert','sm')}
         <div class="report-info"><strong>${esc(r.inputName)}</strong>
           <span>${esc(r.reason)}</span>
@@ -489,7 +567,11 @@
           ${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">View official Modrinth page ${ico('link','sm')}</a>`:''}
         </div>
         <span class="status-pill ${r.status==='downloaded'||r.status==='copied'?'ok':r.status==='unavailable'?'warn':'bad'}">${esc(r.status==='copied'?'Already compatible':r.status==='unidentified'?'Not identified':r.status[0].toUpperCase()+r.status.slice(1))}</span>
-      </div>`).join('')}
+      </div>`;}
+  function reportMarkup(x){
+    if(!x.showReport)return'';
+    return `<section class="report-panel"><h3>Conversion report</h3>${listTools(x,true)}
+      <div class="report-nav"><button class="btn small" data-action="prev">Previous</button><span></span><button class="btn small" data-action="next">Next</button></div><div class="report-rows"></div>
       <div style="margin-top:13px"><button class="btn small" data-action="download-report">${ico('download','sm')} Download text report</button></div>
     </section>`;
   }
@@ -497,24 +579,20 @@
     const n=resultCounts(x);
     const needs=n.unavailable+n.failed;
     return `<div class="workspace-head">${ico(n.downloaded?'checkcircle':'alert','xl')}<div>
-        <h2>${n.downloaded?'Conversion complete':'Conversion finished'}</h2>
-        <p>${n.downloaded?'Your converted files are ready.':'See why the files could not be converted.'}</p>
-      </div><span class="status-pill ${needs?'warn':'ok'}">${needs?'Needs attention':'Complete'}</span></div>
+        <h2>${x.error?"Conversion stopped":n.downloaded?"Files ready":"No matches ready"}</h2><p>${esc(x.error||x.estimate)} ${x.skipped?" · "+x.skipped+(x.skipped===1?" duplicate skipped":" duplicates skipped"):""}</p></div></div>
       <div class="stats">
-        <div class="stat green"><div class="stat-head"><b>${n.downloaded}</b>${ico('checkcircle','lg')}</div><small>Downloaded / compatible</small></div>
+        <div class="stat green"><div class="stat-head"><b>${n.downloaded}</b>${ico('checkcircle','lg')}</div><small>Ready</small></div>
         <div class="stat"><div class="stat-head"><b>${n.unavailable}</b>${ico('minus','lg')}</div><small>Unavailable</small></div>
         <div class="stat"><div class="stat-head"><b>${n.failed}</b>${ico('alert','lg')}</div><small>Failed / unidentified</small></div>
       </div>
-      ${x.notice?`<div class="notice ${needs?'':'success'}">${ico(needs?'alert':'checkcircle','lg')}
-        <div class="copy"><strong>${needs?`${needs} ${needs===1?'file needs':'files need'} attention`:'Everything matched'}</strong>${esc(resultMessage(x))}</div>
-        <button data-action="dismiss-notice" aria-label="Dismiss notification">${ico('close','sm')}</button>
-      </div>`:''}
-      ${x.saveBusy?`<div class="progress-card" style="margin-bottom:13px"><div class="progress-row"><span>Preparing your ZIP</span><span>${Math.round(x.zipProgress||0)}%</span></div><div class="track"><div class="fill" style="width:${x.zipProgress||0}%"></div></div><div class="mutedline">${ico('info','sm')} ${esc(resultMessage(x))}</div></div>`:''}
+      ${x.warnings?.length?`<details class="warnings"><summary>${x.warnings.length} required dependencies may be missing</summary>${x.warnings.map(w=>`<p>${esc(w)}</p>`).join("")}</details>`:""}
+      ${x.saveBusy?`<div class="progress-card" style="margin-bottom:13px"><div class="progress-row"><span>Preparing your ZIP</span><span>${Math.round(x.zipProgress||0)}%</span></div><div class="track"><div class="fill" style="width:${x.zipProgress||0}%"></div></div><div class="mutedline">${ico('info','sm')} Packaging verified files</div></div>`:''}
       <div class="actions"><button class="btn primary block" data-action="download-zip" ${x.saveBusy?'disabled':''}>${ico('download','sm')} ${x.saveBusy?'Preparing ZIP...':n.downloaded?'Download converted ZIP':'Download report ZIP'}</button>
         <div class="action-grid">
           <button class="btn block" data-action="toggle-report">${ico('report','sm')} ${x.showReport?'Hide report':'View report'}</button>
-          <button class="btn block" data-action="reset">${ico('refresh','sm')} New conversion</button>
+          <button class="btn block" data-action="reset" ${x.saveBusy?"disabled":""}>${ico('refresh','sm')} New conversion</button>
         </div>
+        ${needs?`<button class="btn block" data-action="retry" ${x.saveBusy?"disabled":""}>Retry ${needs} unresolved</button>`:""}
       </div>
       ${reportMarkup(x)}
       <p class="caption">Your ZIP contains a Conversion-Report.txt alongside the ${esc(CATS[x.category].folder)}/ folder.</p>`;
@@ -523,15 +601,16 @@
   let lastStage='', lastFileCount=0;
   function render(){
     let x=current();
+    const oldList=app.querySelector('.filelist');if(oldList)listObserver.unobserve(oldList);
     const renaming=editingId&&lookup(editingId);
     app.innerHTML=`<div class="top-accent"></div>
       <header class="topbar">
         <div class="topline">
           <div class="brand"><div class="brand-logo" aria-hidden="true"><img src="web/logo.svg" alt="" width="46" height="46">
-          </div><div><div class="brand-name">Hotswap</div><div class="tagline">SWITCH VERSIONS. KEEP PLAYING.</div></div></div>
+          </div><div><div class="brand-name">Hotswap</div></div></div>
           <div class="utilities"><button class="round-action" data-action="settings" aria-label="Settings" aria-haspopup="dialog" title="Settings">${ico('settings','lg')}</button></div>
         </div>
-        <div class="instance-heading"><span class="micro">Your instances</span><span class="micro">${insts.length} open</span></div>
+
         <nav class="tabs" aria-label="Conversion instances">
           ${insts.map(tabMarkup).join('')}
           <button class="btn small" data-action="add">${ico('plus','sm')} New instance</button>
@@ -543,11 +622,10 @@
         </form>`:''}
       </header>
       <main class="workspace">
-        <div class="hero"><h1>Move Minecraft versions. Keep your packs.</h1>
-          <p>Find compatible mods, resource packs and shaders for your target version.</p></div>
+        <div class="hero"><h1>Switch versions. Keep playing.</h1></div>
         ${x.status==='setup'?formMarkup(x):x.status==='running'?progressMarkup(x):resultsMarkup(x)}
       </main>
-      <footer class="foot"><a href="https://modrinth.com/" target="_blank" rel="noopener noreferrer"><svg class="modrinth" aria-hidden="true" width="20" height="20" viewBox="0 0 40 40" shape-rendering="crispEdges"><path fill="var(--brown)" d="M16 0h8v1H16ZM13 1h14v1H13ZM10 2h19v1H10ZM9 3h22v1H9ZM7 4h8v1H7ZM25 4h8v1H25ZM6 5h6v1H6ZM28 5h6v1H28ZM5 6h6v1H5ZM29 6h6v1H29ZM4 7h5v1H4ZM30 7h6v1H30ZM4 8h4v1H4ZM24 8h2v1H24ZM32 8h4v1H32ZM3 9h4v1H3ZM23 9h5v1H23ZM32 9h5v1H32ZM2 10h5v1H2ZM23 10h6v1H23ZM33 10h5v1H33ZM2 11h4v1H2ZM24 11h6v1H24ZM34 11h4v1H34ZM1 12h4v1H1ZM26 12h5v1H26ZM34 12h4v1H34ZM1 13h4v1H1ZM27 13h4v1H27ZM35 13h4v1H35ZM1 14h4v1H1ZM28 14h4v1H28ZM34 14h5v1H34ZM0 15h4v1H0ZM28 15h11v1H28ZM0 16h4v1H0ZM29 16h11v1H29ZM0 17h3v1H0ZM29 17h11v1H29ZM29 18h4v1H29ZM36 18h4v1H36ZM29 19h4v1H29ZM36 19h4v1H36ZM30 20h3v1H30ZM36 20h4v1H36ZM29 21h4v1H29ZM36 21h4v1H36ZM29 22h4v1H29ZM36 22h4v1H36ZM29 23h4v1H29ZM36 23h4v1H36ZM28 24h4v1H28ZM37 24h3v1H37ZM28 25h4v1H28ZM27 26h4v1H27ZM26 27h5v1H26ZM25 28h5v1H25ZM24 29h5v1H24ZM25 30h3v1H25ZM25 31h1v1H25Z"/><path fill="var(--green)" d="M16 7h5v1H16ZM14 8h6v1H14ZM12 9h8v1H12ZM11 10h8v1H11ZM10 11h6v1H10ZM9 12h5v1H9ZM8 13h5v1H8ZM21 13h1v1H21ZM8 14h4v1H8ZM17 14h6v1H17ZM8 15h4v1H8ZM16 15h7v1H16ZM7 16h4v1H7ZM15 16h7v1H15ZM7 17h4v1H7ZM14 17h6v1H14ZM7 18h4v1H7ZM14 18h4v1H14ZM7 19h3v1H7ZM14 19h4v1H14ZM7 20h4v1H7ZM14 20h4v1H14ZM23 20h3v1H23ZM0 21h3v1H0ZM7 21h4v1H7ZM14 21h5v1H14ZM22 21h5v1H22ZM0 22h4v1H0ZM7 22h4v1H7ZM12 22h14v1H12ZM0 23h4v1H0ZM7 23h18v1H7ZM1 24h3v1H1ZM8 24h8v1H8ZM17 24h7v1H17ZM1 25h3v1H1ZM7 25h7v1H7ZM18 25h4v1H18ZM1 26h4v1H1ZM6 26h7v1H6ZM1 27h13v1H1ZM35 27h1v1H35ZM2 28h7v1H2ZM10 28h5v1H10ZM34 28h4v1H34ZM2 29h6v1H2ZM11 29h8v1H11ZM33 29h5v1H33ZM3 30h4v1H3ZM12 30h9v1H12ZM33 30h4v1H33ZM3 31h5v1H3ZM14 31h7v1H14ZM32 31h4v1H32ZM4 32h5v1H4ZM16 32h6v1H16ZM31 32h5v1H31ZM5 33h5v1H5ZM29 33h6v1H29ZM6 34h6v1H6ZM28 34h6v1H28ZM7 35h8v1H7ZM25 35h8v1H25ZM9 36h22v1H9ZM10 37h20v1H10ZM13 38h14v1H13ZM16 39h8v1H16Z"/></svg> Powered by Modrinth</a><span>Hotswap</span></footer>`;
+      <footer class="foot"><a href="https://modrinth.com/" target="_blank" rel="noopener noreferrer"><svg class="modrinth" aria-hidden="true" width="20" height="20" viewBox="0 0 40 40" shape-rendering="crispEdges"><path fill="var(--brown)" d="M16 0h8v1H16ZM13 1h14v1H13ZM10 2h19v1H10ZM9 3h22v1H9ZM7 4h8v1H7ZM25 4h8v1H25ZM6 5h6v1H6ZM28 5h6v1H28ZM5 6h6v1H5ZM29 6h6v1H29ZM4 7h5v1H4ZM30 7h6v1H30ZM4 8h4v1H4ZM24 8h2v1H24ZM32 8h4v1H32ZM3 9h4v1H3ZM23 9h5v1H23ZM32 9h5v1H32ZM2 10h5v1H2ZM23 10h6v1H23ZM33 10h5v1H33ZM2 11h4v1H2ZM24 11h6v1H24ZM34 11h4v1H34ZM1 12h4v1H1ZM26 12h5v1H26ZM34 12h4v1H34ZM1 13h4v1H1ZM27 13h4v1H27ZM35 13h4v1H35ZM1 14h4v1H1ZM28 14h4v1H28ZM34 14h5v1H34ZM0 15h4v1H0ZM28 15h11v1H28ZM0 16h4v1H0ZM29 16h11v1H29ZM0 17h3v1H0ZM29 17h11v1H29ZM29 18h4v1H29ZM36 18h4v1H36ZM29 19h4v1H29ZM36 19h4v1H36ZM30 20h3v1H30ZM36 20h4v1H36ZM29 21h4v1H29ZM36 21h4v1H36ZM29 22h4v1H29ZM36 22h4v1H36ZM29 23h4v1H29ZM36 23h4v1H36ZM28 24h4v1H28ZM37 24h3v1H37ZM28 25h4v1H28ZM27 26h4v1H27ZM26 27h5v1H26ZM25 28h5v1H25ZM24 29h5v1H24ZM25 30h3v1H25ZM25 31h1v1H25Z"/><path fill="var(--green)" d="M16 7h5v1H16ZM14 8h6v1H14ZM12 9h8v1H12ZM11 10h8v1H11ZM10 11h6v1H10ZM9 12h5v1H9ZM8 13h5v1H8ZM21 13h1v1H21ZM8 14h4v1H8ZM17 14h6v1H17ZM8 15h4v1H8ZM16 15h7v1H16ZM7 16h4v1H7ZM15 16h7v1H15ZM7 17h4v1H7ZM14 17h6v1H14ZM7 18h4v1H7ZM14 18h4v1H14ZM7 19h3v1H7ZM14 19h4v1H14ZM7 20h4v1H7ZM14 20h4v1H14ZM23 20h3v1H23ZM0 21h3v1H0ZM7 21h4v1H7ZM14 21h5v1H14ZM22 21h5v1H22ZM0 22h4v1H0ZM7 22h4v1H7ZM12 22h14v1H12ZM0 23h4v1H0ZM7 23h18v1H7ZM1 24h3v1H1ZM8 24h8v1H8ZM17 24h7v1H17ZM1 25h3v1H1ZM7 25h7v1H7ZM18 25h4v1H18ZM1 26h4v1H1ZM6 26h7v1H6ZM1 27h13v1H1ZM35 27h1v1H35ZM2 28h7v1H2ZM10 28h5v1H10ZM34 28h4v1H34ZM2 29h6v1H2ZM11 29h8v1H11ZM33 29h5v1H33ZM3 30h4v1H3ZM12 30h9v1H12ZM33 30h4v1H33ZM3 31h5v1H3ZM14 31h7v1H14ZM32 31h4v1H32ZM4 32h5v1H4ZM16 32h6v1H16ZM31 32h5v1H31ZM5 33h5v1H5ZM29 33h6v1H29ZM6 34h6v1H6ZM28 34h6v1H28ZM7 35h8v1H7ZM25 35h8v1H25ZM9 36h22v1H9ZM10 37h20v1H10ZM13 38h14v1H13ZM16 39h8v1H16Z"/></svg> Powered by Modrinth</a><span>v1.1.0</span></footer>`;
     filterList(x);
     const stage=x.id+'-'+x.status;
     const workspace=app.querySelector('.workspace');
@@ -557,34 +635,31 @@
     // Keep repeating motion in phase across replacement of the workspace.
     app.style.setProperty('--phase',-Math.round(performance.now())+'ms');
   }
-  const beginTask=id=>processing.set(id,{cancelled:false});
-  const isCancelled=id=>!lookup(id)||processing.get(id)?.cancelled;
-  function cancelTask(id){const t=processing.get(id);if(t)t.cancelled=true;processing.delete(id)}
+
   function initOnce(){
     render();
     document.addEventListener('click',e=>{
-      if(menuId&&!e.target.closest('.tab-holder')){menuId=null;render()}
+      if(menuId&&!e.target.closest('.tab-holder')){menuId=null;refreshTabs()}
     });
     app.addEventListener('input',e=>{
       if(!e.target.closest('.list-tools'))return;
       const x=current();
       if(e.target.type==='search')x.query=e.target.value;
       else x.issuesOnly=e.target.checked;
-      filterList(x);
+      filterList(x,true);
     });
     app.addEventListener('click',async e=>{
       const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
       const act=el.dataset.action,id=Number(el.dataset.id);
       playCue(act==='convert'?'start':'tap');
       if(act==='settings')openSettings();
-      else if(act==='add'){const n=nextId++;const x=makeInstance(n,`Instance ${n}`);insts.push(x);active=n;menuId=null;editingId=null;balloonId=null;tipId=!neverTip&&visits<=3?n:null;render()}
-      else if(act==='tab'){if(longPressFired){longPressFired=false;return} active=id;const x=lookup(id);if(x){x.unread=false;if(balloonId===id)balloonId=null}menuId=null;tipId=null;editingId=null;render()}
-      else if(act==='view-notice'){active=id;const x=lookup(id);if(x){x.unread=false;x.notice=true}balloonId=null;menuId=null;render()}
+      else if(act==='add'){const n=nextId++;const x=makeInstance(n,`Instance ${n}`);insts.push(x);active=n;menuId=null;editingId=null;render()}
+      else if(act==='tab'){active=id;lookup(id).unread=false;menuId=editingId=null;render()}
+      else if(act==='menu'){menuId=menuId===id?null:id;refreshTabs();app.querySelector('.context-menu button')?.focus()}
       else if(act==='rename'){editingId=id;active=id;menuId=null;render();document.getElementById('rename-input')?.focus()}
       else if(act==='cancel-rename'){editingId=null;render()}
-      else if(act==='close-instance'){if(insts.length===1)return;cancelTask(id);const i=insts.findIndex(v=>v.id===id);if(i>=0)insts.splice(i,1);if(active===id)active=insts[Math.max(0,i-1)].id;menuId=null;tipId=null;balloonId=null;editingId=null;render()}
-      else if(act==='dismiss-tip'){tipId=null;render()}
-      else if(act==='never-tip'){neverTip=true;storage.set('mcu-never-tip','true');tipId=null;render()}
+      else if(act==='close-instance'){if(insts.length===1)return;cancelTask(id);const i=insts.findIndex(v=>v.id===id);if(i>=0)insts.splice(i,1);if(active===id)active=insts[Math.max(0,i-1)].id;menuId=null;editingId=null;render()}
+
       else if(act==='files'||act==='folder'){
         picker.value='';
         picker.toggleAttribute('webkitdirectory',act==='folder');
@@ -592,17 +667,21 @@
         picker.dataset.targetId=String(active);
         picker.click();
       }
-      else if(act==='category'){const x=current();const val=el.dataset.category;if(x.category!==val){x.category=val;x.inputs=[];x.results=[]}render()}
-      else if(act==='remove-file'){current().inputs.splice(Number(el.dataset.index),1);if(!current().inputs.length)current().query='';render()}
+      else if(act==='category')switchCategory(current(),el.dataset.category);
+      else if(act==='clear')clearFiles(current());
+      else if(act==='cancel'){cancelTask(active);render()}
+      else if(act==='retry')startConversion(current(),true);
+      else if(act==='next'||act==='prev'){const x=current();x.page+=act==='next'?1:-1;filterList(x);app.querySelector('.report-panel').scrollTop=0}
+      else if(act==='remove-file'){const x=current(),i=Number(el.dataset.index);x.inputs.splice(i,1);if(!x.inputs.length)x.query='';refreshSelection(x,i)}
       else if(act==='convert'){const x=current();if(x.inputs.length){x.query='';x.issuesOnly=false;startConversion(x)}}
       else if(act==='toggle-report'){current().showReport=!current().showReport;render()}
-      else if(act==='dismiss-notice'){current().notice=false;render()}
-      else if(act==='reset'){const x=current();x.query='';x.issuesOnly=false;x.status='setup';x.results=[];x.inputs=[];x.notice=true;x.showReport=false;x.error=null;x.saveBusy=false;render()}
+
+      else if(act==='reset'){const x=current();x.query='';x.issuesOnly=false;x.status='setup';x.results=[];x.inputs=[];x.undo=null;x.groups[x.category]=x.inputs;x.showReport=false;x.error=null;x.saveBusy=false;render()}
       else if(act==='download-zip'){const x=current();if(x.status==='results'&&!x.saveBusy)saveZip(x)}
       else if(act==='download-report'){saveReport(current())}
     });
     app.addEventListener('change',e=>{
-      const field=e.target.dataset.field;if(field&&['target','loader','platform'].includes(field)){current()[field]=e.target.value;playCue();render()}
+      const field=e.target.dataset.field;if(field&&['target','loader','platform'].includes(field)){current()[field]=e.target.value;storage.set('hs-'+field,e.target.value);playCue()}
     });
     app.addEventListener('submit',e=>{
       if(e.target.id!=='rename-form')return;e.preventDefault();
@@ -610,22 +689,13 @@
       editingId=null;render();
     });
     app.addEventListener('contextmenu',e=>{
-      const tab=e.target.closest('.tab[data-id]');if(tab){e.preventDefault();menuId=Number(tab.dataset.id);tipId=null;render()}
+      const tab=e.target.closest('.tab[data-id]');if(tab){e.preventDefault();menuId=Number(tab.dataset.id);refreshTabs()}
     });
     app.addEventListener('keydown',e=>{
       const tab=e.target.closest('.tab[data-id]');
-      if(tab&&(e.key==='F10'&&e.shiftKey||e.key==='ContextMenu')){e.preventDefault();menuId=Number(tab.dataset.id);tipId=null;render()}
+      if(tab&&(e.key==='F10'&&e.shiftKey||e.key==='ContextMenu')){e.preventDefault();menuId=Number(tab.dataset.id);refreshTabs()}
     });
-    let pressTimer=null,pressX=0,pressY=0;
-    app.addEventListener('pointerdown',e=>{
-      const tab=e.target.closest('.tab[data-id]');if(!tab||e.pointerType==='mouse')return;
-      const id=Number(tab.dataset.id);pressX=e.clientX;pressY=e.clientY;
-      clearTimeout(pressTimer);pressTimer=setTimeout(()=>{longPressFired=true;menuId=id;tipId=null;render()},550);
-    });
-    app.addEventListener('pointermove',e=>{
-      if(Math.abs(e.clientX-pressX)>12||Math.abs(e.clientY-pressY)>12)clearTimeout(pressTimer);
-    });
-    ['pointercancel','pointerup','pointerleave'].forEach(type=>app.addEventListener(type,()=>clearTimeout(pressTimer)));
+
     app.addEventListener('dragover',e=>{if(e.target.closest('#dropzone')){e.preventDefault();e.target.closest('#dropzone')?.classList.add('drag')}});
     app.addEventListener('dragleave',e=>{const zone=e.target.closest('#dropzone');if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('drag')});
     app.addEventListener('drop',e=>{
@@ -633,7 +703,7 @@
     });
     loadGameVersions();
   }
-  let longPressFired=false;
+
   function addInputs(x,files){
     if(x.status!=='setup')return;
     const ext=CATS[x.category].ext;
@@ -644,7 +714,7 @@
     else if(accept.length<files.length)notify(`${files.length-accept.length} unsupported items ignored. Use ${ext} files or ZIP bundles.`);
     else notify(`${accept.length} ${accept.length===1?'file':'files'} added.`);
     playCue(accept.length&&slots?'add':'warn');
-    render();
+    x.undo=null;x.query='';refreshSelection(x);
   }
   async function loadGameVersions(){
     try{
@@ -652,89 +722,127 @@
       if(!r.ok)return;
       const list=await r.json();
       const loaded=list.filter(v=>v.version_type==='release').map(v=>v.version);
-      if(loaded.length){versions=[...new Set([...loaded,...DEFAULT_VERSIONS])];render()}
+      if(loaded.length){versions=[...new Set([...loaded,...DEFAULT_VERSIONS])];
+        const select=app.querySelector('[data-field=target]');
+        if(select){
+          const existing=new Set(Array.from(select.options,o=>o.value));
+          for(const v of versions)if(!existing.has(v))select.add(new Option(v,v));
+        }
+      }
     }catch(_){/* Keep version fallback when offline. */}
   }
-  async function fetchJson(url,options={}){
-    let err=null;
+  // Each run owns its requests. Cancelling one instance cannot abort another.
+  function cancelTask(id){
+    const job=processing.get(id);
+    if(!job)return;
+    job.controller.abort();
+    processing.delete(id);
+    const x=lookup(id);
+    if(x){
+      x.status=job.previous;
+      if(x.status==='setup')x.results=[];
+    }
+  }
+  function stopIfCancelled(job){job.signal.throwIfAborted()}
+  function withTimeout(signal,ms){
+    const timeout=AbortSignal.timeout(ms);
+    if(!signal)return timeout;
+    if(AbortSignal.any)return AbortSignal.any([signal,timeout]);
+    const relay=new AbortController();
+    const abort=()=>relay.abort();
+    if(signal.aborted)abort();
+    else for(const source of [signal,timeout])source.addEventListener('abort',abort,{once:true});
+    return relay.signal;
+  }
+  function delay(ms,signal){
+    return new Promise((resolve,reject)=>{
+      signal.throwIfAborted();
+      const cancel=()=>{clearTimeout(timer);reject(signal.reason)};
+      const timer=setTimeout(()=>{signal.removeEventListener('abort',cancel);resolve()},ms);
+      signal.addEventListener('abort',cancel,{once:true});
+    });
+  }
+  async function fetchJson(job,url,options={}){
     for(let attempt=0;attempt<3;attempt++){
+      stopIfCancelled(job);
       try{
-        const r=await fetch(url,{...options,headers:{Accept:'application/json',...options.headers},signal:AbortSignal.timeout?.(25000)});
+        const r=await fetch(url,{...options,headers:{Accept:'application/json',...options.headers},signal:withTimeout(job.signal,25000)});
         if(r.status===404)return null;
-        if(!r.ok){
-          const e=new Error(`Modrinth API responded ${r.status}`);
-          e.status=r.status;
-          if(r.status===429&&attempt<2){err=e;await delay(Math.max(1000,Number(r.headers.get('Retry-After'))*1000||2000));continue}
-          throw e;
-        }
+        if(!r.ok)throw Object.assign(new Error('Modrinth returned HTTP '+r.status),{status:r.status,wait:Number(r.headers.get('Retry-After'))});
         return await r.json();
-      }catch(e){err=e;if(attempt<2)await delay(350*(attempt+1))}
+      }catch(e){
+        stopIfCancelled(job);
+        if(attempt===2||(e.status<500&&e.status!==429))throw e;
+        await delay(e.status===429?Math.max(1000,(e.wait||2)*1000):350*(attempt+1),job.signal);
+      }
     }
-    throw err||new Error('Modrinth API could not be reached');
   }
-  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  async function cachedProject(id){
-    if(!projectCache.has(id)){const p=fetchJson(`${API}/project/${encodeURIComponent(id)}`);projectCache.set(id,p)}
-    try{return await projectCache.get(id)}catch(e){projectCache.delete(id);throw e}
+  function cached(job,route){
+    if(!job.cache.has(route))job.cache.set(route,fetchJson(job,API+route));
+    return job.cache.get(route);
   }
-  async function getProjectVersions(id,target){
-    const key=`${id}|${target}`;
-    if(!versionsCache.has(key)){
-      const url=`${API}/project/${encodeURIComponent(id)}/version?game_versions=${encodeURIComponent(JSON.stringify([target]))}`;
-      versionsCache.set(key,fetchJson(url));
-    }
-    try{return await versionsCache.get(key)||[]}catch(e){versionsCache.delete(key);throw e}
+  function cachedProject(job,id){return cached(job,'/project/'+encodeURIComponent(id))}
+  async function getProjectVersions(job,id,target){
+    const query=encodeURIComponent(JSON.stringify([target]));
+    return await cached(job,'/project/'+encodeURIComponent(id)+'/version?game_versions='+query)||[];
   }
+
   function projectUrl(p,category){return p?`https://modrinth.com/${category==='mods'?'mod':category==='shaders'?'shader':'resourcepack'}/${encodeURIComponent(p.slug||p.id)}`:null}
   function releaseUrl(p,category,version){const base=projectUrl(p,category);return base&&version?`${base}/version/${encodeURIComponent(version.id)}`:base}
-  function sourceFileFromZip(name,data){return{name,blob:new Blob([data]),size:data.byteLength}}
-  async function prepareFiles(x){
-    if(!window.JSZip)throw new Error('ZIP support did not load. Check your internet connection, then refresh the page.');
-    let out=[],preResults=[];
-    const ext=CATS[x.category].ext;
-    for(const file of x.inputs){
-      if(!file.name.toLowerCase().endsWith('.zip')||x.category==='mods'&&file.name.toLowerCase().endsWith('.jar')){
-        out.push({name:file.name,blob:file,origin:file.webkitRelativePath||file.name});continue;
+  async function prepareFiles(job){
+    if(!window.JSZip)throw new Error('ZIP support did not load. Check your connection and refresh.');
+    const items=[],early=[];
+    const ext=CATS[job.category].ext;
+    let used=0;
+    function extract(entry){
+      return new Promise((resolve,reject)=>{
+        const stream=entry.internalStream('uint8array'),parts=[];
+        stream.on('data',chunk=>{
+          used+=chunk.length;
+          if(job.signal.aborted||used>MAX_ARCHIVE_BYTES){
+            stream.pause();reject(new Error('Extraction cancelled or 600 MB batch limit reached'));return;
+          }
+          parts.push(chunk);
+        }).on('error',reject).on('end',()=>resolve(new Blob(parts))).resume();
+      });
+    }
+    for(const file of job.inputs){
+      stopIfCancelled(job);
+      const origin=file.webkitRelativePath||file.name;
+      const fail=(inputName,reason)=>early.push({inputName,status:'failed',reason});
+      if(items.length>=MAX_FILES){fail(origin,'File limit reached');continue}
+      if(!file.name.toLowerCase().endsWith('.zip')){
+        items.push({name:file.name,blob:file,origin});continue;
       }
-      // Resource packs and shaders are themselves ZIP files, so distinguish a
-      // standalone pack from an archive containing a collection of packs.
       try{
-        const z=await JSZip.loadAsync(file);
-        const entries=Object.values(z.files).filter(e=>!e.dir&&!e.name.startsWith('__MACOSX/')&&!e.name.split('/').some(part=>part.startsWith('.')));
-        const rooted=entries.some(e=>e.name.toLowerCase()==='pack.mcmeta')||
-          (x.category==='shaders'&&entries.some(e=>/^shaders\//i.test(e.name)));
+        const archive=await JSZip.loadAsync(file);
+        const entries=Object.values(archive.files).filter(e=>!e.dir&&!e.name.startsWith('__MACOSX/')&&!e.name.split('/').some(part=>part.startsWith('.')));
+        const rooted=entries.some(e=>/^pack\.mcmeta$/i.test(e.name)||(job.category==='shaders'&&/^shaders\//i.test(e.name)));
         const inner=entries.filter(e=>e.name.toLowerCase().endsWith(ext));
-        const isBundle=x.category==='mods'||(!rooted&&inner.length>0);
-        if(!isBundle){out.push({name:file.name,blob:file,origin:file.name});continue}
-        if(!inner.length){preResults.push({inputName:file.name,status:'unidentified',reason:`ZIP archive contains no ${ext} files. Try selecting files or a folder.`,url:null});continue}
-        if(inner.length>MAX_FILES||inner.reduce((sum,e)=>sum+(e._data?.uncompressedSize||0),0)>MAX_ARCHIVE_BYTES){
-          preResults.push({inputName:file.name,status:'failed',reason:'ZIP archive exceeds the safe extraction size or file-count limit.',url:null});continue;
+        if(job.category!=='mods'&&(rooted||!inner.length)){items.push({name:file.name,blob:file,origin});continue}
+        if(!inner.length){fail(origin,'No '+ext+' files in this ZIP');continue}
+        if(items.length+inner.length>MAX_FILES||used+inner.reduce((n,e)=>n+(e._data?.uncompressedSize||0),0)>MAX_ARCHIVE_BYTES){
+          fail(origin,'Bundle skipped. Batch limit is 1,200 files and 600 MB of extracted data.');continue;
         }
         for(const entry of inner){
-          try{
-            const data=await entry.async('uint8array');
-            if(data.byteLength>MAX_ARCHIVE_BYTES)throw new Error('File is too large');
-            const item=sourceFileFromZip(safeName(entry.name),data);
-            out.push({...item,origin:`${file.name} / ${entry.name}`});
-          }catch(e){preResults.push({inputName:`${file.name} / ${entry.name}`,status:'failed',reason:`ZIP entry could not be extracted: ${e.message}`,url:null})}
-          if(out.length>MAX_FILES)break;
+          stopIfCancelled(job);
+          const path=origin+' / '+entry.name;
+          try{items.push({name:safeName(entry.name),blob:await extract(entry),origin:path})}
+          catch(e){fail(path,e.message)}
         }
-      }catch(e){preResults.push({inputName:file.name,status:'failed',reason:`ZIP archive could not be read: ${e.message}. Try uploading the extracted folder or files.`,url:null})}
+      }catch(e){stopIfCancelled(job);fail(origin,'Cannot read archive. '+e.message)}
     }
-    if(out.length>MAX_FILES){
-      for(const item of out.slice(MAX_FILES)){preResults.push({inputName:item.origin,status:'failed',reason:'Skipped because the file limit was reached.',url:null})}
-      out=out.slice(0,MAX_FILES);
-    }
-    return {items:out,early:preResults};
+    return {items,early};
   }
+
   function hex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,'0')).join('')}
   async function digest(alg,data){return hex(await crypto.subtle.digest(alg,data))}
-  async function downloadAndVerify(file){
+  async function downloadAndVerify(file,job){
     if(!file?.url)throw new Error('No official download URL provided');
     let lastError;
     for(let attempt=0;attempt<3;attempt++){
       try{
-        const r=await fetch(file.url,{signal:AbortSignal.timeout?.(120000)});
+        const r=await fetch(file.url,{signal:withTimeout(job.signal,120000)});
         if(!r.ok)throw new Error(`Download returned HTTP ${r.status}`);
         const data=await r.arrayBuffer();
         const expected512=file.hashes?.sha512,expected1=file.hashes?.sha1;
@@ -742,7 +850,7 @@
         const actual=await digest(expected512?'SHA-512':'SHA-1',data);
         if(actual.toLowerCase()!==String(expected512||expected1).toLowerCase())throw new Error('Download checksum mismatch');
         return data;
-      }catch(e){lastError=e;if(attempt<2)await delay(350*(attempt+1))}
+      }catch(e){stopIfCancelled(job);lastError=e;if(attempt<2)await delay(350*(attempt+1),job.signal)}
     }
     throw lastError||new Error('Download failed');
   }
@@ -752,16 +860,17 @@
       while(next<items.length)await fn(items[next++]);
     }));
   }
-  async function identifyBatch(items,x){
+  async function identifyBatch(items,x,seen,retained){
     await pool(items,3,async item=>{
-      if(isCancelled(x.id))return;
+      if(x.signal.aborted)return;
       try{item.hash=await digest('SHA-1',await item.blob.arrayBuffer())}
       catch(e){item.hashError=e}
     });
-    const hashes=[...new Set(items.map(i=>i.hash).filter(Boolean))];
-    if(!hashes.length||isCancelled(x.id))return;
+    for(const item of items)if(item.hash){if(seen.has(item.hash))item.skip=true;else seen.add(item.hash)}
+    const hashes=[...new Set(items.filter(i=>!i.skip&&!retained.has(i.hash)).map(i=>i.hash).filter(Boolean))];
+    if(!hashes.length||x.signal.aborted)return;
     try{
-      const matches=await fetchJson(API+'/version_files',{method:'POST',
+      const matches=await fetchJson(x,API+'/version_files',{method:'POST',
         headers:{'Content-Type':'application/json'},body:JSON.stringify({hashes,algorithm:'sha1'})});
       if(!matches||typeof matches!=='object'||Array.isArray(matches))return;
       for(const item of items)if(item.hash)item.source=matches[item.hash]||null;
@@ -815,7 +924,7 @@
     const keys=[...new Set([hint,id,info?.title?.toLowerCase?.().replace(/\s+/g,'-')])]
       .filter(k=>typeof k==='string'&&/^[a-z0-9_-]{2,64}$/i.test(k));
     for(const key of keys){
-      const p=await cachedProject(key);
+      const p=await cachedProject(x,key);
       if(!p||p.project_type!==CATS[x.category].project)continue;
       if(!result.url)result.url=projectUrl(p,x.category);
       if(x.category==='mods'&&typeof id==='string'&&/^[\w.-]{2,64}$/.test(id)&&
@@ -832,7 +941,7 @@
     const result={inputName:item.origin,status:'failed',reason:'',targetName:'',url:null,blob:null};
     try{
       if(item.hashError)throw item.hashError;
-      const source=item.source===undefined?await fetchJson(API+'/version_file/'+item.hash+'?algorithm=sha1'):item.source;
+      const source=item.source===undefined?await fetchJson(x,API+'/version_file/'+item.hash+'?algorithm=sha1'):item.source;
       const fallback=source?null:await fallbackProject(item,x,result);
       if(!source&&!fallback){
         result.status='unidentified';
@@ -840,83 +949,160 @@
           (result.url?' Possible project linked for manual review.':'');
         return result;
       }
-      const project=fallback?.project||await cachedProject(source.project_id);
+      const project=fallback?.project||await cachedProject(x,source.project_id);
       if(!project){result.reason='Source project metadata was not available on Modrinth.';return result}
       result.url=projectUrl(project,x.category);
       if(project.project_type!==CATS[x.category].project){
         result.status='unidentified';result.reason=`Modrinth identifies this as ${project.project_type}, not ${CATS[x.category].label.toLowerCase()}.`;return result;
       }
+      result.projectId=project.id;
       if(validVersion(source,x)){
+        result.dependencies=source.dependencies;result.versionId=source.id;
         result.status='copied';result.targetName=safeName(item.name);
         result.reason=`Already compatible with Minecraft ${x.target}${x.category==='mods'?` / ${x.loader}`:''}; original file retained and hash identified.`;
         result.url=releaseUrl(project,x.category,source);result.blob=item.blob;return result;
       }
-      const choices=sortedChoices(await getProjectVersions(project.id,x.target),x);
+      const choices=sortedChoices(await getProjectVersions(x,project.id,x.target),x);
       if(!choices.length){
-        result.status='unavailable';result.reason=`No official ${x.target}${x.category==='mods'?` / ${x.loader}`:x.category==='shaders'&&x.platform!=='any'?` / ${x.platform}`:''} release was found for ${project.title||project.slug}.`;
+        result.status='unavailable';result.reason=`No eligible (${channels[x.channel]}) ${x.target}${x.category==='mods'?` / ${x.loader}`:x.category==='shaders'&&x.platform!=='any'?` / ${x.platform}`:''} release was found for ${project.title||project.slug}.`;
         return result;
       }
-      let lastError='';
-      for(const version of choices.slice(0,5)){
-        const file=chooseFile(version,CATS[x.category].ext);
-        result.url=releaseUrl(project,x.category,version);
-        result.targetName=file.filename;
-        try{
-          const data=await downloadAndVerify(file);
-          if(fallback){
-            const target=await manifest(new Blob([data]),x.category);
-            if(!target||(fallback.id?target.id!==fallback.id:target.description!==fallback.description)){
-              lastError='Internal metadata does not match the original file';break;
+      result.size=chooseFile(choices[0],CATS[x.category].ext)?.size;
+      result.transfer=async()=>{
+        let lastError='';
+        for(const version of choices.slice(0,5)){
+          const file=chooseFile(version,CATS[x.category].ext);
+          result.url=releaseUrl(project,x.category,version);
+          result.targetName=file.filename;
+          try{
+            const data=await downloadAndVerify(file,x);
+            if(fallback){
+              const target=await manifest(new Blob([data]),x.category);
+              if(!target||(fallback.id?target.id!==fallback.id:target.description!==fallback.description)){
+                lastError='Internal metadata does not match the original file';break;
+              }
             }
-          }
-          result.status='downloaded';result.reason=(fallback?'Metadata match ('+(fallback.id||'pack description')+'). ':'')+`Verified ${project.title||project.slug} ${version.version_number} for Minecraft ${x.target}.`;
-          result.blob=new Blob([data]);return result;
-        }catch(e){lastError=e.message}
-      }
-      result.reason=`A compatible release exists, but downloading/verifying it failed after retries: ${lastError}. Use the official release page to try manually.`;
+            result.status='downloaded';result.reason=(fallback?'Metadata match ('+(fallback.id||'pack description')+'). ':'')+`Verified ${project.title||project.slug} ${version.version_number} for Minecraft ${x.target}.`;
+            result.dependencies=version.dependencies;result.versionId=version.id;
+            result.blob=new Blob([data]);return result;
+          }catch(e){stopIfCancelled(x);lastError=e.message}
+        }
+        result.reason=`A compatible release exists, but downloading/verifying it failed after retries: ${lastError}. Use the official release page to try manually.`;
+      };
       return result;
     }catch(e){result.reason=`Lookup or processing failed: ${e.message}`;return result}
   }
-  function updateProgress(x){x.progress=x.total?Math.min(96,Math.round(x.completed/x.total*96)):0;x.progressText=`Processed ${x.completed} of ${x.total} files`;if(x.id===active&&(!x.lastPaint||Date.now()-x.lastPaint>100||x.completed===x.total)){x.lastPaint=Date.now();render()}}
-  async function startConversion(x){
-    if(x.status!=='setup')return;
-    const autoDownload=prefs.download;
-    x.status='running';x.progress=0;x.progressText='Reading uploaded files...';x.results=[];x.completed=0;x.total=0;x.error=null;x.notice=true;x.showReport=false;
-    beginTask(x.id);render();
+  function progressMarkup(x){
+    const job=processing.get(x.id);
+    return `<div class="workspace-head">${ico('refresh','xl')}<h2>Converting files</h2></div>
+      <div class="progress-card">
+        <div class="progress-row"><span role="status">${esc(job.text)}</span><span>${job.progress}%</span></div>
+        <div class="track"><div class="fill" style="width:${job.progress}%"></div></div>
+        <div class="mutedline">${ico('shield','sm')} Verifying downloads against Modrinth checksums</div>
+      </div>
+      <div class="run-controls"><span id="estimate">${esc(job.estimate)}</span>
+      <button class="btn" data-action="cancel">${ico('close')} Cancel conversion</button></div>`;
+  }
+  function progress(job,text,percent){
+    job.text=text;job.progress=Math.round(percent);
+    if(job.id!==active||processing.get(job.id)!==job)return;
+    const row=app.querySelector('.progress-row');
+    if(!row)return;
+    row.firstElementChild.textContent=text;
+    row.lastElementChild.textContent=job.progress+'%';
+    app.querySelector('.fill').style.width=job.progress+'%';
+    app.querySelector('#estimate').textContent=job.estimate;
+  }
+  function success(r){return r.status==='copied'||r.status==='downloaded'}
+  function planOutputs(results){
+    const used=new Set(),ids=new Set(),versions=new Set();
+    for(const r of results.filter(success)){
+      ids.add(r.projectId);versions.add(r.versionId);
+      const base=safeName(r.originalTarget||r.targetName||r.inputName);
+      r.originalTarget=base;
+      let name=base,n=1;
+      const dot=base.lastIndexOf('.');
+      while(used.has(name.toLowerCase())){
+        n++;
+        name=dot>0?base.slice(0,dot)+' ('+n+')'+base.slice(dot):base+' ('+n+')';
+      }
+      used.add(name.toLowerCase());r.targetName=name;
+    }
+    const missing=new Set();
+    for(const r of results.filter(success)){
+      for(const d of r.dependencies||[]){
+        if(d.dependency_type!=='required')continue;
+        if(d.version_id?versions.has(d.version_id):d.project_id&&ids.has(d.project_id))continue;
+        const key=d.project_id||d.version_id||d.file_name;
+        if(key)missing.add(r.targetName+' requires '+key+(d.version_id&&d.project_id?' (version '+d.version_id+')':''));
+      }
+    }
+    return [...missing];
+  }
+  async function startConversion(x,retry=false){
+    if(x.saveBusy||x.status!==(retry?'results':'setup'))return;
+    const controller=new AbortController();
+    const job={...x,controller,signal:controller.signal,cache:new Map(),previous:x.status,
+      text:'Reading files…',progress:0,estimate:'Checking file sizes…',channel:releaseChannel};
+    const auto=prefs.download;
+    const kept=retry?x.results.filter(success):[];
+    processing.set(x.id,job);x.status='running';x.query='';x.issuesOnly=false;render();
     try{
-      const {items,early}=await prepareFiles(x);
-      if(isCancelled(x.id))return;
-      x.results.push(...early);x.total=items.length+early.length;x.completed=early.length;updateProgress(x);
+      const {items,early}=await prepareFiles(job);
+      stopIfCancelled(job);
+      const seen=new Set(),retained=new Set(kept.map(r=>r.inputHash));
+      const plans=[],results=[...kept,...early];
+      let skipped=0;
       if(!globalThis.crypto?.subtle)throw new Error('Use HTTPS or localhost for checksum verification.');
       for(let offset=0;offset<items.length;offset+=50){
-        if(isCancelled(x.id))return;
+        stopIfCancelled(job);
         const batch=items.slice(offset,offset+50);
-        x.progressText='Identifying files '+(offset+1)+'–'+(offset+batch.length)+' of '+items.length;
-        if(x.id===active)render();
-        await identifyBatch(batch,x);
-        await pool(batch,4,async item=>{
-          if(isCancelled(x.id))return;
-          const result=await processOne(item,x);
-          if(isCancelled(x.id))return;
-          x.results.push(result);x.completed++;updateProgress(x);
+        progress(job,'Matching files '+(offset+1)+'–'+(offset+batch.length)+' of '+items.length,45*offset/items.length);
+        await identifyBatch(batch,job,seen,retained);
+        const unique=batch.filter(item=>!item.skip&&!retained.has(item.hash));
+        skipped+=batch.filter(item=>item.skip).length;
+        await pool(unique,4,async item=>{
+          stopIfCancelled(job);
+          const result=await processOne(item,job);
+          result.inputHash=item.hash;
+          if(result.transfer)plans.push(result);
+          else results.push(result);
         });
       }
-      if(isCancelled(x.id))return;
-      x.progress=100;x.status='results';x.results.sort((a,b)=>a.inputName.localeCompare(b.inputName));
-      x.unread=active!==x.id;x.notice=true;
-      if(x.unread)balloonId=x.id;
-      playCue(resultCounts(x).downloaded?'done':'warn');
-      if(autoDownload&&resultCounts(x).downloaded)await saveZip(x,true);
-      else render();
+      stopIfCancelled(job);
+      const bytes=plans.reduce((sum,r)=>sum+(r.size||0),0);
+      job.estimate='Estimated download: '+(plans.some(r=>!r.size)?(bytes?niceSize(bytes)+' + unknown':'Unknown'):niceSize(bytes));
+      let completed=0;
+      progress(job,'Downloading '+plans.length+' files',45);
+      await pool(plans,4,async r=>{
+        stopIfCancelled(job);
+        const transfer=r.transfer;delete r.transfer;
+        try{await transfer()}catch(e){r.reason=e.message;r.status='failed'}
+        stopIfCancelled(job);results.push(r);
+        completed++;
+        progress(job,completed+' of '+plans.length+' downloads processed',45+55*completed/plans.length);
+      });
+      stopIfCancelled(job);
+      results.sort((a,b)=>a.inputName.localeCompare(b.inputName));
+      x.results=results;x.skipped=skipped;x.warnings=planOutputs(results);x.error=null;
+      x.estimate=job.estimate;
     }catch(e){
-      if(isCancelled(x.id))return;
-      playCue('warn');
-      x.error=`Conversion stopped: ${e.message}`;
-      x.results.push({inputName:'Conversion',status:'failed',reason:x.error,url:null});
-      x.status='results';x.unread=active!==x.id;x.notice=true;
-      if(x.unread)balloonId=x.id;render();
-    }finally{processing.delete(x.id)}
+      if(job.signal.aborted)return;
+      x.error='Conversion stopped. '+e.message;
+      x.results=[...kept,{inputName:'Conversion',status:'failed',reason:x.error}];
+      x.warnings=planOutputs(kept);x.skipped=0;x.estimate='';
+    }finally{
+      if(processing.get(x.id)===job)processing.delete(x.id);
+    }
+    if(job.signal.aborted||!lookup(x.id))return;
+    x.status='results';x.unread=active!==x.id;x.showReport=false;x.channel=job.channel;
+    const n=resultCounts(x);
+    rememberResult(x,n);
+    playCue(n.downloaded?'done':'warn');
+    if(auto&&n.downloaded>kept.length&&!x.error)await saveZip(x,true);
+    else if(x.id===active)render();else refreshTabs();
   }
+
   function buildReport(x){
     const n=resultCounts(x);
     const lines=[
@@ -924,6 +1110,7 @@
       'Generated: '+new Date().toLocaleString(),
       'Instance: '+x.name,
       'Category: '+CATS[x.category].label,
+      'Release preference: '+channels[x.channel], 'Duplicates skipped: '+x.skipped,...(x.warnings||[]),
       'Target Minecraft: '+x.target,
       x.category==='mods'?'Mod loader: '+x.loader:x.category==='shaders'?'Shader platform: '+x.platform:'Compatibility: Official Modrinth releases',
       '',
@@ -958,7 +1145,7 @@
   function saveReport(x){browserSave(new Blob([buildReport(x)],{type:'text/plain;charset=utf-8'}),reportFileName(x))}
   async function saveZip(x,automatic=false){
     if(!window.JSZip){notify('ZIP library unavailable. Check your internet connection and reload.');return}
-    x.saveBusy=true;x.zipProgress=0;x.notice=true;render();
+    x.saveBusy=true;x.zipProgress=0;if(x.id===active)render();else refreshTabs();
     let handle=null;
     try{
       const fileName=`Hotswap-${x.category}-${x.target}.zip`.replace(/[^\w.-]/g,'_');
@@ -966,13 +1153,10 @@
         try{handle=await window.showSaveFilePicker({suggestedName:fileName,types:[{description:'ZIP archive',accept:{'application/zip':['.zip']}}]})}
         catch(e){if(e.name==='AbortError'){x.saveBusy=false;render();return}handle=null}
       }
-      const zip=new JSZip(),folder=zip.folder(CATS[x.category].folder),nameCounts=new Map();
+      const zip=new JSZip(),folder=zip.folder(CATS[x.category].folder);
       for(const r of x.results){
         if((r.status!=='downloaded'&&r.status!=='copied')||!r.blob)continue;
-        const name=safeName(r.targetName||r.inputName);
-        const k=name.toLowerCase(),n=(nameCounts.get(k)||0)+1;nameCounts.set(k,n);
-        const clean=n>1?name.replace(/(\.[^.]+)?$/,` (${n})$1`):name;
-        folder.file(clean,r.blob);
+        folder.file(r.targetName,r.blob);
       }
       zip.file('Conversion-Report.txt',buildReport(x));
       const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:4}},p=>{
@@ -984,7 +1168,7 @@
       else browserSave(blob,fileName);
       notify(automatic?'ZIP ready. If the download was blocked, use Download converted ZIP.':'ZIP prepared with the conversion report inside.');
     }catch(e){notify(`ZIP could not be saved: ${e.message}`)}
-    finally{x.saveBusy=false;x.zipProgress=null;render()}
+    finally{x.saveBusy=false;x.zipProgress=null;if(x.id===active)render();else refreshTabs()}
   }
   // Capture the drop entries synchronously before the browser releases them.
   async function receiveDrop(data,x){

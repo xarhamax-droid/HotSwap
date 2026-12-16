@@ -1,0 +1,34 @@
+@font-face{font-family:Monocraft;src:url(../fonts/Monocraft.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Nunito;src:url(../fonts/Nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{
+ --ui-font:Monocraft,monospace;
+ color-scheme:light;
+ --bg:#f2eefb;--panel:#fcfaff;--panel2:#fce5f4;--panel3:#eee9fa;
+ --grass:#e5dbff;--green:#6940af;--green-ink:#502689;--brown:#a32374;
+ --ink:#201630;--muted:#645575;--border:#d3c6e7;--button-ink:white;
+ --warn-bg:#fff2db;--warn-ink:#855b22;--warn-border:#e9d4b4;
+ --error-bg:#fbece8;--error-ink:#a34434;--success-bg:#dcf8f0;
+ --ring:#cc418f;--shadow:0 18px 60px #30165419
+}
+html.dark{
+ color-scheme:dark;
+ --bg:#0d0b13;--panel:#15111f;--panel2:#251931;--panel3:#1d172c;
+ --grass:#32224e;--green:#bc94ff;--green-ink:#dcc5ff;--brown:#ff8bcc;
+ --ink:#f1ebff;--muted:#b5a7ce;--border:#413354;--button-ink:#160d26;
+ --warn-bg:#30231c;--warn-ink:#ffd18d;--warn-border:#765337;
+ --error-bg:#391728;--error-ink:#ff9eb9;--success-bg:#133233;
+ --ring:#ff81c6;--shadow:0 18px 64px #0007
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;transition:background .2s,color .2s}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.48}
+button:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible,a:focus-visible{
+  outline:3px solid var(--ring);outline-offset:3px
+}
+a{color:var(--green);text-underline-offset:3px}
+svg{display:block;flex-shrink:0}
+.icon{width:18px;height:18px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.icon.sm{width:15px;height:15px}.icon.lg{width:22px;height:22px}.icon.xl{width:28px;height:28px}

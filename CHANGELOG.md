@@ -1,5 +1,14 @@
 # Release notes
 
+## 1.1.0
+
+- Keep separate selections for mods, packs and shaders. Clear a selection with undo and manage instances from their menus.
+- Cancel matching or downloads, retry unresolved items, and choose which release channels to allow.
+- Skip identical inputs, preserve files with colliding names and flag missing required dependencies.
+- See estimated transfer size, searchable paginated reports and local conversion history.
+- Browse large file selections with fewer rendered rows. Keep focus and scroll position during edits.
+- Switch between Classic, OneConfig, Mod Menu and Custom. Mix fonts, controls, icons, backgrounds, cursor styles, colors and motion in a saved custom design.
+
 ## 1.0.1
 
 Hotswap is now web-only. Extract the web ZIP and open `index.html` with the accompanying `web/` folder. No runtime installation is required.

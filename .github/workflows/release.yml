@@ -1,6 +1,9 @@
 name: Package Hotswap
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [VERSION]
 
 permissions:
   contents: read
@@ -21,10 +24,20 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           test -s web/fonts/Monocraft.ttf
           test -s web/logo.svg
-          test -s web/styles.css
+          for sheet in base components themes animations responsive; do
+            test -s "web/styles/$sheet.css"
+          done
+          test -s web/icons/pixel.svg
+          test -s web/icons/lucide.svg
           grep -q 'function startConversion' index.html
           mkdir dist
           git archive --format=zip -o "dist/Hotswap-$version-web.zip" HEAD -- index.html web docs README.md CHANGELOG.md VERSION
+          # Browsers block external SVG references when opening a local HTML file.
+          sed 's/<svg /<svg aria-hidden="true" style="position:absolute;width:0;height:0" /' web/icons/{pixel,lucide}.svg > dist/sprites
+          sed -i -e '/^<body>$/r dist/sprites' -e 's|web/icons/pixel.svg#|#|g' -e 's|web/icons/lucide.svg#|#|g' index.html
+          grep -q 'id="pixel-settings"' index.html
+          grep -q 'id="lucide-settings"' index.html
+          zip -q "dist/Hotswap-$version-web.zip" index.html
           cd dist
           unzip -t *.zip
           sha256sum *.zip > SHA256SUMS.txt

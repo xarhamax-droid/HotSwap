@@ -31,12 +31,27 @@ See [development and packaging](docs/development.md) for the source layout and c
 
 ## Settings
 
-Open the gear to switch between **Pixel** and **Immersive**. Each style remembers its own palette. Choose Classic, Forest, Ocean, Ember, Sleek or Aurora, then toggle **Dark mode** to change brightness. The cursor matches your style and palette on desktop.
+Open **Settings → Themes**. Each design works in light and dark mode.
 
-Choose **Custom** to preview a primary color, accent and background tint. Use the color swatches or enter six-digit hex values. Leave **Apply to both styles** checked to share the palette, or uncheck it to change only the active style. **Save theme** stores your choices in this browser. Cancel discards the preview.
+- **Classic** keeps the Hotwire-inspired violet controls, pixel icons and Monocraft type.
+- **OneConfig** pairs a blue interface with rounded panels, smooth transitions, [Nunito](https://github.com/googlefonts/nunito) ([license](web/fonts/Nunito-OFL.txt)) and [Lucide](https://lucide.dev/) icons ([license](web/LUCIDE-LICENSE.txt)).
+- **Mod Menu** uses embossed gray controls over an original, slowly moving block landscape.
+- **Custom** lets you mix controls, font, icons, cursor, background and motion. Pick starting colors or set primary, accent and background tint with color controls or hex values. Save theme keeps the design in this browser. Choose Edit custom to revise it.
 
-Immersive uses [Nunito](https://github.com/googlefonts/nunito) ([font license](web/fonts/Nunito-OFL.txt)), drifting gradients, floating lights and animated [Lucide](https://lucide.dev/) icons ([license](web/LUCIDE-LICENSE.txt)). Turn off animations for a static layout. Device reduced-motion preferences take priority.
+The Experience section can disable themed cursors and animations across all designs. System reduced motion takes priority. The designs are independent interpretations and do not imply affiliation.
 
 Sound effects are optional. Enable them, adjust the volume and use **Test** to preview the completion chime. Enable **Auto-download ZIP** to start a download when conversion finds compatible files. You still choose when to convert. If your browser blocks the download, use the download button on the results page.
 
 Settings are saved in this browser. **Reset settings** restores Classic in dark mode with sound and automatic downloads off.
+
+## Working with larger packs
+
+Each instance has a separate selection for each pack type. Use the three dots to rename or close it. Clear all supports Undo. Identical inputs are skipped during matching. A batch accepts up to 1,200 files and 600 MB of extracted bundle contents.
+
+In **Settings → Conversion**, choose stable releases only (default), allow beta, or allow beta and alpha. Stable matches are preferred. If you change this setting, retry unresolved items to apply the new preference to them. Ready files stay in the result. Cancel returns to the previous screen.
+
+Download estimates use available release metadata. Dependency warnings use required project or version IDs declared by matched releases. Check those requirements manually before launching Minecraft.
+
+**History** stores up to 20 summaries in this browser, including date, category, version and counts. Clear history erases them. Files remain in memory for the current tab. New instances remember the last selected version and loader.
+
+Use Ctrl (Command on Mac) with O to add files, Enter to convert, Z to undo Clear all, or comma to open settings. Escape cancels a running conversion.
