@@ -1,0 +1,112 @@
+/* Hotwire-inspired Classic. The rail replaces the pack cards on wide screens. */
+.hw-rail,.hw-version,.hw-tag,.hw-step{display:none}
+html[data-theme=classic]{
+ --rail:#ede6f4;--active:#e6d7f2;--stripe:#aa3577;--edge-a:#8955bb;--edge-b:#c94083;
+ --tile:#f9f5fc;--tile-end:#f4e8f1;--line:#c7b4d1;--bevel:#fff9;--tag:#15648a;--badge:#eaf8ff;
+ --dust:radial-gradient(2px 2px at 20px 10px,#8e739c33 99%,transparent 100%),radial-gradient(1px 1px at 9px 21px,#c898ce33 99%,transparent 100%)
+}
+html.dark[data-theme=classic]{
+ --bg:#080509;--rail:#231e2a;--active:#181223;--stripe:#e06dac;--edge-a:#a979db;--edge-b:#d668a4;
+ --tile:#221c27;--tile-end:#271c26;--line:#100c16;--bevel:#ffffff0c;--tag:#78caff;--badge:#1b2436;
+ --panel:#1f1b27;--panel2:#302431;--panel3:#211b27;--border:#42314a;
+ --ink:#ebe6f6;--muted:#a198bc;--grass:#352444;--green:#b08be6;--green-ink:#e1cdff;--brown:#e06dac;--button-ink:#13091b;--ring:#e06dac
+}
+html[data-theme=classic] .app{background:radial-gradient(ellipse at 60% 62%,color-mix(in srgb,var(--tile-end) 54%,transparent),transparent 76%),var(--bg);isolation:isolate}
+html[data-theme=classic] .app:after{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:3;
+ background-image:var(--dust);background-size:313px 173px,137px 97px;opacity:.65;animation:hwDust 54s linear infinite
+}
+@keyframes hwDust{to{background-position:313px 173px,-137px 194px}}
+html[data-theme=classic] .app .top-accent{height:4px;order:100;background:linear-gradient(90deg,var(--edge-a),var(--stripe) 90%,var(--rail) 90%)}
+html[data-theme=classic] .topbar{background:transparent}
+html[data-theme=classic] .brand-name{color:var(--ink);text-shadow:3px 4px color-mix(in srgb,var(--stripe) 44%,var(--grass))}
+html[data-theme=classic] .workspace{border:0}
+html[data-theme=classic] :is(.tab,.btn,.round-action,.category,select,.readonly,.tab-more,.sections button,.designs button,.filelist .file,.stat,.report-panel,.progress-card,.selection,.dropzone,.rename-box input){
+ background:linear-gradient(115deg,var(--tile),var(--tile-end) 55%,var(--tile));
+ border:2px solid var(--line);border-radius:0;
+ box-shadow:inset 2px 2px var(--bevel),inset -2px -3px #0002;color:var(--ink)
+}
+html[data-theme=classic] :is(.tab.active,.category.selected,.designs button[aria-pressed=true],.sections button[aria-pressed=true],.filelist .file:hover,.filelist .file:focus-within,.btn:enabled:hover,.round-action:hover,.tab:hover,.tab-more:hover,.dropzone.drag,select:focus,.designs button:hover,.sections button:hover){
+ border-color:transparent;background:linear-gradient(115deg,var(--grass),var(--tile-end)) padding-box,linear-gradient(100deg,var(--edge-a),var(--edge-b)) border-box
+}
+html[data-theme=classic] .app .btn.primary,html[data-theme=classic] .preferences .btn.primary{
+ color:var(--ink);background:linear-gradient(100deg,color-mix(in srgb,var(--edge-a) 34%,var(--panel)),color-mix(in srgb,var(--edge-b) 29%,var(--panel))) padding-box,linear-gradient(100deg,var(--edge-a),var(--edge-b)) border-box;border-color:transparent
+}
+html[data-theme=classic] .btn.primary:not(:disabled):hover{filter:brightness(1.2)}
+html[data-theme=classic] .app .filelist{scrollbar-color:var(--muted) var(--bg);scrollbar-width:thin;padding:0}
+html[data-theme=classic] .file-space .file{height:calc(var(--file-height) - 3px);padding:2px 8px;gap:10px}
+html[data-theme=classic] .filelist[data-columns="2"] .file{width:calc(50% - 6px)}
+html[data-theme=classic] .file .size{color:var(--tag);background:var(--badge);border:1px solid color-mix(in srgb,var(--tag) 45%,transparent);padding:1px 5px;font-size:12px}
+html[data-theme=classic] .file .remove{color:var(--green)}
+html[data-theme=classic] .file .remove:hover{color:var(--error-ink)}
+html[data-theme=classic] .file .icon.pixel{color:var(--green)}
+html[data-theme=classic] .filelist[data-columns="2"] .name:after{display:block;content:attr(data-format);color:var(--muted);font-size:12px}
+html[data-theme=classic] .filelist[data-columns="2"] .file>.icon{width:26px;height:26px}
+html[data-theme=classic] .preferences{background:var(--panel);border-color:var(--line);box-shadow:0 0 0 2px var(--border),0 18px 65px #0006}
+html[data-theme=classic] .preferences :is(header,footer){background:linear-gradient(95deg,var(--grass),var(--tile))}
+html[data-theme=classic] .preferences .switch-track,html[data-theme=classic] .preferences .switch-track:after{border-radius:0}
+html[data-theme=classic] .preferences [aria-checked=true] .switch-track{background:var(--stripe);border-color:var(--stripe)}
+html[data-theme=classic] .foot{background:transparent;border:0}
+html[data-theme=classic] .toaster{top:auto;bottom:24px;left:calc(var(--rail-width,0px) + 16px);transform:none;background:var(--panel);color:var(--stripe);border:2px solid var(--line);border-left:5px solid var(--stripe);padding:10px 14px}
+html[data-theme=classic] .toaster .btn{color:var(--stripe);text-decoration:underline}
+@media(min-width:900px) and (min-height:550px){
+ html[data-theme=classic]{--rail-width:clamp(78px,5.3vw,106px)}
+ html[data-theme=classic] .app{padding-left:var(--rail-width);--edge:clamp(16px,1.45vw,30px)}
+ html[data-theme=classic] .hw-rail{
+  position:fixed;inset:0 auto 0 0;width:var(--rail-width);display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(var(--rail),color-mix(in srgb,var(--tile-end) 55%,var(--rail)));border-right:2px solid var(--line);z-index:2
+ }
+ html[data-theme=classic] .hw-rail button{
+  display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:center;min-height:clamp(50px,6vh,68px);
+  background:transparent;color:var(--muted);padding:3px 0;border:0;box-shadow:none;font-size:clamp(12px,.9vw,17px)
+ }
+ html[data-theme=classic] .hw-rail button:is(:enabled:hover,[aria-pressed=true]){background:var(--active);color:var(--ink);box-shadow:inset 4px 0 var(--stripe)}
+ html[data-theme=classic] .hw-rail .icon{width:18px;height:18px}
+ html[data-theme=classic] .hw-rail hr{width:50%;border:0;border-bottom:2px solid var(--line);margin:9px auto}
+ html[data-theme=classic] .topbar{gap:12px;min-height:clamp(76px,10vh,112px);padding:10px var(--edge)}
+ html[data-theme=classic] .brand-name{font-size:clamp(29px,2.3vw,45px);line-height:1.2}
+ html[data-theme=classic] .hw-version{display:inline;font-size:13px;color:var(--muted);text-shadow:none;margin-left:10px}
+ html[data-theme=classic] .hw-tag{display:block;color:var(--muted);font-size:clamp(10px,.73vw,15px);margin-top:3px}
+ html[data-theme=classic] .topbar .tabs{margin-left:auto;border:0;padding:0;justify-content:flex-end;max-width:48%}
+ html[data-theme=classic] .topbar .utilities{margin-left:0}
+ html[data-theme=classic] .workspace{padding-block:0 8px}
+ html[data-theme=classic] .workspace .hero,html[data-theme=classic] .steps section:first-child,html[data-theme=classic] .step-num{display:none}
+ html[data-theme=classic] .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ html[data-theme=classic] .steps section:last-child{grid-area:auto}
+ html[data-theme=classic] .steps section{display:flex;flex-direction:column}
+ html[data-theme=classic] .step-title{background:linear-gradient(95deg,var(--grass),var(--tile-end) 25%,var(--tile));border:2px solid var(--line);box-shadow:inset 2px 2px var(--bevel);min-height:clamp(44px,6vh,64px);margin-bottom:4px;gap:14px;font-size:clamp(14px,.95vw,18px)}
+ html[data-theme=classic] .steps section:last-child .step-title{background:linear-gradient(95deg,color-mix(in srgb,var(--stripe) 25%,var(--tile)),var(--tile-end) 25%,var(--tile))}
+ html[data-theme=classic] .hw-step{display:grid;place-items:center;width:clamp(42px,3.3vw,64px);align-self:stretch;background:color-mix(in srgb,var(--edge-a) 18%,transparent)}
+ html[data-theme=classic] .steps section:last-child .hw-step{background:color-mix(in srgb,var(--stripe) 18%,transparent)}
+ html[data-theme=classic] .fields{gap:10px;padding:9px 12px 12px;background:var(--tile);border:2px solid var(--line)}
+ html[data-theme=classic] .dropzone{gap:7px;border:2px solid var(--line);padding:8px}
+ html[data-theme=classic] .dropzone strong{color:var(--muted);font-size:13px}
+ html[data-theme=classic] .selection{background:transparent;box-shadow:none;border:0;padding:0;margin-top:10px}
+ html[data-theme=classic] .selection-top{padding:8px 12px;background:linear-gradient(95deg,var(--tile),var(--tile-end));border:2px solid var(--line);min-height:52px}
+ html[data-theme=classic] .selection:not(:has(.filelist)){gap:10px}
+ html[data-theme=classic] .selection:not(:has(.filelist)) .selection-top{flex:1}
+ html[data-theme=classic] .selection .counter{background:transparent;border:0;color:var(--muted)}
+ html[data-theme=classic] .selection .filelist{margin-top:4px;max-height:none}
+ html[data-theme=classic] .selection .list-tools{margin:4px 0;gap:16px}
+ html[data-theme=classic] .selection .list-tools input{max-width:390px;border:2px solid var(--border);background:var(--panel);text-align:center}
+ html[data-theme=classic] .selection .list-tools input:focus{border-color:var(--stripe)}
+ html[data-theme=classic] .selection .list-tools output{color:var(--muted)}
+ html[data-theme=classic] .selection .btn[data-action=convert]{height:48px}
+ html[data-theme=classic] .foot span{display:none}
+}
+@media(min-width:1150px) and (min-height:550px){
+ html[data-theme=classic] .topbar .tabs{max-width:35%}
+ html[data-theme=classic] .selection .list-tools input[type=search]{
+  position:absolute;top:clamp(18px,calc(5vh - 20px),36px);left:50%;transform:translateX(-50%);width:21vw;z-index:1
+ }
+ html[data-theme=classic] .selection .list-tools{margin:0}
+ html[data-theme=classic] .selection .list-tools output{position:absolute;right:var(--edge);bottom:8px}
+}
+
+@media(min-width:1500px) and (min-height:800px){
+ html[data-theme=classic] .app :is(.file .name,.selection-label strong,.btn,.tab,.field,.dropzone strong,select,.list-tools input){font-size:clamp(14px,.92vw,18px)}
+ html[data-theme=classic] .app :is(.file .name:after,.file .size,.counter,.hw-version){font-size:clamp(12px,.79vw,16px)}
+}
+html[data-theme=classic] .hw-rail button:focus-visible{outline-offset:-3px}
+html[data-theme=classic] .app .selection:has(.filelist){background:transparent}
+html[data-theme=classic] .file-space .file:focus-within{border-color:var(--edge-a)}

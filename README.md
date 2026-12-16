@@ -33,7 +33,7 @@ See [development and packaging](docs/development.md) for the source layout and c
 
 Open **Settings → Themes**. Each design works in light and dark mode.
 
-- **Classic** keeps the Hotwire-inspired violet controls, pixel icons and Monocraft type.
+- **Classic** uses a Hotwire-inspired sidebar, pink and violet outlines, pixel controls and Monocraft type. Wide file lists use two columns. Search moves to the header on desktop.
 - **OneConfig** uses a charcoal workspace in dark mode, blue category cards, a desktop sidebar, [Nunito](https://github.com/googlefonts/nunito) ([license](web/fonts/Nunito-OFL.txt)) and [Lucide](https://lucide.dev/) icons ([license](web/LUCIDE-LICENSE.txt)).
 - **Mod Menu** uses embossed gray controls over an original, slowly moving block landscape.
 - **Custom** lets you mix controls, font, icons, cursor, background and motion. Pick starting colors or set primary, accent and background tint with color controls or hex values. Save theme keeps the design in this browser. Choose Edit custom to revise it.

@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.1.3
+
+- Refined Classic with a Hotwire-inspired navigation rail, pixel typography, subtle particles, a header search field and two-column file selection on wide screens.
+- Keep selected files visible when switching between single-column and two-column layouts.
+
 ## 1.1.2
 
 - Keep the OneConfig sidebar opaque over the landscape.
