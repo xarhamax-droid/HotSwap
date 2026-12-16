@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.4
+
+- Clickable controls now use a pointing hand with a theme-colored cuff. Pixel and rounded styles keep their regular arrows elsewhere.
+
 ## 1.1.3
 
 - Refined Classic with a Hotwire-inspired navigation rail, pixel typography, subtle particles, a header search field and two-column file selection on wide screens.

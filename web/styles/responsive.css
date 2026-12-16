@@ -152,7 +152,7 @@
 }
 @media(pointer:fine){
  html:not(.native-pointer),html:not(.native-pointer) :is(body,dialog){cursor:var(--base-cursor)}
- html:not(.native-pointer) :is(button,a,select,option,input[type=color],input[type=checkbox],input[type=range],.list-tools label):not(:disabled){cursor:var(--action-cursor)}
+ html:not(.native-pointer) :is(button,a,select,option,summary,input[type=color],input[type=checkbox],input[type=range],.list-tools label):not(:disabled){cursor:var(--action-cursor)}
  input[type=text],input[type=search],.hex{cursor:text}
 }
 @media(max-width:600px),(max-height:650px){
