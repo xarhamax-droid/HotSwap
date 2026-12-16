@@ -212,7 +212,7 @@ select:hover,select:focus-visible{border-color:var(--green)}
 .category .check{display:grid;place-items:center;background:var(--green);color:var(--button-ink);width:22px;height:22px}
 .category .check .icon{width:16px;height:16px}
 
-.utilities{order:2;margin-left:auto}
+.utilities{display:flex;align-items:center;gap:6px;flex:none;order:2;margin-left:auto}
 .preferences{
  width:min(620px,96vw);max-width:96vw;max-height:96dvh;overflow:auto;
  background:var(--panel);color:var(--ink);border:2px solid var(--border);

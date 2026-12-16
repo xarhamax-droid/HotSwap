@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.1.12
+
+- Rename Classic to Default and let its instance tabs fill the header before wrapping.
+- Move light and dark mode beside Settings across all themes.
+
 ## 1.1.11
 
 - Show mod artwork, names, versions and filenames in every theme. Look up missing icons on Modrinth.

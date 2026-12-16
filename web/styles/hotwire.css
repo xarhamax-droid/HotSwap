@@ -68,7 +68,7 @@ html[data-theme=classic] .toaster .btn{color:var(--stripe);text-decoration:under
  html[data-theme=classic] .brand-name{font-size:clamp(29px,2.3vw,45px);line-height:1.2}
  html[data-theme=classic] .hw-version{display:inline;font-size:13px;color:var(--muted);text-shadow:none;margin-left:10px}
  html[data-theme=classic] .hw-tag{display:block;color:var(--muted);font-size:clamp(10px,.73vw,15px);margin-top:3px}
- html[data-theme=classic] .topbar .tabs{margin-left:auto;border:0;padding:0;justify-content:flex-end;max-width:48%}
+ html[data-theme=classic] .topbar .tabs{flex:1 1 0;border:0;padding:0;gap:6px}
  html[data-theme=classic] .topbar .utilities{margin-left:0}
  html[data-theme=classic] .workspace{padding-block:0 8px}
  html[data-theme=classic] .workspace .hero,html[data-theme=classic] .steps section:first-child,html[data-theme=classic] .step-num{display:none}
@@ -94,14 +94,6 @@ html[data-theme=classic] .toaster .btn{color:var(--stripe);text-decoration:under
  html[data-theme=classic] .selection .list-tools output{color:var(--muted)}
  html[data-theme=classic] .selection .btn[data-action=convert]{height:48px}
  html[data-theme=classic] .foot span{display:none}
-}
-@media(min-width:1150px) and (min-height:550px){
- html[data-theme=classic] .topbar .tabs{max-width:35%}
- html[data-theme=classic] .selection .list-tools input[type=search]{
-  position:absolute;top:clamp(18px,calc(5vh - 20px),36px);left:50%;transform:translateX(-50%);width:21vw;z-index:1
- }
- html[data-theme=classic] .selection .list-tools{margin:0}
- html[data-theme=classic] .selection .list-tools output{position:absolute;right:var(--edge);bottom:8px}
 }
 
 @media(min-width:1500px) and (min-height:800px){
@@ -247,4 +239,16 @@ html[data-theme=custom] .file-space .mod-row:is(:hover,:focus-within){border-col
  .report-panel .report-row{display:grid;grid-template-columns:36px minmax(0,1fr)}
  .report-art{width:36px;height:36px}
  .report-row .status-pill{grid-column:2;justify-self:start}
+}
+
+/* Give crowded instance bars a dedicated row on small laptops. */
+@media(min-width:900px) and (max-width:1150px) and (min-height:550px){
+ html[data-theme=classic] .topbar:has(.tab-holder:nth-child(4)){flex-wrap:wrap;gap:6px;flex-shrink:0}
+ html[data-theme=classic] .topbar:has(.tab-holder:nth-child(4)) .utilities{margin-left:auto}
+ html[data-theme=classic] .topbar .tabs:has(.tab-holder:nth-child(4)){order:3;flex-basis:100%}
+}
+@media(max-width:520px){
+ html[data-theme=classic] .tabs:has(.tab-holder:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ html[data-theme=classic] .tabs .tab{min-width:0;flex:1;padding-inline:5px;gap:4px}
+ html[data-theme=classic] .tab-holder:nth-child(even) .context-menu{left:auto;right:0}
 }

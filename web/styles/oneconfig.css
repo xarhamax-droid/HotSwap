@@ -91,8 +91,8 @@ html[data-theme=oneconfig] .app select:focus{border-color:var(--blue)}
  html[data-theme=oneconfig] .oc-nav{display:grid;gap:6px;margin-top:1.5vh;order:1}
  html[data-theme=oneconfig] .oc-nav:before{content:"Personalization"}
  html[data-theme=oneconfig] .utilities{margin:0}
- html[data-theme=oneconfig] .utilities button{width:100%}
- html[data-theme=oneconfig] .utilities button:after{content:"Settings"}
+ html[data-theme=oneconfig] .utilities [data-action=settings]{flex:1}
+ html[data-theme=oneconfig] .utilities [data-action=settings]:after{content:"Settings"}
  html[data-theme=oneconfig] .topbar .icon{width:19px;height:19px}
  html[data-theme=oneconfig] .topbar .rename-box{flex-basis:auto;order:0;margin:0}
  html[data-theme=oneconfig] .rename-box input{min-width:0;width:100%;flex-basis:100%}

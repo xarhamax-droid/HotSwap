@@ -31,9 +31,9 @@ See [development and packaging](docs/development.md) for the source layout and c
 
 ## Settings
 
-Open **Settings → Themes**. Each design works in light and dark mode.
+Open **Settings → Themes**. Use the sun or moon beside **Settings** to switch between light and dark mode in any theme.
 
-- **Classic** uses a Hotwire-inspired sidebar, pink and violet outlines, pixel controls and Monocraft type. Search moves to the header on desktop.
+- **Default** uses a Hotwire-inspired sidebar, pink and violet outlines, pixel controls and Monocraft type. Instance tabs use the available header width. Search stays with the selected files.
 - **OneConfig** uses a charcoal workspace in dark mode, blue category cards, a desktop sidebar, [Nunito](https://github.com/googlefonts/nunito) ([license](web/fonts/Nunito-OFL.txt)) and [Lucide](https://lucide.dev/) icons ([license](web/LUCIDE-LICENSE.txt)).
 - **Mod Menu** uses embossed gray controls over an original, slowly moving block landscape.
 - **Custom** lets you mix controls, font, icons, cursor, background and motion. Pick starting colors or set primary, accent and background tint with color controls or hex values. Save theme keeps the design in this browser. Choose Edit custom to revise it.
@@ -42,7 +42,7 @@ The Experience section can disable themed cursors and animations across all desi
 
 Sound effects are optional. Enable them, adjust the volume and use **Test** to preview the completion chime. Enable **Auto-download ZIP** to start a download when conversion finds compatible files. You still choose when to convert. If your browser blocks the download, use the download button on the results page.
 
-Settings are saved in this browser. **Reset settings** restores Classic in dark mode with sound and automatic downloads off.
+Settings are saved in this browser. **Reset settings** restores Default in dark mode with sound and automatic downloads off.
 
 ## Conversion and reports
 
