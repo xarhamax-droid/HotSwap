@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.1.10
+
+- Expand the report when scrolling, with keyboard and touch support. Conversion now cycles through the selected files and shows matched release versions.
+- Use the available desktop height for Classic setup and let sparkles drift within this theme alone.
+- Classic shows mod icons, names and versions above the original filenames. Select a row to manage it or press Delete when focused.
+
 ## 1.1.9
 
 - Classic now has pixel sparkles that twinkle and follow pointer movement at three depths. Disabling animations or using reduced motion keeps them still.

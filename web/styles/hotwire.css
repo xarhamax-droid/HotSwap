@@ -18,11 +18,6 @@ html[data-theme=classic] #sparkles{
 }
 html.dark[data-theme=classic] #sparkles{fill:#f6eafa;opacity:.86}
 #sparkles>g{transition:transform .36s ease-out}
-#sparkles>g>g{animation:hwTwinkle 4.6s ease-in-out infinite alternate}
-#sparkles>g>g:nth-child(3n){animation-duration:3.2s;animation-delay:-2s}
-#sparkles>g>g:nth-child(3n+1){animation-duration:5.4s;animation-delay:-4s}
-#sparkles>g>g:nth-child(5n){animation-delay:-1.6s}
-#sparkles>g>g:nth-child(6n){animation-delay:-6.1s}
 @keyframes hwTwinkle{from{fill-opacity:.32}to{fill-opacity:1}}
 html[data-theme=classic] .app .top-accent{height:4px;order:100;background:linear-gradient(90deg,var(--edge-a),var(--stripe) 90%,var(--rail) 90%)}
 html[data-theme=classic] .topbar{background:transparent}
@@ -47,7 +42,6 @@ html[data-theme=classic] .file .size{color:var(--tag);background:var(--badge);bo
 html[data-theme=classic] .file .remove{color:var(--green)}
 html[data-theme=classic] .file .remove:hover{color:var(--error-ink)}
 html[data-theme=classic] .file .icon.pixel{color:var(--green)}
-html[data-theme=classic] .filelist[data-columns="2"] .name:after{display:block;content:attr(data-format);color:var(--muted);font-size:12px}
 html[data-theme=classic] .filelist[data-columns="2"] .file>.icon{width:26px;height:26px}
 html[data-theme=classic] .preferences{background:var(--panel);border-color:var(--line);box-shadow:0 0 0 2px var(--border),0 18px 65px #0006}
 html[data-theme=classic] .preferences :is(header,footer){background:linear-gradient(95deg,var(--grass),var(--tile))}
@@ -117,3 +111,100 @@ html[data-theme=classic] .toaster .btn{color:var(--stripe);text-decoration:under
 html[data-theme=classic] .hw-rail button:focus-visible{outline-offset:-3px}
 html[data-theme=classic] .app .selection:has(.filelist){background:transparent}
 html[data-theme=classic] .file-space .file:focus-within{border-color:var(--edge-a)}
+
+html[data-theme=classic] .file-space .mod-row{padding:0;height:calc(var(--file-height) - 4px)}
+.mod-entry{
+ display:flex;align-items:center;width:100%;height:100%;padding:0 12px 0 0;gap:clamp(9px,.85vw,16px);
+ border:0;background:none;color:inherit;text-align:left;min-width:0
+}
+.mod-entry:focus-visible{outline-offset:-3px}
+.mod-art{flex:none;display:grid;place-items:center;height:100%;aspect-ratio:1;color:var(--green);background:#100c1630}
+.mod-art img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.mod-copy{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0;font-size:clamp(13px,.93vw,18px);line-height:1.16}
+.mod-heading{display:flex;gap:.7em;min-width:0;align-items:baseline}
+.mod-title,.mod-version,.mod-filename{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mod-version{color:var(--muted);max-width:48%;flex-shrink:0}
+.mod-filename{color:var(--muted);font-size:.9em}
+.file-menu{width:min(400px,92vw);padding:18px;overflow-wrap:anywhere}
+.file-menu form{display:grid;gap:10px}
+.file-menu small{color:var(--muted)}
+.file-menu form div{display:flex;justify-content:space-between;gap:6px}
+@media(max-width:600px){
+ .mod-copy{font-size:12px}
+ .mod-entry{padding-right:5px}
+}
+
+/* The empty workspace grows with the viewport. File selection restores the compact layout. */
+.empty-art{display:none}
+@media(min-width:900px) and (min-height:550px){
+ html[data-theme=classic] .workspace:has(.steps):not(:has(.filelist)){
+  display:flex;flex-direction:column;min-height:0
+ }
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .steps{
+  flex:1;grid-template-columns:minmax(0,2fr) minmax(0,3fr);min-height:280px
+ }
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .fields{
+  flex:1;grid-template-columns:1fr;align-content:center;gap:clamp(22px,5vh,86px);padding:clamp(18px,3vw,88px)
+ }
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .field{font-size:clamp(14px,1vw,26px);gap:1.4vh}
+ html[data-theme=classic] .workspace:not(:has(.filelist)) :is(select,.readonly){
+  min-height:clamp(46px,6.5vh,98px);font-size:clamp(14px,1vw,26px);padding-inline:1vw 3vw
+ }
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .dropzone{
+  gap:clamp(14px,3.3vh,60px);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--grass) 60%,var(--tile)),var(--tile) 78%);
+  border:2px dashed var(--border)
+ }
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .dropzone.drag{border-color:var(--stripe);background:var(--grass)}
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .empty-art{
+  display:grid;place-items:center;color:var(--green);filter:drop-shadow(5px 6px 0 var(--panel))
+ }
+ .empty-art .icon{width:clamp(52px,5vw,136px);height:auto;aspect-ratio:1}
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .dropzone strong{font-size:clamp(15px,1.25vw,32px);color:var(--ink)}
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .btn{font-size:clamp(13px,.95vw,24px);height:clamp(42px,5.7vh,88px);padding-inline:1.35vw}
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .selection-top{min-height:clamp(52px,6vh,98px)}
+ html[data-theme=classic] .workspace:not(:has(.filelist)) .step-title{min-height:clamp(48px,7vh,100px);font-size:clamp(15px,1.1vw,28px)}
+ html[data-theme=classic] .workspace:not(:has(.filelist)) :is(.counter,.selection-label strong){font-size:clamp(13px,.95vw,24px)}
+}
+html[data-theme=classic]:not(.still) #sparkles>g>g{animation:hwTwinkle 3.2s ease-in-out infinite alternate,hwDrift 8s ease-in-out infinite alternate}
+html[data-theme=classic]:not(.still) #sparkles>g>g:nth-child(even){animation-duration:2.1s,11s;animation-delay:-2s,-7s}
+html[data-theme=classic]:not(.still) #sparkles>g>g:nth-child(3n){animation-duration:4s,6.5s;animation-delay:-1s,-4s}
+html[data-theme=classic]:not(.still) #sparkles>g>g:nth-child(5n){animation-delay:-4s,-3s}
+@keyframes hwDrift{from{translate:-5px 7px}to{translate:5px -7px}}
+.workspace:has(.conversion){display:grid;align-items:center;justify-items:center}
+.conversion{width:min(100%,1040px);display:grid;gap:clamp(10px,2.4vh,26px);min-width:0}
+.conversion .workspace-head{justify-content:center;margin:0}
+.swap-stage{display:flex;gap:clamp(8px,1.5vw,24px);justify-content:center;min-width:0;overflow:hidden;padding:12px 0}
+.swap-card{flex:1;max-width:320px;min-width:0;display:grid;place-items:center;align-content:center;gap:14px;padding:clamp(14px,3vw,48px) 10px;border:2px solid var(--border);background:var(--panel);animation:swapIn .32s ease-out var(--delay) backwards}
+.swap-card strong,.swap-version span,.swap-version b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.swap-art{color:var(--green-ink);display:grid;place-items:center;width:clamp(46px,7vw,94px);aspect-ratio:1}
+.swap-art :is(img,.icon){width:100%;height:100%;object-fit:contain}
+.swap-version{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:clamp(11px,.95vw,15px);gap:7px;max-width:100%;min-width:0}
+.swap-version .icon{rotate:90deg;color:var(--brown);animation:swapArrow 1.1s ease-in-out infinite alternate}
+.swap-version b{color:var(--green-ink);animation:swapIn .35s ease-out calc(.52s + var(--delay)) backwards}
+[data-style=immersive] .swap-card{border-radius:18px}
+@keyframes swapIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+@keyframes swapArrow{to{translate:0 4px}}
+.app .report-panel{max-height:max(240px,calc(100dvh - 465px));overscroll-behavior:contain;scrollbar-gutter:stable;overflow:auto;padding-top:0}
+.report-header{position:sticky;top:0;z-index:1;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:10px;border-bottom:1px solid var(--border)}
+.report-header h3{margin:0}
+.app .workspace .report-panel.expanded{
+ position:fixed;inset:4dvh 4vw;max-height:none;z-index:80;background:var(--panel);
+ margin:0;box-shadow:0 0 0 100vmax #050510a8;border:2px solid var(--border);animation:reportIn .18s ease-out
+}
+@keyframes reportIn{from{opacity:.75;translate:0 10px}to{opacity:1;translate:0 0}}
+.report-panel.expanded .report-info strong{font-size:15px}
+.report-panel.expanded .report-row{font-size:14px;padding-block:10px}
+@media(max-width:630px){
+ .swap-card:not(:first-child){display:none}
+ .app .workspace .report-panel.expanded{inset:2dvh 2vw;padding-inline:8px}
+ .report-header h3{font-size:13px}
+ .report-panel.expanded .report-row{flex-wrap:wrap}
+ .report-panel.expanded .report-info{flex-basis:80%}
+}
+@media(max-height:620px){
+ .swap-card{padding:6px;gap:4px}
+ .swap-art{width:36px}
+ .swap-version{gap:3px}
+ .conversion .progress-card{padding:10px}
+ .swap-stage{padding:4px}
+}

@@ -33,7 +33,7 @@ See [development and packaging](docs/development.md) for the source layout and c
 
 Open **Settings → Themes**. Each design works in light and dark mode.
 
-- **Classic** uses a Hotwire-inspired sidebar, pink and violet outlines, pixel controls and Monocraft type. Wide file lists use two columns. Search moves to the header on desktop.
+- **Classic** uses a Hotwire-inspired sidebar, pink and violet outlines, pixel controls and Monocraft type. Wide file lists use two columns. Classic reads mod names, versions and icons locally from JAR files when available. Select a mod row to remove it, or focus it and press Delete. Search moves to the header on desktop.
 - **OneConfig** uses a charcoal workspace in dark mode, blue category cards, a desktop sidebar, [Nunito](https://github.com/googlefonts/nunito) ([license](web/fonts/Nunito-OFL.txt)) and [Lucide](https://lucide.dev/) icons ([license](web/LUCIDE-LICENSE.txt)).
 - **Mod Menu** uses embossed gray controls over an original, slowly moving block landscape.
 - **Custom** lets you mix controls, font, icons, cursor, background and motion. Pick starting colors or set primary, accent and background tint with color controls or hex values. Save theme keeps the design in this browser. Choose Edit custom to revise it.
@@ -43,6 +43,10 @@ The Experience section can disable themed cursors and animations across all desi
 Sound effects are optional. Enable them, adjust the volume and use **Test** to preview the completion chime. Enable **Auto-download ZIP** to start a download when conversion finds compatible files. You still choose when to convert. If your browser blocks the download, use the download button on the results page.
 
 Settings are saved in this browser. **Reset settings** restores Classic in dark mode with sound and automatic downloads off.
+
+## Conversion and reports
+
+During conversion, the preview cycles through selected files. It shows the Minecraft target until a release match is available. The final report lists verified results. Scroll inside the report or choose **Expand** for a larger view. Use Escape or **Collapse** to return.
 
 ## Working with larger packs
 
