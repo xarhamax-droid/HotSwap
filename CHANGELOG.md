@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.6
+
+- Restore Lucide category icons and the selection check in OneConfig while keeping the vector Modrinth mark.
+
 ## 1.1.5
 
 - OneConfig now uses a smooth, scalable Modrinth logo in the footer.

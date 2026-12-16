@@ -42,20 +42,15 @@ html[data-theme=oneconfig] .category strong{
  display:flex;align-items:center;justify-content:center;width:100%;background:var(--bar);color:#f6f7ff;
  font-size:clamp(14px,1.05vw,19px);font-weight:600;line-height:1.1;height:clamp(32px,4.3vh,46px)
 }
-html[data-theme=oneconfig] .category .check,html[data-theme=oneconfig] .category>.icon{display:none}
-html[data-theme=oneconfig] .category:after{
- content:"";position:absolute;right:clamp(7px,1vw,18px);top:clamp(7px,1.5vh,18px);width:8px;height:8px;
- background:#535660;box-shadow:0 0 0 4px #85869636;border-radius:50%;transition:.22s
+html[data-theme=oneconfig] .category>.icon{
+ display:block;width:clamp(36px,5.6vh,56px);height:auto;aspect-ratio:1;color:var(--side-text)
 }
-html[data-theme=oneconfig] .category.selected:after{background:#2b4bff;box-shadow:0 0 0 4px #2b4bff44,0 0 13px 2px #2b4bff8a}
-html[data-theme=oneconfig] .category:before{
- content:"";width:clamp(40px,6.4vh,68px);aspect-ratio:1;background:center/contain no-repeat;
- filter:drop-shadow(0 5px 12px #0004);transition:transform .24s cubic-bezier(.2,.85,.3,1.4)
+html[data-theme=oneconfig] .category>.icon .lucide{stroke-width:1.7}
+html[data-theme=oneconfig] .category:is(.selected,:hover)>.icon{color:var(--ink)}
+html[data-theme=oneconfig] .category .check{
+ display:grid;right:10px;top:10px;width:20px;height:20px;background:var(--blue);color:white;box-shadow:0 0 12px #2b4bff70
 }
-html[data-theme=oneconfig] .category[data-category=mods]:before{background-image:url(../icons/mods.svg)}
-html[data-theme=oneconfig] .category[data-category=resourcepacks]:before{background-image:url(../icons/packs.svg)}
-html[data-theme=oneconfig] .category[data-category=shaders]:before{background-image:url(../icons/shaders.svg)}
-html[data-theme=oneconfig]:not(.still) .category:hover:before{transform:scale(1.12)}
+html[data-theme=oneconfig] .category .check .icon{width:100%;height:100%}
 html[data-theme=oneconfig] .category:hover strong{background:#4764ff}
 html[data-theme=oneconfig] .app :is(.selection,.dropzone,.stat,.progress-card,.report-panel){background:var(--side);border-color:var(--line)}
 html[data-theme=oneconfig] .app .dropzone.drag{border-color:var(--blue);background:var(--grass)}
@@ -127,13 +122,13 @@ html[data-theme=oneconfig] .app select:focus{border-color:var(--blue)}
  html[data-theme=oneconfig] .selection .btn{min-height:32px;padding-block:5px}
 }
 @media(max-width:969px),(max-height:589px){
- html[data-theme=oneconfig] .category:before{width:32px}
+ html[data-theme=oneconfig] .category>.icon{width:32px}
  html[data-theme=oneconfig] .category strong{height:28px;font-size:12px}
- html[data-theme=oneconfig] .category:after{width:5px;height:5px;box-shadow:0 0 0 2px #85869636}
+ html[data-theme=oneconfig] .category .check{width:15px;height:15px;top:4px;right:4px}
 }
 @media(max-width:480px){
  html[data-theme=oneconfig] .category strong{font-size:10px;height:24px}
- html[data-theme=oneconfig] .category:before{width:24px}
+ html[data-theme=oneconfig] .category>.icon{width:24px}
 }
 
 html[data-theme=oneconfig] .oc-nav button{font-family:var(--ui-font)}
