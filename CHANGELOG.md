@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.1
+
+- Reworked OneConfig with a charcoal workspace, blue card labels, category illustrations and a desktop sidebar. Compact screens keep the top navigation.
+
 ## 1.1.0
 
 - Keep separate selections for mods, packs and shaders. Clear a selection with undo and manage instances from their menus.
