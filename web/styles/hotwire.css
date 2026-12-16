@@ -208,3 +208,43 @@ html[data-theme=classic]:not(.still) #sparkles>g>g:nth-child(5n){animation-delay
  .conversion .progress-card{padding:10px}
  .swap-stage{padding:4px}
 }
+
+/* Adapt the shared mod list to each design without changing the scroll geometry. */
+.filelist[data-columns="2"] .mod-row{width:calc(50% - 6px)}
+.filelist .file.mod-row{height:calc(var(--file-height) - 4px);padding:0;border:1px solid var(--border);overflow:hidden}
+html[data-theme=classic] .filelist .file.mod-row{border-width:2px}
+.mod-art{min-width:0;flex-shrink:0}
+.mod-art img{object-fit:contain}
+.mod-entry:focus-visible{outline:2px solid var(--ring)}
+html:not([data-theme=classic]) .app .selection .filelist:has(.mod-row){max-height:none;min-height:54px}
+html:not([data-theme=classic]) .workspace:has(.mod-row) .hero{display:none}
+html[data-style=immersive] .mod-row{border-radius:12px}
+html[data-style=immersive] .mod-row .mod-art{padding:5px;background:transparent}
+html[data-style=immersive] .mod-art img{border-radius:8px;image-rendering:auto}
+html[data-font=rounded] .mod-title{font-weight:800}
+html[data-font=rounded] .mod-copy{font-size:clamp(14px,1vw,19px)}
+html[data-theme=oneconfig] .file-space .mod-row{background:var(--panel);border-color:var(--line)}
+html[data-theme=oneconfig] .mod-version{color:var(--green-ink);font-weight:600}
+html[data-theme=oneconfig] .file-space .mod-row:is(:hover,:focus-within){border-color:var(--blue);background:var(--grass)}
+html[data-theme=modmenu] .file-space .mod-row{background:var(--panel3);border:2px solid #151515;box-shadow:inset 2px 2px #fff3,inset -2px -2px #0004}
+html[data-theme=modmenu] .mod-art{background:#0003;padding:3px}
+html[data-theme=modmenu] .file-space .mod-row:is(:hover,:focus-within){border-color:var(--green)}
+html[data-theme=custom] .file-space .mod-row:is(:hover,:focus-within){border-color:var(--green);background:var(--grass)}
+.report-art{display:grid;place-items:center;flex:none;width:44px;height:44px;background:var(--panel3);color:var(--green-ink);overflow:hidden}
+.report-art img{width:100%;height:100%;object-fit:contain}
+[data-style=immersive] .report-art{border-radius:10px}
+.report-panel .report-row .report-info strong{font-size:14px}
+.report-panel .report-row .report-info .report-file{font-size:12px;overflow-wrap:anywhere}
+@media(min-width:900px){
+ html:not([data-theme=classic]) .app .workspace:has(.mod-row) .category{min-height:68px}
+ html[data-theme=oneconfig] .app .workspace:has(.mod-row) .category>.icon{width:28px}
+ html[data-theme=oneconfig] .app .workspace:has(.mod-row) .category strong{height:26px;font-size:13px}
+ html[data-theme=oneconfig] .app .workspace:has(.mod-row) .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:not([data-theme=classic]) .workspace:has(.mod-row) .steps{row-gap:12px}
+ html:not([data-theme=classic]) .workspace:has(.mod-row) .dropzone{padding:6px;gap:6px}
+}
+@media(max-width:630px){
+ .report-panel .report-row{display:grid;grid-template-columns:36px minmax(0,1fr)}
+ .report-art{width:36px;height:36px}
+ .report-row .status-pill{grid-column:2;justify-self:start}
+}

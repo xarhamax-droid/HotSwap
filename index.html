@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="web/styles/animations.css?v=c3dbbaf1be7e">
 <link rel="stylesheet" href="web/styles/responsive.css?v=3e5d2625493d">
 <link rel="stylesheet" href="web/styles/oneconfig.css?v=71e324ee7c61">
-<link rel="stylesheet" href="web/styles/hotwire.css?v=f38added944d">
+<link rel="stylesheet" href="web/styles/hotwire.css?v=f35f9d99f470">
 <link rel="icon" href="web/logo.svg">
 </head>
 <body>
@@ -559,7 +559,7 @@
       <button data-action="rail-settings" data-section-link="conversion">${ico('settings')}Options</button>
     </nav>`;
   }
-  // Preview only the rows in view. All metadata and artwork stay in this tab.
+  // Read embedded metadata first. Only missing artwork needs a remote lookup.
   const previews=new WeakMap(),previewQueue=[];
   let previewWorkers=0;
   function previewFallback(file){
@@ -568,16 +568,16 @@
     const title=(version?stem.slice(0,version.index):stem).replace(/[-_]+/g,' ').trim();
     return {title:title||stem||file.name,version:version?.[1]||''};
   }
-  async function readPreview(file){
-    const fallback=previewFallback(file);
+  async function readPreview(file,name){
+    const fallback=previewFallback({name});
     if(!window.JSZip||file.size>128*1024*1024)return fallback;
     const zip=await JSZip.loadAsync(file);
-    const jar=/\.jar$/i.test(file.name);
+    const jar=/\.jar$/i.test(name);
     const meta=jar?await manifest(file,'mods',zip).catch(()=>null):null;
     const clean=v=>typeof v==='string'&&!v.includes('${')?v.trim().slice(0,160):'';
     const title=clean(meta?.title)||clean(meta?.id)||fallback.title;
     const version=clean(meta?.version)||fallback.version;
-    const preview={title,version};
+    const preview={title,version,modId:clean(meta?.id)};
     const icon=meta?.icon;
     const icons=icon&&typeof icon==='object'
       ?Object.keys(icon).sort((a,b)=>Math.abs(Number(a)-128)-Math.abs(Number(b)-128)).map(k=>icon[k]):[icon];
@@ -599,20 +599,89 @@
     }catch{/* Keep the name even if an icon is missing or unreadable. */}
     return preview;
   }
+  function localPreview(file,name=file.name){
+    if(!previews.has(file))previews.set(file,readPreview(file,name).catch(()=>previewFallback({name})));
+    return previews.get(file);
+  }
+  function projectIcon(project){
+    try{
+      const url=new URL(project.icon_url);
+      return url.origin==='https://cdn.modrinth.com'?url.href:'';
+    }catch{return ''}
+  }
+  function setArtwork(container,src){
+    if(!container||!src||container.querySelector('img')?.src===src)return;
+    const image=new Image();
+    image.alt='';image.referrerPolicy='no-referrer';
+    image.onload=()=>{if(container.isConnected)container.replaceChildren(image)};
+    image.src=src;
+  }
+  // Batch only missing artwork from visible JARs. Never send the file itself.
+  const artworkQueue=[],artworkRequests=new WeakMap(),fileHashes=new WeakMap();
+  let lookingUpArt=false;
+  function fileHash(file){
+    if(!fileHashes.has(file))fileHashes.set(file,file.arrayBuffer().then(data=>digest('SHA-1',data)));
+    return fileHashes.get(file);
+  }
+  function lookupArtwork(file,info){
+    if(info.src||!file.name.toLowerCase().endsWith('.jar'))return Promise.resolve(info);
+    if(!artworkRequests.has(file)){
+      artworkRequests.set(file,new Promise(resolve=>artworkQueue.push({file,info,resolve})));
+      if(!lookingUpArt){lookingUpArt=true;setTimeout(fetchArtwork,120)}
+    }
+    return artworkRequests.get(file);
+  }
+  async function fetchArtwork(){
+    const batch=artworkQueue.splice(0,40);
+    const request={signal:AbortSignal.timeout(12000)};
+    try{
+      await pool(batch,2,async entry=>{
+        if(entry.file.size<=128*1024*1024)entry.hash=await fileHash(entry.file).catch(()=>null);
+      });
+      const hashes=[...new Set(batch.map(e=>e.hash).filter(Boolean))];
+      const matches=hashes.length?await fetchJson(request,API+'/version_files',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hashes,algorithm:'sha1'})
+      }).catch(()=>null):null;
+      for(const e of batch){
+        e.match=matches?.[e.hash];
+        e.key=e.match?.project_id||e.info.modId;
+      }
+      const keys=[...new Set(batch.map(e=>e.key).filter(k=>typeof k==='string'&&/^[\w.-]{1,64}$/.test(k)))];
+      if(!keys.length)return;
+      const projects=await fetchJson(request,API+'/projects?ids='+encodeURIComponent(JSON.stringify(keys)));
+      if(!Array.isArray(projects))return;
+      for(const e of batch){
+        if(!e.key)continue;
+        const project=projects.find(p=>p.project_type==='mod'&&(e.match?p.id===e.key:
+          normalizeId(p.slug)===normalizeId(e.key)&&normalizeId(p.title)===normalizeId(e.info.title)));
+        if(!project)continue;
+        e.info.remote=projectIcon(project);
+        e.info.title=project.title||e.info.title;
+        e.info.version=e.match?.version_number||e.info.version;
+      }
+    }catch{/* Matching and conversion work independently of preview artwork. */}
+    finally{
+      for(const e of batch)e.resolve(e.info);
+      if(artworkQueue.length)setTimeout(fetchArtwork,120);
+      else lookingUpArt=false;
+    }
+  }
+  function fillPreview(row,data){
+    if(!row.isConnected)return;
+    row.querySelector('.mod-title').textContent=data.title;
+    row.querySelector('.mod-version').textContent=data.version;
+    setArtwork(row.querySelector('.mod-art'),data.src||data.remote);
+  }
+
   function drainPreviews(){
     while(previewWorkers<3&&previewQueue.length){
       const {row,file}=previewQueue.shift();
       if(!row.isConnected)continue;
       previewWorkers++;
-      if(!previews.has(file))previews.set(file,readPreview(file).catch(()=>previewFallback(file)));
-      previews.get(file).then(data=>{
+      localPreview(file).then(data=>{
         if(!row.isConnected)return;
-        row.querySelector('.mod-title').textContent=data.title;
-        row.querySelector('.mod-version').textContent=data.version;
-        if(data.src){
-          const img=new Image();img.alt='';img.src=data.src;
-          row.querySelector('.mod-art').replaceChildren(img);
-        }
+        fillPreview(row,data);
+        if(!data.src)lookupArtwork(file,data).then(info=>fillPreview(row,info));
       }).finally(()=>{previewWorkers--;drainPreviews()});
     }
   }
@@ -649,8 +718,8 @@
 
   function sizeList(list){
     const classic=document.documentElement.dataset.theme==='classic';
-    const cols=classic&&list.clientWidth>=760?2:1;
-    const height=classic&&current().category==='mods'?(list.clientWidth<600?50:Math.max(58,Math.min(76,Math.round(innerWidth*.038)))):classic&&list.clientWidth>=600?58:38;
+    const cols=(classic||current().category==="mods")&&list.clientWidth>=760?2:1;
+    const height=current().category==='mods'?(list.clientWidth<600?50:Math.max(58,Math.min(76,Math.round(innerWidth*.038)))):classic&&list.clientWidth>=600?58:38;
     const space=list.firstElementChild;
     if(list.cols!==cols||list.rowHeight!==height){
       const index=Math.floor(list.scrollTop/(list.rowHeight||38))*(list.cols||1);
@@ -675,7 +744,7 @@
     if(!visible)return;
     sizeList(list);
     const {cols,rowHeight:ROW}=list;
-    const rich=document.documentElement.dataset.theme==='classic'&&current().category==='mods';
+    const rich=current().category==='mods';
     const first=Math.max(0,Math.floor(list.scrollTop/ROW)-4)*cols;
 
     const last=Math.min(visible.length,first+(Math.ceil(list.clientHeight/ROW)+9)*cols);
@@ -736,11 +805,14 @@
       output.textContent=list.matchesList.length?list.matchesList.length+' of '+x.inputs.length:'No matches';
       return;
     }
-    const matches=x.results.filter(r=>!(success(r)&&x.issuesOnly)&&[r.inputName,r.reason,r.targetName,r.status].join(' ').toLowerCase().includes(query));
+    const matches=x.results.filter(r=>!(success(r)&&x.issuesOnly)&&[r.title,r.inputName,r.reason,r.targetName,r.status].join(' ').toLowerCase().includes(query));
     if(reset)x.page=0;
     const pages=Math.max(1,Math.ceil(matches.length/25));
     x.page=Math.max(0,Math.min(x.page||0,pages-1));
-    app.querySelector('.report-rows').innerHTML=matches.slice(x.page*25,x.page*25+25).map(reportRow).join('');
+    const rows=matches.slice(x.page*25,x.page*25+25);
+    const body=app.querySelector('.report-rows');
+    body.innerHTML=rows.map(reportRow).join('');
+    body.querySelectorAll('.report-art').forEach((slot,i)=>setArtwork(slot,rows[i].icon));
     output.textContent=matches.length?matches.length+' of '+x.results.length:'No matches';
     const nav=app.querySelector('.report-nav');
     nav.hidden=pages===1;
@@ -749,8 +821,9 @@
   }
 
   function reportRow(r){return `<div class="report-row" data-status="${esc(r.status)}">
-        ${ico(r.status==='downloaded'||r.status==='copied'?'checkcircle':r.status==='unavailable'?'minus':'alert','sm')}
-        <div class="report-info"><strong>${esc(r.inputName)}</strong>
+        <span class="report-art" aria-hidden="true">${ico(CATS[current().category].icon,'lg')}</span>
+        <div class="report-info"><strong>${esc(r.title||r.inputName)}</strong>
+          ${r.title?`<span class="report-file">${esc(r.inputName)}</span>`:''}
           <span>${esc(r.reason)}</span>
           ${r.targetName?`<span>Target: ${esc(r.targetName)}</span>`:''}
           ${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">View official Modrinth page ${ico('link','sm')}</a>`:''}
@@ -797,7 +870,7 @@
       <header class="topbar">
         <div class="topline">
           <div class="brand"><div class="brand-logo" aria-hidden="true"><img src="web/logo.svg" alt="" width="46" height="46">
-          </div><div><div class="brand-name">Hotswap<span class="hw-version">v1.1.10</span></div><span class="hw-tag">Switch versions. Keep playing.</span></div></div>
+          </div><div><div class="brand-name">Hotswap<span class="hw-version">v1.1.11</span></div><span class="hw-tag">Switch versions. Keep playing.</span></div></div>
           <div class="utilities"><button class="round-action" data-action="settings" aria-label="Settings" aria-haspopup="dialog" title="Settings">${ico('settings','lg')}</button></div>
         </div>
 
@@ -823,7 +896,7 @@
       <footer class="foot"><a href="https://modrinth.com/" target="_blank" rel="noopener noreferrer"><svg class="modrinth" aria-hidden="true" width="20" height="20" viewBox="0 0 40 40" shape-rendering="crispEdges"><path fill="var(--brown)" d="M16 0h8v1H16ZM13 1h14v1H13ZM10 2h19v1H10ZM9 3h22v1H9ZM7 4h8v1H7ZM25 4h8v1H25ZM6 5h6v1H6ZM28 5h6v1H28ZM5 6h6v1H5ZM29 6h6v1H29ZM4 7h5v1H4ZM30 7h6v1H30ZM4 8h4v1H4ZM24 8h2v1H24ZM32 8h4v1H32ZM3 9h4v1H3ZM23 9h5v1H23ZM32 9h5v1H32ZM2 10h5v1H2ZM23 10h6v1H23ZM33 10h5v1H33ZM2 11h4v1H2ZM24 11h6v1H24ZM34 11h4v1H34ZM1 12h4v1H1ZM26 12h5v1H26ZM34 12h4v1H34ZM1 13h4v1H1ZM27 13h4v1H27ZM35 13h4v1H35ZM1 14h4v1H1ZM28 14h4v1H28ZM34 14h5v1H34ZM0 15h4v1H0ZM28 15h11v1H28ZM0 16h4v1H0ZM29 16h11v1H29ZM0 17h3v1H0ZM29 17h11v1H29ZM29 18h4v1H29ZM36 18h4v1H36ZM29 19h4v1H29ZM36 19h4v1H36ZM30 20h3v1H30ZM36 20h4v1H36ZM29 21h4v1H29ZM36 21h4v1H36ZM29 22h4v1H29ZM36 22h4v1H36ZM29 23h4v1H29ZM36 23h4v1H36ZM28 24h4v1H28ZM37 24h3v1H37ZM28 25h4v1H28ZM27 26h4v1H27ZM26 27h5v1H26ZM25 28h5v1H25ZM24 29h5v1H24ZM25 30h3v1H25ZM25 31h1v1H25Z"/><path fill="var(--green)" d="M16 7h5v1H16ZM14 8h6v1H14ZM12 9h8v1H12ZM11 10h8v1H11ZM10 11h6v1H10ZM9 12h5v1H9ZM8 13h5v1H8ZM21 13h1v1H21ZM8 14h4v1H8ZM17 14h6v1H17ZM8 15h4v1H8ZM16 15h7v1H16ZM7 16h4v1H7ZM15 16h7v1H15ZM7 17h4v1H7ZM14 17h6v1H14ZM7 18h4v1H7ZM14 18h4v1H14ZM7 19h3v1H7ZM14 19h4v1H14ZM7 20h4v1H7ZM14 20h4v1H14ZM23 20h3v1H23ZM0 21h3v1H0ZM7 21h4v1H7ZM14 21h5v1H14ZM22 21h5v1H22ZM0 22h4v1H0ZM7 22h4v1H7ZM12 22h14v1H12ZM0 23h4v1H0ZM7 23h18v1H7ZM1 24h3v1H1ZM8 24h8v1H8ZM17 24h7v1H17ZM1 25h3v1H1ZM7 25h7v1H7ZM18 25h4v1H18ZM1 26h4v1H1ZM6 26h7v1H6ZM1 27h13v1H1ZM35 27h1v1H35ZM2 28h7v1H2ZM10 28h5v1H10ZM34 28h4v1H34ZM2 29h6v1H2ZM11 29h8v1H11ZM33 29h5v1H33ZM3 30h4v1H3ZM12 30h9v1H12ZM33 30h4v1H33ZM3 31h5v1H3ZM14 31h7v1H14ZM32 31h4v1H32ZM4 32h5v1H4ZM16 32h6v1H16ZM31 32h5v1H31ZM5 33h5v1H5ZM29 33h6v1H29ZM6 34h6v1H6ZM28 34h6v1H28ZM7 35h8v1H7ZM25 35h8v1H25ZM9 36h22v1H9ZM10 37h20v1H10ZM13 38h14v1H13ZM16 39h8v1H16Z"/></svg><svg class="modrinth-hd" aria-hidden="true" width="22" height="22" viewBox="0 0 512 514" xmlns="http://www.w3.org/2000/svg">
   <path fill-rule="evenodd" clip-rule="evenodd" d="M503.16 323.56C514.55 281.47 515.32 235.91 503.2 190.76C466.57 54.2299 326.04 -26.8001 189.33 9.77991C83.8101 38.0199 11.3899 128.07 0.689941 230.47H43.99C54.29 147.33 113.74 74.7298 199.75 51.7098C306.05 23.2598 415.13 80.6699 453.17 181.38L411.03 192.65C391.64 145.8 352.57 111.45 306.3 96.8198L298.56 140.66C335.09 154.13 364.72 184.5 375.56 224.91C391.36 283.8 361.94 344.14 308.56 369.17L320.09 412.16C390.25 383.21 432.4 310.3 422.43 235.14L464.41 223.91C468.91 252.62 467.35 281.16 460.55 308.07L503.16 323.56Z" fill="currentColor"/>
   <path d="M321.99 504.22C185.27 540.8 44.7501 459.77 8.11011 323.24C3.84011 307.31 1.17 291.33 0 275.46H43.27C44.36 287.37 46.4699 299.35 49.6799 311.29C53.0399 323.8 57.45 335.75 62.79 347.07L101.38 323.92C98.1299 316.42 95.39 308.6 93.21 300.47C69.17 210.87 122.41 118.77 212.13 94.7601C229.13 90.2101 246.23 88.4401 262.93 89.1501L255.19 133C244.73 133.05 234.11 134.42 223.53 137.25C157.31 154.98 118.01 222.95 135.75 289.09C136.85 293.16 138.13 297.13 139.59 300.99L188.94 271.38L174.07 231.95L220.67 184.08L279.57 171.39L296.62 192.38L269.47 219.88L245.79 227.33L228.87 244.72L237.16 267.79C237.16 267.79 253.95 285.63 253.98 285.64L277.7 279.33L294.58 260.79L331.44 249.12L342.42 273.82L304.39 320.45L240.66 340.63L212.08 308.81L162.26 338.7C187.8 367.78 226.2 383.93 266.01 380.56L277.54 423.55C218.13 431.41 160.1 406.82 124.05 361.64L85.6399 384.68C136.25 451.17 223.84 484.11 309.61 461.16C371.35 444.64 419.4 402.56 445.42 349.38L488.06 364.88C457.17 431.16 398.22 483.82 321.99 504.22Z" fill="currentColor"/>
-</svg> Powered by Modrinth</a><span>v1.1.10</span></footer>`;
+</svg> Powered by Modrinth</a><span>v1.1.11</span></footer>`;
     filterList(x);
     clearInterval(showcaseTimer);
     if(x.status==='running')showConversions(processing.get(x.id));
@@ -1068,7 +1141,7 @@
   async function identifyBatch(items,x,seen,retained){
     await pool(items,3,async item=>{
       if(x.signal.aborted)return;
-      try{item.hash=await digest('SHA-1',await item.blob.arrayBuffer())}
+      try{item.hash=await fileHash(item.blob)}
       catch(e){item.hashError=e}
     });
     for(const item of items)if(item.hash){if(seen.has(item.hash))item.skip=true;else seen.add(item.hash)}
@@ -1150,6 +1223,10 @@
   async function processOne(item,x){
     const result={inputName:item.origin,status:'failed',reason:'',targetName:'',url:null,blob:null};
     try{
+      if(x.category==='mods'){
+        const local=await localPreview(item.blob,item.name);
+        result.title=local.title;result.icon=local.src||local.remote;
+      }
       if(item.hashError)throw item.hashError;
       const source=item.source===undefined?await fetchJson(x,API+'/version_file/'+item.hash+'?algorithm=sha1'):item.source;
       const fallback=source?null:await fallbackProject(item,x,result);
@@ -1166,6 +1243,12 @@
         result.status='unidentified';result.reason=`Modrinth identifies this as ${project.project_type}, not ${CATS[x.category].label.toLowerCase()}.`;return result;
       }
       result.projectId=project.id;
+      result.title=project.title||result.title;
+      result.icon=result.icon||projectIcon(project);
+      if(item.preview){
+        item.preview.icon=result.icon;item.preview.project=project.id;
+        if(x.shownFiles.has(item.blob))x.shownProjects.add(project.id);
+      }
       if(item.preview){item.preview.title=project.title;item.preview.from=source?.version_number}
       if(validVersion(source,x)){
         if(item.preview)item.preview.to=source.version_number;
@@ -1211,43 +1294,56 @@
   function showConversions(job){
     const stage=app.querySelector('.swap-stage');
     if(!stage||!job)return;
-    let step=0;
+    const seen=job.shownFiles,projects=job.shownProjects;
     function display(){
       if(!stage.isConnected||processing.get(active)!==job)return;
-      const files=job.examples.length?job.examples:job.inputs.slice(0,12).map(file=>({file,name:file.name}));
+      const files=job.examples;
       if(!files.length)return;
-      const count=Math.min(files.length,matchMedia("(max-width:630px)").matches?1:3);
-      const cards=[];
-      for(let i=0;i<count;i++){
-        const entry=files[(step+i)%files.length],info=previewFallback({name:entry.name});
+      const limit=matchMedia('(max-width:630px)').matches?1:3;
+      const next=[];
+      function selectNew(){
+        for(const entry of files){
+          if(entry.skip||seen.has(entry.file)||entry.project&&projects.has(entry.project))continue;
+          seen.add(entry.file);
+          if(entry.project)projects.add(entry.project);
+          next.push(entry);
+          if(next.length===limit)break;
+        }
+      }
+      selectNew();
+      if(!next.length){
+        seen.clear();projects.clear();
+        selectNew();
+      }
+      if(!next.length)return;
+      const cards=next.map((entry,i)=>{
+        const info=previewFallback({name:entry.name});
         const card=document.createElement('div');
         card.className='swap-card';
         card.style.setProperty('--delay',i*140+'ms');
         card.innerHTML=`<span class="swap-art">${ico(CATS[job.category].icon,'xl')}</span>
           <strong></strong><div class="swap-version"><span></span>${ico('arrow','sm')}<b></b></div>`;
-        const update=meta=>{
+        let meta=info;
+        card.update=()=>{
           card.querySelector('strong').textContent=entry.title||meta.title;
           card.querySelector('.swap-version span').textContent=entry.from||meta.version||'Current';
           card.querySelector('b').textContent=entry.to||'MC '+job.target;
-          if(meta.src){
-            const img=new Image();img.src=meta.src;img.alt='';
-            card.querySelector('.swap-art').replaceChildren(img);
-          }
+          setArtwork(card.querySelector('.swap-art'),meta.src||entry.icon||meta.remote);
         };
-        update(info);
-        previews.get(entry.file)?.then(update);
-        cards.push(card);
-      }
+        card.update();
+        if(job.category==='mods')localPreview(entry.file,entry.name).then(data=>{meta=data;card.update()});
+        return card;
+      });
       stage.replaceChildren(...cards);
-      step=(step+count)%files.length;
     }
-    job.refreshPreview=display;
+    job.refreshPreview=()=>{if(stage.isConnected)for(const card of stage.children)card.update()};
     display();
     showcaseTimer=setInterval(()=>{
       if(!stage.isConnected||processing.get(active)!==job){clearInterval(showcaseTimer);return}
       if(!document.hidden&&!document.documentElement.classList.contains('still'))display();
-    },2400);
+    },3200);
   }
+
   function setupReport(panel){
     const toggle=panel.querySelector('[data-expand]');
     let timer;
@@ -1331,14 +1427,15 @@
   async function startConversion(x,retry=false){
     if(x.saveBusy||x.status!==(retry?'results':'setup'))return;
     const controller=new AbortController();
-    const job={...x,examples:[],controller,signal:controller.signal,cache:new Map(),previous:x.status,
+    const job={...x,examples:x.inputs.map(file=>({file,name:file.name})),shownFiles:new Set(),shownProjects:new Set(),controller,signal:controller.signal,cache:new Map(),previous:x.status,
       text:'Reading files…',progress:0,estimate:'Checking file sizes…',channel:releaseChannel};
     const auto=prefs.download;
     const kept=retry?x.results.filter(success):[];
     processing.set(x.id,job);x.status='running';x.query='';x.issuesOnly=false;render();
     try{
       const {items,early}=await prepareFiles(job);
-      job.examples=items.slice(0,12).map(item=>item.preview={file:item.blob,name:item.name});
+      const originals=new Map(job.examples.map(entry=>[entry.file,entry]));
+      job.examples=items.map(item=>item.preview=originals.get(item.blob)||{file:item.blob,name:item.name});
       stopIfCancelled(job);
       const seen=new Set(),retained=new Set(kept.map(r=>r.inputHash));
       const plans=[],results=[...kept,...early];
@@ -1349,6 +1446,7 @@
         const batch=items.slice(offset,offset+50);
         progress(job,'Matching files '+(offset+1)+'–'+(offset+batch.length)+' of '+items.length,45*offset/items.length);
         await identifyBatch(batch,job,seen,retained);
+        for(const item of batch)if(item.skip||retained.has(item.hash))item.preview.skip=true;
         const unique=batch.filter(item=>!item.skip&&!retained.has(item.hash));
         skipped+=batch.filter(item=>item.skip).length;
         await pool(unique,4,async item=>{
@@ -1364,7 +1462,7 @@
       job.estimate='Estimated download: '+(plans.some(r=>!r.size)?(bytes?niceSize(bytes)+' + unknown':'Unknown'):niceSize(bytes));
       let completed=0;
       progress(job,'Downloading '+plans.length+' files',45);
-      if(plans.length&&!document.documentElement.classList.contains('still'))job.refreshPreview?.();
+      job.refreshPreview?.();
       await pool(plans,4,async r=>{
         stopIfCancelled(job);
         const transfer=r.transfer;delete r.transfer;
@@ -1417,7 +1515,8 @@
       '========================================================'
     ];
     x.results.forEach((r,i)=>{lines.push(
-      `${i+1}. ${r.inputName}`,
+      `${i+1}. ${r.title||r.inputName}`,
+      r.title?`   Input: ${r.inputName}`:null,
       `   Status: ${r.status.toUpperCase()}`,
       `   Details: ${r.reason}`,
       r.targetName?`   Target file: ${r.targetName}`:'',

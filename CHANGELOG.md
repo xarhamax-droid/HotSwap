@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.1.11
+
+- Show mod artwork, names, versions and filenames in every theme. Look up missing icons on Modrinth.
+- Include icons and searchable mod names in the conversion report and names in the text export.
+- Cycle through the full selection before repeating mods in the conversion animation.
+
 ## 1.1.10
 
 - Expand the report when scrolling, with keyboard and touch support. Conversion now cycles through the selected files and shows matched release versions.

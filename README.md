@@ -23,7 +23,7 @@ Extract the entire web ZIP and open `index.html` in a modern browser. Keep the `
 
 ## Privacy and credits
 
-Matching sends file hashes, project identifiers and target versions to Modrinth. Fallback searches may include filename or metadata hints. The browser reads original files locally.
+When a visible JAR has no readable embedded icon, Hotswap checks Modrinth using its file hash and, if needed, its declared mod ID. This can happen before you press Convert. Matching sends file hashes, project identifiers and target versions to Modrinth. Fallback searches may include filename or metadata hints. The browser reads original files locally.
 
 Hotswap is an independent community project. Thanks to [Modrinth](https://modrinth.com/), [JSZip](https://stuk.github.io/jszip/) and [Monocraft](https://github.com/IdreesInc/Monocraft) by Idrees Hassan ([font license](web/fonts/OFL.txt)).
 
@@ -33,7 +33,7 @@ See [development and packaging](docs/development.md) for the source layout and c
 
 Open **Settings → Themes**. Each design works in light and dark mode.
 
-- **Classic** uses a Hotwire-inspired sidebar, pink and violet outlines, pixel controls and Monocraft type. Wide file lists use two columns. Classic reads mod names, versions and icons locally from JAR files when available. Select a mod row to remove it, or focus it and press Delete. Search moves to the header on desktop.
+- **Classic** uses a Hotwire-inspired sidebar, pink and violet outlines, pixel controls and Monocraft type. Search moves to the header on desktop.
 - **OneConfig** uses a charcoal workspace in dark mode, blue category cards, a desktop sidebar, [Nunito](https://github.com/googlefonts/nunito) ([license](web/fonts/Nunito-OFL.txt)) and [Lucide](https://lucide.dev/) icons ([license](web/LUCIDE-LICENSE.txt)).
 - **Mod Menu** uses embossed gray controls over an original, slowly moving block landscape.
 - **Custom** lets you mix controls, font, icons, cursor, background and motion. Pick starting colors or set primary, accent and background tint with color controls or hex values. Save theme keeps the design in this browser. Choose Edit custom to revise it.
@@ -46,7 +46,9 @@ Settings are saved in this browser. **Reset settings** restores Classic in dark 
 
 ## Conversion and reports
 
-During conversion, the preview cycles through selected files. It shows the Minecraft target until a release match is available. The final report lists verified results. Scroll inside the report or choose **Expand** for a larger view. Use Escape or **Collapse** to return.
+All four themes show mod icons, names, versions and filenames in two columns when space allows. Select a mod row to remove it or focus it and press Delete. Hotswap prefers embedded artwork and uses a placeholder when neither source has a matching icon. The on-screen report includes artwork and searchable names. The text report includes names and filenames.
+
+During conversion, the preview cycles through the full selection before repeating. It shows the Minecraft target until a release match is available. The final report lists verified results. Scroll inside the report or choose **Expand** for a larger view. Use Escape or **Collapse** to return.
 
 ## Working with larger packs
 
