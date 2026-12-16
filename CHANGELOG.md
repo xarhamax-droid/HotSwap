@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.8
+
+- Match the pointing hand to each theme’s arrow with a shared fill, outline and fingertip shape.
+
 ## 1.1.7
 
 - Use a solid background in both OneConfig modes.
