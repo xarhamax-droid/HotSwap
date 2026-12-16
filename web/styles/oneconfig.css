@@ -60,7 +60,7 @@ html[data-theme=oneconfig] .app select{background:var(--panel);border:2px solid 
 html[data-theme=oneconfig] .app select:focus{border-color:var(--blue)}
 [data-design=oneconfig] .mini{background:#11171c;color:#3554ff}
 @media(min-width:970px) and (min-height:590px){
- html[data-theme=oneconfig] body{padding:var(--inset) clamp(20px,5vw - 16px,96px);background:linear-gradient(#050710de,#150b0ed9),url(../panorama.svg) center/cover fixed;--inset:clamp(10px,calc(10vh - 60px),52px)}
+ html[data-theme=oneconfig] body{padding:var(--inset) clamp(20px,5vw - 16px,96px);--inset:clamp(10px,calc(10vh - 60px),52px)}
  html[data-theme=oneconfig] .app{
   display:grid;grid-template-columns:19% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
   height:calc(100dvh - 2 * var(--inset));min-height:0;border:2px solid var(--line);border-radius:24px;

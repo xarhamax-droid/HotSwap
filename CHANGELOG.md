@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.7
+
+- Use a solid background in both OneConfig modes.
+
 ## 1.1.6
 
 - Restore Lucide category icons and the selection check in OneConfig while keeping the vector Modrinth mark.
