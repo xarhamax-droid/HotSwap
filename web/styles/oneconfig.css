@@ -142,3 +142,7 @@ html[data-theme=oneconfig] .app .selection-label strong{font-weight:600}
 @media(max-width:969px){
  html[data-theme=oneconfig] .app:has(.filelist){height:calc(100dvh - 2px);min-height:calc(100dvh - 2px)}
 }
+
+.modrinth-hd{display:none}
+html[data-theme=oneconfig] .foot .modrinth{display:none}
+html[data-theme=oneconfig] .foot .modrinth-hd{display:block;shape-rendering:geometricPrecision}

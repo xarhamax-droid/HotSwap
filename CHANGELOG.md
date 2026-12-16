@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.5
+
+- OneConfig now uses a smooth, scalable Modrinth logo in the footer.
+
 ## 1.1.4
 
 - Clickable controls now use a pointing hand with a theme-colored cuff. Pixel and rounded styles keep their regular arrows elsewhere.
