@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.9
+
+- Classic now has pixel sparkles that twinkle and follow pointer movement at three depths. Disabling animations or using reduced motion keeps them still.
+
 ## 1.1.8
 
 - Match the pointing hand to each theme’s arrow with a shared fill, outline and fingertip shape.

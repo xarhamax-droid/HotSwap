@@ -3,7 +3,6 @@
 html[data-theme=classic]{
  --rail:#ede6f4;--active:#e6d7f2;--stripe:#aa3577;--edge-a:#8955bb;--edge-b:#c94083;
  --tile:#f9f5fc;--tile-end:#f4e8f1;--line:#c7b4d1;--bevel:#fff9;--tag:#15648a;--badge:#eaf8ff;
- --dust:radial-gradient(2px 2px at 20px 10px,#8e739c33 99%,transparent 100%),radial-gradient(1px 1px at 9px 21px,#c898ce33 99%,transparent 100%)
 }
 html.dark[data-theme=classic]{
  --bg:#080509;--rail:#231e2a;--active:#181223;--stripe:#e06dac;--edge-a:#a979db;--edge-b:#d668a4;
@@ -12,11 +11,19 @@ html.dark[data-theme=classic]{
  --ink:#ebe6f6;--muted:#a198bc;--grass:#352444;--green:#b08be6;--green-ink:#e1cdff;--brown:#e06dac;--button-ink:#13091b;--ring:#e06dac
 }
 html[data-theme=classic] .app{background:radial-gradient(ellipse at 60% 62%,color-mix(in srgb,var(--tile-end) 54%,transparent),transparent 76%),var(--bg);isolation:isolate}
-html[data-theme=classic] .app:after{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:3;
- background-image:var(--dust);background-size:313px 173px,137px 97px;opacity:.65;animation:hwDust 54s linear infinite
+#sparkles{display:none}
+html[data-theme=classic] #sparkles{
+ display:block;position:fixed;left:-80px;top:-50px;width:calc(100% + 160px);height:calc(100% + 100px);
+ z-index:3;pointer-events:none;overflow:hidden;fill:#734184;opacity:.65;shape-rendering:crispEdges
 }
-@keyframes hwDust{to{background-position:313px 173px,-137px 194px}}
+html.dark[data-theme=classic] #sparkles{fill:#f6eafa;opacity:.86}
+#sparkles>g{transition:transform .36s ease-out}
+#sparkles>g>g{animation:hwTwinkle 4.6s ease-in-out infinite alternate}
+#sparkles>g>g:nth-child(3n){animation-duration:3.2s;animation-delay:-2s}
+#sparkles>g>g:nth-child(3n+1){animation-duration:5.4s;animation-delay:-4s}
+#sparkles>g>g:nth-child(5n){animation-delay:-1.6s}
+#sparkles>g>g:nth-child(6n){animation-delay:-6.1s}
+@keyframes hwTwinkle{from{fill-opacity:.32}to{fill-opacity:1}}
 html[data-theme=classic] .app .top-accent{height:4px;order:100;background:linear-gradient(90deg,var(--edge-a),var(--stripe) 90%,var(--rail) 90%)}
 html[data-theme=classic] .topbar{background:transparent}
 html[data-theme=classic] .brand-name{color:var(--ink);text-shadow:3px 4px color-mix(in srgb,var(--stripe) 44%,var(--grass))}
