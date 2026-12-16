@@ -14,7 +14,7 @@ html[data-theme=oneconfig] body{background:var(--bg);font-weight:500}
 html[data-theme=oneconfig] body::before,html[data-theme=oneconfig] body::after,
 html[data-theme=oneconfig] .top-accent,html[data-theme=oneconfig] .dropzone:before{display:none}
 html[data-theme=oneconfig] .app{background:var(--bg)}
-html[data-theme=oneconfig] .topbar{background:var(--side)}
+html[data-theme=oneconfig] .app .topbar{background:var(--side)}
 html[data-theme=oneconfig] .brand-name{font-weight:850;text-transform:uppercase;letter-spacing:.01em;color:var(--blue)}
 html[data-theme=oneconfig] .brand-logo{animation:none}
 html[data-theme=oneconfig] :is(.btn,.tab,select,.round-action,.tab-more,.counter,.preferences button,.selection,.dropzone,.progress-card,.stat,.report-panel){box-shadow:none;border-width:1px;border-color:var(--border);font-weight:600}

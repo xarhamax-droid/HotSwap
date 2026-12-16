@@ -1,5 +1,9 @@
 # Release notes
 
+## 1.1.2
+
+- Keep the OneConfig sidebar opaque over the landscape.
+
 ## 1.1.1
 
 - Reworked OneConfig with a charcoal workspace, blue card labels, category illustrations and a desktop sidebar. Compact screens keep the top navigation.
