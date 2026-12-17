@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="web/styles/animations.css?v=c3dbbaf1be7e">
 <link rel="stylesheet" href="web/styles/responsive.css?v=3e5d2625493d">
 <link rel="stylesheet" href="web/styles/oneconfig.css?v=f3a4a6f3bc4f">
-<link rel="stylesheet" href="web/styles/hotwire.css?v=modmenu-single-window-2">
+<link rel="stylesheet" href="web/styles/hotwire.css?v=f472f1291b2a">
 <link rel="icon" href="web/logo.svg">
 </head>
 <body>
@@ -65,7 +65,7 @@
   const designs={
     classic:['Default','Hotwire inspired','pixel','pixel','plain','quick'],
     oneconfig:['OneConfig','Blue • rounded','immersive','rounded','plain','smooth'],
-    modmenu:['Mod Menu','Vanilla gray • no background','pixel','pixel','plain','quick'],
+    modmenu:['Mod Menu','Gray • panorama','pixel','pixel','panorama','quick'],
     custom:['Custom','Your own design']
   };
   const options={
@@ -219,7 +219,6 @@
     if(value===x.category)return;
     x.groups[x.category]=x.inputs;x.inputs=x.groups[value]||[];
     x.category=value;x.query='';x.results=[];x.issuesOnly=false;
-    if(design==='modmenu'){render();return}
     const list=app.querySelector('.filelist');if(list)listObserver.unobserve(list);
     app.querySelector('.selection').remove();app.querySelector('.steps').outerHTML=formMarkup(x);
     refreshTabs();filterList(x);
@@ -499,38 +498,36 @@
   }
   function formMarkup(x){
     const opts=versions.includes(x.target)?versions:[x.target,...versions];
-    const targetOptions=opts.map(v=>'<option value="'+esc(v)+'" '+(v===x.target?'selected':'')+'>'+esc(v)+'</option>').join('');
-    const categories=Object.entries(CATS).map(([id,c])=>
-      '<button type="button" class="mm-category" data-action="category" data-category="'+id+'" aria-pressed="'+(x.category===id)+'">'+
-        '<span class="mm-category-icon">'+ico(c.icon,'sm')+'</span><span>'+c.label+'</span>'+
-        '<span class="mm-category-check">'+(x.category===id?ico('check','sm'):'')+'</span></button>'
-    ).join('');
-    let compatibility='';
+    const targetOptions=opts.map(v=>`<option value="${esc(v)}" ${v===x.target?'selected':''}>${esc(v)}</option>`).join('');
+    let secField='';
     if(x.category==='mods'){
-      compatibility='<label class="mm-field">Mod loader<select data-field="loader" aria-label="Mod loader">'+
-        ['fabric','forge','neoforge','quilt'].map(v=>'<option value="'+v+'" '+(x.loader===v?'selected':'')+'>'+(v==='neoforge'?'NeoForge':v[0].toUpperCase()+v.slice(1))+'</option>').join('')+
-        '</select></label>';
+      secField=`<label class="field">Mod loader<div class="select-wrap"><select data-field="loader" aria-label="Mod loader">${['fabric','forge','neoforge','quilt'].map(v=>`<option value="${v}" ${x.loader===v?'selected':''}>${v==='neoforge'?'NeoForge':v[0].toUpperCase()+v.slice(1)}</option>`).join('')}</select>${ico('chevron','sm')}</div></label>`;
     }else if(x.category==='shaders'){
-      compatibility='<label class="mm-field">Shader platform<select data-field="platform" aria-label="Shader platform">'+
-        [['iris','Iris'],['optifine','OptiFine'],['any','Any compatible']].map(([v,t])=>'<option value="'+v+'" '+(x.platform===v?'selected':'')+'>'+t+'</option>').join('')+
-        '</select></label>';
+      secField=`<label class="field">Shader platform<div class="select-wrap"><select data-field="platform" aria-label="Shader platform">${[['iris','Iris'],['optifine','OptiFine'],['any','Any compatible']].map(([v,t])=>`<option value="${v}" ${x.platform===v?'selected':''}>${t}</option>`).join('')}</select>${ico('chevron','sm')}</div></label>`;
     }else{
-      compatibility='<div class="mm-field"><span>Compatibility</span><div class="mm-readonly">'+ico('shield','sm')+' Checked against the selected Minecraft version</div></div>';
+      secField=`<label class="field">Compatibility<div class="readonly">${ico('shield','sm')} Automatic compatibility check</div></label>`;
     }
-    const uploadType=x.category==='mods'?'JAR and ZIP files':x.category==='resourcepacks'?'ZIP resource packs':'ZIP shader packs';
-    const uploadDetail=x.category==='mods'?'Choose mod JAR files or ZIP bundles.':x.category==='resourcepacks'?'Choose resource-pack ZIP files.':'Choose shader-pack ZIP files.';
-    return '<div class="mm-window">'+
-      '<header class="mm-window-head"><div><span class="mm-kicker">HOTSWAP CONFIGURATION</span><h2>Pack setup</h2><p>Choose your content, target version, and files in one place.</p></div><span class="mm-version">'+esc(x.target)+'</span></header>'+
-      '<section class="mm-section"><div class="mm-section-title"><span class="mm-number">01</span><div><h3>Content type</h3><p>What are you preparing for another Minecraft version?</p></div></div><div class="mm-category-list">'+categories+'</div></section>'+
-      '<section class="mm-section"><div class="mm-section-title"><span class="mm-number">02</span><div><h3>Game configuration</h3><p>Set the target Minecraft version and the matching platform.</p></div></div>'+
-        '<div class="mm-fields"><label class="mm-field">Minecraft version<select data-field="target" aria-label="Target Minecraft version">'+targetOptions+'</select></label>'+compatibility+'</div></section>'+
-      '<section class="mm-section"><div class="mm-section-title"><span class="mm-number">03</span><div><h3>Import files</h3><p>'+uploadDetail+' You can also drag files or a folder into the area below.</p></div></div>'+
-        '<div class="mm-upload-meta"><span>'+ico('file','sm')+' Supported files</span><strong>'+uploadType+'</strong></div>'+
-        '<div class="dropzone" id="dropzone" role="group" aria-label="File upload area">'+
-          '<span class="empty-art" aria-hidden="true">'+ico('folder','xl')+'</span><strong><span>Drop files or a folder here</span><span>Files are checked before conversion</span></strong>'+
-          '<div class="upload-actions"><button type="button" class="btn primary" data-action="files">'+ico('file')+' Choose files</button><button type="button" class="btn" data-action="folder">'+ico('folder')+' Choose folder</button></div>'+
-        '</div></section>'+
-    selectionMarkup(x)+'</div>';
+    return `<div class="steps">
+      <section>${sectionTitle('01',"What are you converting?")}
+        <div class="categories">${Object.entries(CATS).map(([id,c])=>`<button class="category ${x.category===id?'selected':''}" data-action="category" data-category="${id}" aria-pressed="${x.category===id}">${ico(c.icon)}<strong>${c.label}</strong>${x.category===id?`<span class="check">${ico('checkcircle','sm')}</span>`:''}</button>`).join('')}</div>
+      </section>
+      <section>${sectionTitle('02','Target version & compatibility')}
+        <div class="fields">
+          <label class="field">Minecraft version<div class="select-wrap"><select data-field="target" aria-label="Target Minecraft version">${targetOptions}</select>${ico('chevron','sm')}</div></label>
+          ${secField}
+        </div>
+      </section>
+      <section>${sectionTitle('03','Upload your files')}
+        <div class="dropzone" id="dropzone" role="group" aria-label="File upload area">
+          <span class="empty-art" aria-hidden="true">${ico("folder","xl")}</span><strong><span>Drop ${x.category==="mods"?"JAR or ZIP":"ZIP"} files or a folder here</span><span>Release to add files</span></strong>
+          <div class="upload-actions">
+            <button type="button" class="btn primary" data-action="files">${ico('file')} Choose files</button>
+            <button type="button" class="btn" data-action="folder">${ico('folder')} Choose folder</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    ${selectionMarkup(x)}`;
   }
   function resultCounts(x){
     return{downloaded:x.results.filter(r=>r.status==='downloaded'||r.status==='copied').length,
