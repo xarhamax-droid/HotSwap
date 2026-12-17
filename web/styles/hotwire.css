@@ -312,3 +312,57 @@ html[data-theme=modmenu] .mm-config [hidden]{display:none!important}
  html[data-theme=modmenu] .mm-setting-row{grid-template-columns:1fr;gap:9px}
  html[data-theme=modmenu] .mm-setting-control{max-width:none}
 }
+
+
+/* One continuous Mod Menu setup window. */
+html[data-theme=modmenu] .hw-rail{display:none!important}
+html[data-theme=modmenu] .workspace{max-width:1040px;margin:20px auto 34px;padding:0 18px}
+html[data-theme=modmenu] .workspace .hero{display:none}
+html[data-theme=modmenu] .mm-window{max-width:900px;margin:0 auto;padding:18px;background:var(--panel);border:2px solid #333;box-shadow:inset 2px 2px #fff8,2px 2px #0004;color:var(--ink)}
+html.dark[data-theme=modmenu] .mm-window{border-color:#111;box-shadow:inset 2px 2px #fff2,2px 2px #0008}
+html[data-theme=modmenu] .mm-window-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:0 2px 16px;border-bottom:2px solid var(--border)}
+html[data-theme=modmenu] .mm-kicker{font-size:10px;font-weight:900;letter-spacing:.15em;color:var(--muted)}
+html[data-theme=modmenu] .mm-window-head h2{margin:5px 0 3px;font-size:24px;line-height:1.2}
+html[data-theme=modmenu] .mm-window-head p{margin:0;color:var(--muted);font-size:12px}
+html[data-theme=modmenu] .mm-version{padding:7px 10px;background:var(--panel2);border:1px solid var(--border);font-size:12px;font-weight:800;white-space:nowrap}
+html[data-theme=modmenu] .mm-section{padding:16px 2px;border-bottom:1px solid var(--border)}
+html[data-theme=modmenu] .mm-section:last-child{border-bottom:0;padding-bottom:2px}
+html[data-theme=modmenu] .mm-section-title{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+html[data-theme=modmenu] .mm-number{display:grid;place-items:center;flex:none;width:25px;height:25px;background:var(--panel3);border:1px solid var(--border);font-size:11px;font-weight:900}
+html[data-theme=modmenu] .mm-section-title h3{margin:0 0 3px;font-size:14px}
+html[data-theme=modmenu] .mm-section-title p{margin:0;color:var(--muted);font-size:11px;line-height:1.45}
+html[data-theme=modmenu] .mm-category-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html[data-theme=modmenu] .mm-category{display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 10px;text-align:left;font-size:12px;font-weight:800}
+html[data-theme=modmenu] .mm-category-icon{display:grid;place-items:center;width:23px;height:23px;flex:none}
+html[data-theme=modmenu] .mm-category-check{display:grid;place-items:center;margin-left:auto}
+html[data-theme=modmenu] .mm-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html[data-theme=modmenu] .mm-field{display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;color:var(--ink)}
+html[data-theme=modmenu] .mm-field select{width:100%;min-height:38px;padding:7px 10px;font:inherit;font-size:12px;text-shadow:none}
+html[data-theme=modmenu] .mm-readonly{display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 10px;background:var(--panel2);border:1px solid var(--border);font-size:11px;font-weight:500;color:var(--muted)}
+html[data-theme=modmenu] .mm-upload-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;padding:8px 10px;background:var(--panel2);border:1px solid var(--border);font-size:11px}
+html[data-theme=modmenu] .mm-upload-meta span{display:flex;align-items:center;gap:7px;color:var(--muted)}
+html[data-theme=modmenu] .mm-upload-meta strong{font-size:11px}
+html[data-theme=modmenu] .mm-window .dropzone{min-height:160px;padding:18px;background:var(--panel2);border:2px dashed #777;box-shadow:none}
+html[data-theme=modmenu] .mm-window .dropzone.drag{background:var(--grass);border:2px solid #333}
+html[data-theme=modmenu] .mm-window .dropzone .empty-art{color:var(--muted)}
+html[data-theme=modmenu] .mm-window .dropzone strong{font-size:12px}
+html[data-theme=modmenu] .mm-window .upload-actions{gap:8px}
+html[data-theme=modmenu] .mm-window .upload-actions .btn{min-height:36px;padding:7px 12px;font-size:11px}
+html[data-theme=modmenu] .selection{max-width:900px;margin:12px auto 0;padding:14px;background:var(--panel);border:2px solid #333;box-shadow:inset 2px 2px #fff6}
+html[data-theme=modmenu] .selection-top{border-bottom:1px solid var(--border)}
+html[data-theme=modmenu] .selection .filelist{background:var(--panel2)}
+html[data-theme=modmenu] .foot{margin-top:18px}
+html[data-theme=modmenu] .topbar{max-width:1040px;margin-inline:auto}
+html[data-theme=modmenu] .oc-nav{max-width:1040px;margin-inline:auto}
+html[data-theme=modmenu] .topbar .brand-name{text-shadow:none}
+html[data-theme=modmenu] .topbar .hw-tag{color:var(--muted)}
+html[data-theme=modmenu] .mm-window :is(button,select):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+@media(max-width:680px){
+ html[data-theme=modmenu] .workspace{padding:0 9px;margin:12px auto 24px}
+ html[data-theme=modmenu] .mm-window{padding:12px}
+ html[data-theme=modmenu] .mm-window-head h2{font-size:20px}
+ html[data-theme=modmenu] .mm-category-list{grid-template-columns:1fr}
+ html[data-theme=modmenu] .mm-fields{grid-template-columns:1fr}
+ html[data-theme=modmenu] .mm-upload-meta{align-items:flex-start;flex-direction:column;gap:5px}
+ html[data-theme=modmenu] .selection{padding:10px}
+}
