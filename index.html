@@ -219,6 +219,7 @@
     if(value===x.category)return;
     x.groups[x.category]=x.inputs;x.inputs=x.groups[value]||[];
     x.category=value;x.query='';x.results=[];x.issuesOnly=false;
+    if(design==='modmenu'){render();return}
     const list=app.querySelector('.filelist');if(list)listObserver.unobserve(list);
     app.querySelector('.selection').remove();app.querySelector('.steps').outerHTML=formMarkup(x);
     refreshTabs();filterList(x);
