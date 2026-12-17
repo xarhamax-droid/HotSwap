@@ -12,21 +12,37 @@ html[data-motion=quick] :is(.category,.btn,.tab,.designs button){transition:back
 html[data-motion=quick] .pref-content:not([hidden]){animation:quickIn .13s ease-out}
 @keyframes quickIn{from{opacity:.65}to{opacity:1}}
 html[data-theme=modmenu]{
- --bg:#d5d5d5;--panel:#ededed;--panel2:#e6e6e6;--panel3:#ccc;--border:#797979;--grass:#d7e4cc;
- --green:#345521;--green-ink:#263d17;--brown:#38482b;--ink:#1a1a1a;--muted:#424242;--ring:#356123
+ --bg:#c6c6c6;--panel:#dedede;--panel2:#d2d2d2;--panel3:#a8a8a8;--border:#555;--grass:#bdbdbd;
+ --green:#333;--green-ink:#171717;--brown:#3b3b3b;--ink:#202020;--muted:#505050;--ring:#333
 }
 html.dark[data-theme=modmenu]{
- --bg:#171717;--panel:#282828;--panel2:#333;--panel3:#393939;--border:#717171;--grass:#394636;
- --green:#c2eba1;--green-ink:#e7ffda;--brown:#e0e0e0;--ink:#fff;--muted:#cecece;--ring:#fff;--button-ink:#141414
+ --bg:#242424;--panel:#353535;--panel2:#2d2d2d;--panel3:#4b4b4b;--border:#171717;--grass:#5c5c5c;
+ --green:#ddd;--green-ink:#fff;--brown:#e4e4e4;--ink:#f2f2f2;--muted:#c4c4c4;--ring:#fff
 }
-html[data-theme=modmenu] :is(.btn,.category,.tab,.tab-more,select,.round-action,.preferences button:not(.pref-row),.readonly){
- border:2px solid #141414;border-radius:0;background:linear-gradient(#ffffff12,#0001),var(--panel3);
- box-shadow:inset 2px 2px #fff4,inset -2px -2px #0005;color:var(--ink)
+html[data-theme=modmenu] :is(.btn,.mm-category,.tab,.tab-more,select,.round-action,.preferences button:not(.pref-row)){
+ border:2px solid #242424;border-radius:0;background:#7f7f7f;
+ box-shadow:inset 2px 2px #fff8,inset -2px -2px #0007;color:#fff;
+ text-shadow:1px 1px #333
 }
-html[data-theme=modmenu] :is(.category.selected,.tab.active,.btn.primary,button[aria-pressed=true],button:hover:enabled){background:var(--grass);border-color:var(--green);color:var(--green-ink)}
-html[data-theme=modmenu] .top-accent{background:#0e0e0e}
-html[data-theme=modmenu] .hero h1{text-align:center;text-shadow:2px 2px #7776}
+html[data-theme=modmenu] :is(.btn,.mm-category,.tab,.tab-more,select,.round-action):hover:enabled{
+ background:#969696;border-color:#fff #222 #222 #fff;color:#fff
+}
+html[data-theme=modmenu] :is(.mm-category[aria-pressed=true],.tab.active,.btn.primary,button[aria-pressed=true]){
+ background:#bcbcbc;border-color:#333;color:#171717;text-shadow:1px 1px #fff8
+}
+html.dark[data-theme=modmenu] :is(.btn,.mm-category,.tab,.tab-more,select,.round-action,.preferences button:not(.pref-row)){
+ background:#555;border-color:#999 #171717 #171717 #999;color:#fff
+}
+html.dark[data-theme=modmenu] :is(.btn,.mm-category,.tab,.tab-more,select,.round-action):hover:enabled{background:#696969}
+html.dark[data-theme=modmenu] :is(.mm-category[aria-pressed=true],.tab.active,.btn.primary,button[aria-pressed=true]){
+ background:#777;border-color:#171717 #ddd #ddd #171717;color:#fff
+}
+html[data-theme=modmenu] .top-accent{display:none}
+html[data-theme=modmenu] .hero h1{text-align:left;text-shadow:none}
 html[data-theme=modmenu] :is(.switch-track,.switch-track:after){border-radius:0}
+html[data-theme=modmenu] body{background:var(--bg)}
+html[data-theme=modmenu] body:before{display:none!important}
+html[data-theme=modmenu] #sparkles{display:none!important}
 html[data-scene=panorama] body{isolation:isolate;background:var(--bg)}
 html[data-scene=panorama] .app,html[data-scene=glow] .app{background:transparent}
 html[data-scene=panorama] body:before{
@@ -56,7 +72,7 @@ html[data-icons=lucide] .icon{shape-rendering:geometricPrecision}
 .mini i:first-child{background:currentColor}
 [data-design=oneconfig] .mini{background:#11171c;color:#3554ff;border-radius:7px;flex-direction:column;align-items:flex-start}
 [data-design=oneconfig] i{height:25%;width:100%;border-radius:3px}
-[data-design=modmenu] .mini{background:url(../panorama.svg) center/cover;align-items:center;justify-content:center;flex-direction:column}
+[data-design=modmenu] .mini{background:#bdbdbd;color:#444;align-items:center;justify-content:center;flex-direction:column}
 [data-design=modmenu] i{height:8px;width:80%;background:#888!important;border:1px solid #222;box-shadow:inset 1px 1px #fff8}
 [data-design=custom] .mini{background:linear-gradient(130deg,var(--a),var(--b));color:#fff}
 .theme-bottom,.quick-colors{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
