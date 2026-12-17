@@ -366,3 +366,7 @@ html[data-theme=modmenu] .mm-window :is(button,select):focus-visible{outline:2px
  html[data-theme=modmenu] .mm-upload-meta{align-items:flex-start;flex-direction:column;gap:5px}
  html[data-theme=modmenu] .selection{padding:10px}
 }
+
+html[data-theme=modmenu] .mm-window>.selection{max-width:none;margin:0;padding:14px 0 0;background:transparent;border:0;border-top:1px solid var(--border);box-shadow:none}
+html[data-theme=modmenu] .mm-window>.selection .selection-top{padding-top:0}
+html[data-theme=modmenu] .mm-window>.selection .filelist{background:var(--panel2)}
