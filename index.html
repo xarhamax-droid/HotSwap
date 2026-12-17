@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="web/styles/animations.css?v=c3dbbaf1be7e">
 <link rel="stylesheet" href="web/styles/responsive.css?v=3e5d2625493d">
 <link rel="stylesheet" href="web/styles/oneconfig.css?v=f3a4a6f3bc4f">
-<link rel="stylesheet" href="web/styles/hotwire.css?v=f472f1291b2a">
+<link rel="stylesheet" href="web/styles/hotwire.css?v=modmenu-config-1">
 <link rel="icon" href="web/logo.svg">
 </head>
 <body>
@@ -55,7 +55,7 @@
   const safeName=n=>String(n||'file').split(/[\\/]/).pop().replace(/[<>:"|?*\x00-\x1F]/g,'_').slice(0,180)||'file';
   const storage={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
   let dark=storage.get('mcu-dark','true')==='true';
-  let nextId=2,active=1,menuId=null,editingId=null,versions=[...DEFAULT_VERSIONS],messageTimer=null;
+  let nextId=2,active=1,menuId=null,editingId=null,versions=[...DEFAULT_VERSIONS],messageTimer=null,modMenuPage='content';
   const insts=[makeInstance(1,'My Mods')];
   const processing=new Map();
   function makeInstance(id,name){return {id,name,category:'mods',groups:{},target:storage.get('hs-target','26.2'),loader:storage.get('hs-loader','fabric'),platform:storage.get('hs-platform','iris'),inputs:[],status:'setup',results:[]}}
@@ -416,6 +416,7 @@
   settings.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b||b.disabled)return;
+    const previousDesign=design;
     if(b.dataset.page){showSettingsPage(b.dataset.page);playCue('tap');return}
     if(b.hasAttribute('data-clear-history')){storage.set('hs-history','[]');showSettingsPage('history');return}
     if(b.hasAttribute('data-close')){settings.close();return}
@@ -452,6 +453,7 @@
     storage.set('hotswap-volume',String(volume));
     for(const [id,value] of Object.entries(prefs))storage.set('hotswap-'+id,String(value));
     applyPreferences();
+    if(previousDesign!==design){modMenuPage='content';render()}
     playCue(b.dataset.pref==='sound'?'add':'tap');
   });
   settings.addEventListener('input',e=>{
@@ -507,6 +509,58 @@
     }else{
       secField=`<label class="field">Compatibility<div class="readonly">${ico('shield','sm')} Automatic compatibility check</div></label>`;
     }
+  
+    if(design==='modmenu'){
+      const pages=[
+        ['content','Content','Choose which pack type to convert.','blocks'],
+        ['target','Target','Set the Minecraft version and loader.','sliders'],
+        ['import','Import','Add the files you want HotSwap to inspect.','folder']
+      ];
+      const page=pages.find(p=>p[0]===modMenuPage)||pages[0];
+      const pageContent=modMenuPage==='content'?`
+        <section class="mm-group">
+          <header class="mm-group-head"><div><h3>Content type</h3><p>Select the kind of Minecraft content in this conversion.</p></div></header>
+          <div class="mm-choice-grid">${Object.entries(CATS).map(([id,c])=>`
+            <button class="mm-option" data-action="category" data-category="${id}" aria-pressed="${x.category===id}">
+              <span class="mm-option-icon">${ico(c.icon,'lg')}</span>
+              <span><strong>${c.label}</strong><small>${id==='mods'?'Mod JARs and compatible archives':id==='resourcepacks'?'Resource and texture packs':'Shader packs and effects'}</small></span>
+              <span class="mm-option-check">${x.category===id?ico('checkcircle','sm'):''}</span>
+            </button>`).join('')}
+          </div>
+        </section>`:modMenuPage==='target'?`
+        <section class="mm-group">
+          <header class="mm-group-head"><div><h3>Game version</h3><p>Choose the Minecraft release you want to prepare these files for.</p></div></header>
+          <div class="mm-setting-row"><div class="mm-setting-copy"><strong>Target version</strong><small>Only compatible releases will be offered.</small></div><div class="mm-setting-control"><select data-field="target" aria-label="Target Minecraft version">${targetOptions}</select></div></div>
+          <div class="mm-setting-row"><div class="mm-setting-copy"><strong>${x.category==='mods'?'Mod loader':x.category==='shaders'?'Shader platform':'Compatibility'}</strong><small>${x.category==='mods'?'Select the loader used by your installation.':x.category==='shaders'?'Choose the shader platform to match your setup.':'Resource packs are checked automatically.'}</small></div><div class="mm-setting-control">${secField}</div></div>
+        </section>`:`
+        <section class="mm-group">
+          <header class="mm-group-head"><div><h3>File source</h3><p>Choose files or a folder. HotSwap reads local metadata before looking up missing artwork.</p></div></header>
+          <div class="mm-import-body">
+            <div class="dropzone" id="dropzone" role="group" aria-label="File upload area">
+              <span class="empty-art" aria-hidden="true">${ico('folder','xl')}</span>
+              <strong><span>Drop ${x.category==="mods"?"JAR or ZIP":"ZIP"} files or a folder here</span><span>Release to add files</span></strong>
+              <div class="upload-actions">
+                <button type="button" class="btn primary" data-action="files">${ico('file')} Choose files</button>
+                <button type="button" class="btn" data-action="folder">${ico('folder')} Choose folder</button>
+              </div>
+            </div>
+          </div>
+        </section>`;
+      return `<div class="mm-config">
+        <aside class="mm-nav" aria-label="HotSwap configuration pages">
+          <div class="mm-nav-heading"><span>HOTSWAP</span><small>CONFIGURATION</small></div>
+          ${pages.map(p=>`<button type="button" data-action="mm-page" data-page="${p[0]}" aria-pressed="${page[0]===p[0]}">${ico(p[3],'sm')}<span>${p[1]}</span>${page[0]===p[0]?'<span class="mm-nav-mark"></span>':''}</button>`).join('')}
+          <div class="mm-nav-note"><span>ACTIVE PROFILE</span><strong>${esc(CATS[x.category].label)}</strong><small>${esc(x.target)} · ${x.category==='mods'?esc(x.loader):x.category==='shaders'?esc(x.platform):'Auto check'}</small></div>
+        </aside>
+        <div class="mm-main">
+          <header class="mm-page-heading"><div><span class="mm-eyebrow">HOTSWAP / CONFIG</span><h2>${page[1]}</h2><p>${page[2]}</p></div><span class="mm-version-chip">${esc(x.target)}</span></header>
+          ${pageContent}
+          <div class="mm-footer-note">${ico('info','sm')} Changes are kept in this instance while you work.</div>
+        </div>
+      </div>
+      ${selectionMarkup(x)}`;
+    }
+  
     return `<div class="steps">
       <section>${sectionTitle('01',"What are you converting?")}
         <div class="categories">${Object.entries(CATS).map(([id,c])=>`<button class="category ${x.category===id?'selected':''}" data-action="category" data-category="${id}" aria-pressed="${x.category===id}">${ico(c.icon)}<strong>${c.label}</strong>${x.category===id?`<span class="check">${ico('checkcircle','sm')}</span>`:''}</button>`).join('')}</div>
@@ -939,6 +993,7 @@
         applyPreferences();
       }
       else if(act==='settings'||act==='rail-settings')openSettings(el.dataset.sectionLink);
+      else if(act==='mm-page'){modMenuPage=el.dataset.page;render();app.querySelector('[data-action=mm-page][data-page="'+modMenuPage+'"]')?.focus({preventScroll:true})}
       else if(act==='rail-type')switchCategory(current(),el.dataset.type);
       else if(act==='add'){const n=nextId++;const x=makeInstance(n,`Instance ${n}`);insts.push(x);active=n;menuId=null;editingId=null;render()}
       else if(act==='tab'){active=id;lookup(id).unread=false;menuId=editingId=null;render()}
