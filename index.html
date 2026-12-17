@@ -530,7 +530,7 @@
           '<span class="empty-art" aria-hidden="true">'+ico('folder','xl')+'</span><strong><span>Drop files or a folder here</span><span>Files are checked before conversion</span></strong>'+
           '<div class="upload-actions"><button type="button" class="btn primary" data-action="files">'+ico('file')+' Choose files</button><button type="button" class="btn" data-action="folder">'+ico('folder')+' Choose folder</button></div>'+
         '</div></section>'+
-    '</div>'+selectionMarkup(x);
+    selectionMarkup(x)+'</div>';
   }
   function resultCounts(x){
     return{downloaded:x.results.filter(r=>r.status==='downloaded'||r.status==='copied').length,
