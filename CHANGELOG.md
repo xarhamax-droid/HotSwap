@@ -1,5 +1,10 @@
 # Release notes
 
+## 1.1.13
+
+- Refresh Minecraft release versions from Modrinth when the app regains focus or the selector opens.
+- Explain when a project has releases for other game versions but no release tagged for the exact target.
+
 ## 1.1.12
 
 - Rename Classic to Default and let its instance tabs fill the header before wrapping.
