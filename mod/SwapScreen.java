@@ -53,7 +53,7 @@ final class SwapScreen extends Screen {
         catch(IOException e){files=List.of();notice=e.getMessage();}
     }
     void show(String next){
-        entered=System.currentTimeMillis();page=next;offset=0;search.visible=!next.equals("options");search.setValue("");search.setHint(Component.literal("Search "+next));
+        entered=System.currentTimeMillis();page=next;offset=0;search.visible=!next.equals("options");search.setValue("");search.setHint(Component.literal(next.equals("run")?"Search results":next.equals("rename")?"Instance name":"Search "+next));
         if(next.equals("history")){
             history=List.of();
             if(Files.isDirectory(ROOT))try(var paths=Files.walk(ROOT,3)){
@@ -107,7 +107,8 @@ final class SwapScreen extends Screen {
     }
     void button(GuiGraphicsExtractor g,int x,int y,int w,String text,boolean on,Runnable action){
         tile(g,x,y,w,17,on);
-        int split=text.indexOf('|');
+        if(text.equals("...")){for(int i=0;i<3;i++)g.fill(x+4+i*4,y+8,x+6+i*4,y+10,ink);text="";}
+        int split=text.indexOf('|');if(split>=0&&!Set.of("blocks","plus","sun","moon","settings","refresh","folder","edit","trash","arrow","sound","shield","check").contains(text.substring(0,split)))split=-1;
         if(split>=0){icon(g,text.substring(0,split),x+4,y+3,10,ink);text=text.substring(split+1);}
         int pad=split>=0?17:5;
         label(g,text,x+pad,y+4,w-pad-2,ink);
@@ -254,8 +255,8 @@ final class SwapScreen extends Screen {
                 visibleFiles.add(f);
             }else if(!text.toLowerCase(Locale.ROOT).contains(query))continue;
             if(page.equals("report")||page.equals("run")){
-                while(font.width(text)>cell-28){
-                    String part=font.plainSubstrByWidth(text,cell-28);
+                while(text.length()>Math.max(1,(cell-28)/7)){
+                    String part=text.substring(0,Math.min(text.length(),Math.max(1,(cell-28)/7)));
                     if(part.isEmpty())break;
                     names.add(part);actions.add(action);text=text.substring(part.length());
                 }
@@ -335,10 +336,10 @@ final class SwapScreen extends Screen {
             var r=tab.run;
             int n=Hotswap.settings.motion?(int)((now-entered)/1600%r.inputs.size()):0;
             var a=Artwork.get(r.inputs.get(n));
-            int cy=height/2;
-            g.fill(left,top,width-8,bottom-14,bg);
+            int cy=height/2+(Hotswap.settings.motion?(int)(Math.sin(now/280.0)*3):0);
+            g.fill(left,top,width,bottom-14,bg);
             if(a.icon()!=null)g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,a.icon(),left+space/2-15,cy-36,0f,0f,30,30,30,30);
-            label(g,a.title(),left+space/2-font.width(a.title())/2,cy,space/2,ink);
+            int tw2=Math.min(space-20,a.title().length()*6);label(g,a.title(),left+(space-tw2)/2,cy,tw2,ink);
             label(g,a.version()+"  ->  MC "+r.target.game(),left+space/2-45,cy+15,space/2,pink);
         }
         super.extractRenderState(g,mx,my,delta);
