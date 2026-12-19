@@ -8,7 +8,7 @@ Find compatible Modrinth releases for Minecraft Java Edition mods, resource pack
 
 [Open Hotswap](https://xarhamax-droid.github.io/HotSwap/) · [Download the web app](https://github.com/xarhamax-droid/HotSwap/releases/latest) · [Release notes](CHANGELOG.md)
 
-[Fabric 26.3 beta and setup instructions](mod/README.md) · Requires OneConfig and opens the bundled converter in your browser.
+[Fabric 26.3 beta and setup instructions](mod/README.md) · Runs directly in Minecraft with OneConfig. Every conversion saves files and a report together in a new folder.
 
 ## Convert a pack
 

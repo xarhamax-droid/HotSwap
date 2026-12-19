@@ -1,24 +1,29 @@
 # Hotswap for Fabric 26.3
 
-[Download the beta JAR](https://github.com/xarhamax-droid/HotSwap/raw/main/mod/Hotswap-26.3-fabric-beta1.jar)
+[Download the native beta](https://github.com/xarhamax-droid/HotSwap/raw/main/mod/Hotswap-26.3-fabric-beta2.jar)
 
-Use Java 25, Fabric Loader 0.19.5 or newer, and [OneConfig 1.12.1 for 26.3](https://modrinth.com/mod/oneconfig) with Fabric API, Fabric Language Kotlin and PolyCompose. Put the JAR in mods and launch Minecraft.
+Replace beta 1 with this JAR in the instance's mods folder. Use Java 25, Fabric Loader 0.19.5 or newer, Fabric API, Fabric Language Kotlin, PolyCompose and OneConfig 1.11.3 or newer for 26.3.
 
-Open OneConfig with Right Shift, select Hotswap and click **Open Hotswap**. The bundled converter opens in your default browser. Keep Minecraft running. Pick a category and click **Import installed** or choose files manually. Import reads top-level JARs in mods and ZIPs in resourcepacks or shaderpacks. Use smaller manual batches above 600 MB or 1,200 files. Download the converted ZIP and test it in a separate instance.
+Open OneConfig with Right Shift and choose Hotswap → Open Hotswap. Everything runs inside Minecraft. OneConfig controls light mode, motion, sound and allowed releases. Default is the only design.
 
-The interface uses Default with light and dark modes. The server listens on loopback until Minecraft exits. Keep the launch URL private because it authorizes pack imports. Matching uses the web edition’s Modrinth requests. Original files are never replaced.
+1. Choose Mods, Packs or Shaders. Hotswap scans the instance's mods, resourcepacks or shaderpacks directory for top-level JARs or ZIPs. Scan refreshes the selection.
+2. Click a file to exclude it. Use the search field to filter the view. Clear and Undo affect selection. The instance button cycles between independent selections. Use the three dots to rename an instance. Plus adds one and minus closes it.
+3. Choose a Minecraft release and cycle the loader or shader platform. Select Convert files or press Ctrl+Enter. Ctrl+Z restores a cleared selection. You can cancel or close the screen and return during a run.
+4. Open folder shows the output in your file manager. History reads saved reports. Each run, including a retry, has its own directory. Copy the results into a separate compatible instance and check dependencies before launching.
 
-Beta testing covered compilation and the local browser interface. In-game startup and installed imports still need verification.
+Example output
 
-## Build
+    HotSwap/mods/26.2-fabric-20261219-212522-123456/
+        fabric-api-...jar
+        report.txt
 
-From the repository root with JDK 25 and Node installed, extract META-INF/jars from OneConfig 1.12.1 for Fabric 26.3. Start with an empty mod/out directory. On Windows use a semicolon as the classpath separator.
+No output ZIP is created. Resource packs and shaders retain their original ZIP format. Original files stay in place. Files over 256 MiB are skipped. Hotswap sends hashes and project identifiers to Modrinth for artwork and matching. It verifies downloaded files against Modrinth SHA-512 hashes. Releases must list the exact target and platform. An unknown Fabric mod can be matched by ID when the downloaded metadata also agrees.
 
-```sh
-javac -proc:none -cp 'META-INF/jars/*:fabric-loader.jar' -d mod/out mod/*.java
-curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js -o jszip.min.js
-node mod/build.cjs jszip.min.js
-jar cf Hotswap.jar -C mod/out .
-```
+## Build from source
 
-Includes [JSZip 3.10.1](https://github.com/Stuk/jszip/blob/v3.10.1/LICENSE.markdown) under the MIT license. Font and icon licenses are bundled.
+Use JDK 25. Set CLASSPATH to the official 26.3 client, its runtime libraries, Fabric Loader and the extracted OneConfig META-INF/jars/* dependencies. From the repository root, use an empty mod/out directory and run
+
+    javac -proc:none -d mod/out mod/Hotswap.java mod/SwapScreen.java mod/Converter.java mod/Artwork.java
+    jar cf Hotswap.jar -C mod/out . -C mod fabric.mod.json
+
+The JAR contains only Hotswap classes and Fabric metadata.
