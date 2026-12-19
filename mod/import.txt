@@ -1,0 +1,25 @@
+if(act==='installed'){
+        const instance=current(),category=instance.category;
+        const base='/installed/'+CATS[category].folder;
+        const options={headers:{'X-Hotswap':location.hash.slice(1)}};
+        el.disabled=true;
+        try{
+          const list=await fetch(base,options);
+          if(!list.ok)throw Error();
+          const names=(await list.text()).split('\n').filter(Boolean).map(s=>decodeURIComponent(s.replaceAll('+',' ')));
+          if(!names.length){notify('No installed files found in '+CATS[category].folder);return}
+          const files=[];
+          let size=0;
+          for(const name of names){
+            if(instance!==current()||instance.category!==category||instance.status!=='setup')return;
+            const response=await fetch(base+'/'+encodeURIComponent(name),options);
+            if(!response.ok)throw Error();
+            size+=Number(response.headers.get('content-length'));
+            if(size>MAX_ARCHIVE_BYTES||files.length>=MAX_FILES){notify('Large pack. Use Choose files to import smaller batches.');return}
+            files.push(new File([await response.blob()],name));
+          }
+          if(instance===current()&&instance.category===category)addInputs(instance,files);
+        }catch{notify('Reopen Hotswap from OneConfig to import installed files.')}
+        finally{el.disabled=false}
+        return;
+      }

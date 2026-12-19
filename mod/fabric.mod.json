@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "hotswap",
+  "version": "1.0.0-beta.1",
+  "name": "Hotswap",
+  "description": "Convert installed mods, resource packs and shaders with Modrinth. Launch from OneConfig.",
+  "environment": "client",
+  "entrypoints": {"client":["hotswap.Hotswap"]},
+  "depends": {"minecraft":"26.3","java":">=25","fabricloader":">=0.19.5","oneconfig":">=1.12.1"}
+}
